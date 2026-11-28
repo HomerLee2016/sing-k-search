@@ -17,7 +17,9 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - **Rows:** title (bold) and artist (grey) on the left, the number on the right in the largest row text, ☆ at the far right. One machine at a time: the switch decides which number shows. No per-row labels.
 - **No section headings** over lists. Counts go in `aria-label` for screen readers, not on screen.
 - **Song sheet:** title, artist, Korean/English alias, the number as one key per digit (like the remote's number pad), the other machine's number in one line, then Save and Same artist side by side.
-- **Bottom nav:** Search and Saved, always visible. Saved shows a count badge.
+- **Bottom nav:** Search, Artists, Top, Saved, always visible. Saved shows a count badge. Four tabs at most; a fifth way to browse goes inside a tab, not in the nav.
+- **Artists** (grouping): one row per artist with a song-count pill; a tap searches that artist on the Search tab.
+- **Top** (ranking): songs ranked by how often you opened them on this phone; rank number on the left, top 3 in the star colour. Same row as everywhere else.
 
 ## Controls
 - **Two fixed choices = segmented control** (TJ / KY). **Three = icon tiles** (Light / Dark / Device). No dropdowns for these.

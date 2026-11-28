@@ -1,7 +1,8 @@
 // The whole UI: a sticky header (brand, TJ/KY switch, settings), the search box,
 // the result list, the Saved tab, and two bottom sheets (song, settings).
 
-import { addRecent, loadPrefs, savePrefs, THEMES, toggleSaved, type Prefs, type Theme } from '../core/prefs';
+import { artistGroups, topSongs } from '../core/browse';
+import { addOpen, addRecent, loadPrefs, savePrefs, THEMES, toggleSaved, type Prefs, type Theme } from '../core/prefs';
 import { buildIndex, search } from '../core/search';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { icon, type IconName } from './icons';
@@ -10,7 +11,8 @@ import { applyTheme, followDevice } from './theme';
 /** Rows shown at first, and added by each "Show more". */
 export const PAGE_SIZE = 50;
 
-type Route = 'search' | 'saved';
+type Route = 'search' | 'artists' | 'top' | 'saved';
+const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
 
 const THEME_TILE: Record<Theme, { label: string; icon: IconName }> = {
   light: { label: 'Light', icon: 'sun' },
@@ -67,6 +69,8 @@ export function startApp(root: HTMLElement, list: SongList): void {
     <nav class="nav" aria-label="Main">
       <div class="nav-inner">
         <a href="#/" data-nav="search">${icon('search')}<span class="nav-label">Search</span></a>
+        <a href="#/artists" data-nav="artists">${icon('users')}<span class="nav-label">Artists</span></a>
+        <a href="#/top" data-nav="top">${icon('trophy')}<span class="nav-label">Top</span></a>
         <a href="#/saved" data-nav="saved">${icon('star')}<span class="nav-label">Saved <span class="count" data-saved-count></span></span></a>
       </div>
     </nav>
@@ -83,7 +87,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
   const settingsSheet = $<HTMLDialogElement>('#settings-sheet');
   const toast = $<HTMLElement>('.toast');
 
-  const route = (): Route => (location.hash.startsWith('#/saved') ? 'saved' : 'search');
+  const route = (): Route => ROUTES.find((name) => location.hash === `#/${name}`) ?? 'search';
   const persist = () => savePrefs(storage(), prefs);
 
   function showToast(text: string): void {
@@ -98,22 +102,23 @@ export function startApp(root: HTMLElement, list: SongList): void {
     return code ? `<span class="code">${code}</span>` : `<span class="code none" title="No ${MACHINE_LABEL[prefs.machine]} number">—</span>`;
   }
 
-  function row(song: Song): string {
+  function row(song: Song, i: number, ranked = false): string {
     const saved = prefs.saved.includes(song.id);
     const name = escape(song.title);
+    const rank = ranked ? `<span class="rank" aria-hidden="true">${i + 1}</span>` : '';
     return `<li class="row" data-song="${place.get(song)}">
-      <button type="button" class="row-open" data-open aria-label="${name} by ${escape(song.artist)}, ${MACHINE_LABEL[prefs.machine]} ${song[prefs.machine] || 'no number'}">
-        <span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${escape(song.artist)}</span></span>
+      <button type="button" class="row-open" data-open aria-label="${ranked ? `${i + 1}. ` : ''}${name} by ${escape(song.artist)}, ${MACHINE_LABEL[prefs.machine]} ${song[prefs.machine] || 'no number'}">
+        ${rank}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${escape(song.artist)}</span></span>
         ${codeCell(song)}
       </button>
       <button type="button" class="icon-button star" data-star aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} ${name}">${icon('star')}</button>
     </li>`;
   }
 
-  function songList(items: Song[], label: string): string {
+  function songList(items: Song[], label: string, ranked = false): string {
     const shown = items.slice(0, limit);
     const more = items.length > shown.length ? `<button type="button" class="more" data-more>Show more (${items.length - shown.length})</button>` : '';
-    return `<ul class="list" data-results aria-label="${label}">${shown.map(row).join('')}</ul>${more}`;
+    return `<ul class="list" data-results aria-label="${label}">${shown.map((song, i) => row(song, i, ranked)).join('')}</ul>${more}`;
   }
 
   function notices(): string {
@@ -146,11 +151,33 @@ export function startApp(root: HTMLElement, list: SongList): void {
     return songList(items, `Saved songs (${items.length})`);
   }
 
+  // Grouping: every artist once, with a song count. Tapping one searches that artist.
+  function artistsView(): string {
+    const groups = artistGroups(songs);
+    return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${groups
+      .map(
+        (group) => `<li class="row"><button type="button" class="row-open" data-artist="${escape(group.artist)}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
+          <span class="row-main"><span class="row-title">${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
+      )
+      .join('')}</ul>`;
+  }
+
+  // Ranking: the songs you open most on this phone.
+  function topView(): string {
+    const items = topSongs(songs, prefs.opens);
+    if (items.length === 0) {
+      return `<div class="empty" data-top-empty>${icon('trophy')}<h2>No top songs yet</h2><p>Songs you open most rank here.</p></div>`;
+    }
+    return songList(items, `Top songs (${items.length})`, true);
+  }
+
+  const VIEWS: Record<Route, () => string> = { search: searchView, artists: artistsView, top: topView, saved: savedView };
+
   function render(): void {
     const current = route();
     form.hidden = current !== 'search';
     clear.hidden = query === '';
-    content.innerHTML = current === 'search' ? searchView() : savedView();
+    content.innerHTML = VIEWS[current]();
     root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
       if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -171,6 +198,11 @@ export function startApp(root: HTMLElement, list: SongList): void {
     window.scrollTo({ top: 0 });
   }
 
+  function showArtist(artist: string): void {
+    if (route() !== 'search') location.hash = '#/';
+    setQuery(artist);
+  }
+
   function toggleStar(song: Song): void {
     const was = prefs.saved.includes(song.id);
     prefs.saved = toggleSaved(prefs.saved, song.id);
@@ -179,10 +211,9 @@ export function startApp(root: HTMLElement, list: SongList): void {
   }
 
   function openSong(song: Song): void {
-    if (route() === 'search' && query.trim()) {
-      prefs.recent = addRecent(prefs.recent, query);
-      persist();
-    }
+    if (route() === 'search' && query.trim()) prefs.recent = addRecent(prefs.recent, query);
+    prefs.opens = addOpen(prefs.opens, song.id);
+    persist();
     fillSongSheet(song);
     songSheet.showModal();
   }
@@ -251,8 +282,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
       render();
     } else if (target.closest('[data-by-artist]')) {
       songSheet.close();
-      if (route() !== 'search') location.hash = '#/';
-      setQuery(song.artist);
+      showArtist(song.artist);
     }
   });
 
@@ -307,6 +337,8 @@ export function startApp(root: HTMLElement, list: SongList): void {
       render();
     } else if (song && target.closest('[data-open]')) {
       openSong(song);
+    } else if (target.closest<HTMLElement>('[data-artist]')) {
+      showArtist(target.closest<HTMLElement>('[data-artist]')?.dataset.artist ?? '');
     } else if (target.closest('[data-more]')) {
       limit += PAGE_SIZE;
       render();

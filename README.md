@@ -5,7 +5,8 @@ Find Korean karaoke song numbers fast on your phone. Type a few letters, read th
 - **Search any way:** English title, Korean, half-typed Hangul (`기ㅊ`), first consonants only (초성, `ㄱㅊ`), romanized Korean (`gicha`), or a song number.
 - **TJ / KY switch** at the top: every number on screen follows it, and it is remembered.
 - **Tap a song** to see its number as large keys, readable across a dark room.
-- **☆ Save** songs you sing; they live on the Saved tab.
+- **Bottom tabs:** Search, Artists (every artist with a song count; tap to see their songs), Top (the songs you open most, ranked), Saved (☆ songs).
+- **Your data stays on your phone:** saved songs, Top counts, recent searches and settings are kept in the browser's local storage. No account, no server.
 - **Light / Dark / Device** appearance in Settings (Device is the default).
 - **Works offline** after the first visit, and can be added to the home screen.
 
@@ -71,6 +72,10 @@ npx playwright test                       # browser tests on a phone and a deskt
 - `tests/unit/`: Vitest. `tests/e2e/`: Playwright.
 - `docs/ui/`: UI rules for this app.
 
-## Hosting
+## Hosting (GitHub Pages, free)
 
-`npm run build` writes a static site to `dist/` with relative paths, so any static host works (GitHub Pages, Netlify, Cloudflare Pages).
+`.github/workflows/pages.yml` publishes the app on every push to `main` (it runs the unit tests first, so a broken song list is never published).
+
+One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub Actions**. The app is then at https://homerlee2016.github.io/sing-k-search/. On a phone, open it and use "Add to Home Screen".
+
+`npm run build` writes a static site to `dist/` with relative paths, so any other static host works too.

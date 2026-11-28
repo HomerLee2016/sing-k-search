@@ -17,11 +17,23 @@ export interface Prefs {
   /** Song ids, newest saved first. */
   saved: string[];
   recent: string[];
+  /** How many times each song was opened on this phone (song id -> count), for the Top tab. */
+  opens: Record<string, number>;
 }
 
-export const DEFAULT_PREFS: Prefs = { machine: 'tj', theme: 'device', saved: [], recent: [] };
+export const DEFAULT_PREFS: Prefs = { machine: 'tj', theme: 'device', saved: [], recent: [], opens: {} };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+
+function counts(value: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    for (const [key, count] of Object.entries(value)) {
+      if (Number.isInteger(count) && (count as number) > 0) out[key] = count as number;
+    }
+  }
+  return out;
+}
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -35,9 +47,10 @@ export function loadPrefs(storage: StorageLike | undefined): Prefs {
       theme: THEMES.includes(raw.theme as Theme) ? (raw.theme as Theme) : DEFAULT_PREFS.theme,
       saved: strings(raw.saved),
       recent: strings(raw.recent).slice(0, MAX_RECENT),
+      opens: counts(raw.opens),
     };
   } catch {
-    return { ...DEFAULT_PREFS, saved: [], recent: [] };
+    return { ...DEFAULT_PREFS, saved: [], recent: [], opens: {} };
   }
 }
 
@@ -59,4 +72,9 @@ export function addRecent(recent: string[], query: string): string[] {
   const text = query.trim();
   if (!text) return recent;
   return [text, ...recent.filter((item) => item.toLowerCase() !== text.toLowerCase())].slice(0, MAX_RECENT);
+}
+
+/** Counts one more open of a song. Returns a new map. */
+export function addOpen(opens: Record<string, number>, id: string): Record<string, number> {
+  return { ...opens, [id]: (opens[id] ?? 0) + 1 };
 }

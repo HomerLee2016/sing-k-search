@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addRecent, DEFAULT_PREFS, loadPrefs, MAX_RECENT, savePrefs, toggleSaved } from '../../src/core/prefs';
+import { addOpen, addRecent, DEFAULT_PREFS, loadPrefs, MAX_RECENT, savePrefs, toggleSaved } from '../../src/core/prefs';
 
 function memory(initial?: string) {
   const data = new Map<string, string>(initial === undefined ? [] : [['sing-k:v1', initial]]);
@@ -17,14 +17,17 @@ describe('loadPrefs', () => {
   });
 
   it('reads what was saved', () => {
-    const prefs = { machine: 'ky', theme: 'dark', saved: ['a'], recent: ['b'] };
+    const prefs = { machine: 'ky', theme: 'dark', saved: ['a'], recent: ['b'], opens: { a: 2 } };
     expect(loadPrefs(memory(JSON.stringify(prefs)))).toEqual(prefs);
   });
 
   it('ignores bad values', () => {
-    const stored = { machine: 'xx', theme: 'pink', saved: ['a', 3], recent: 'no' };
+    const stored = { machine: 'xx', theme: 'pink', saved: ['a', 3], recent: 'no', opens: ['x'] };
     expect(loadPrefs(memory(JSON.stringify(stored)))).toEqual({ ...DEFAULT_PREFS, saved: ['a'] });
     expect(loadPrefs(memory('not json'))).toEqual(DEFAULT_PREFS);
+    const opens = { ok: 3, zero: 0, minus: -1, half: 1.5, text: 'x' };
+    expect(loadPrefs(memory(JSON.stringify({ opens }))).opens).toEqual({ ok: 3 });
+    expect(loadPrefs(memory(JSON.stringify({ opens: null }))).opens).toEqual({});
   });
 
   it('keeps at most MAX_RECENT recent searches', () => {
@@ -66,5 +69,14 @@ describe('addRecent', () => {
   it('keeps at most MAX_RECENT', () => {
     const many = Array.from({ length: MAX_RECENT }, (_, i) => `q${i}`);
     expect(addRecent(many, 'new')).toHaveLength(MAX_RECENT);
+  });
+});
+
+describe('addOpen', () => {
+  it('counts opens per song without changing the old map', () => {
+    const before = { a: 1 };
+    expect(addOpen(before, 'a')).toEqual({ a: 2 });
+    expect(addOpen(before, 'b')).toEqual({ a: 1, b: 1 });
+    expect(before).toEqual({ a: 1 });
   });
 });
