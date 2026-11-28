@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test';
+import { press, row, rows, search, songSheet, titles, typeSearch } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('./');
+});
+
+test('lists every song A-Z with no extra text', async ({ page }) => {
+  await expect(page.getByRole('list', { name: /All songs \(\d+\)/ })).toBeVisible();
+  await expect(page.locator('[data-notice]')).toHaveCount(0);
+  const all = await titles(page);
+  expect(all.length).toBeGreaterThan(5);
+  expect(all).toEqual([...all].sort((a, b) => a.localeCompare(b, ['ko', 'en'], { sensitivity: 'base' })));
+});
+
+test('finds songs by English title, Korean alias, initial consonants, romanization and number', async ({ page }) => {
+  await typeSearch(page, 'train');
+  expect(await titles(page)).toEqual(['Take the train']);
+
+  await typeSearch(page, '기차');
+  expect(await titles(page)).toEqual(['Take the train']);
+
+  await typeSearch(page, 'ㄱㅊㄹ');
+  expect(await titles(page)).toEqual(['Take the train']);
+
+  await typeSearch(page, 'gichareul');
+  expect(await titles(page)).toEqual(['Take the train']);
+
+  await typeSearch(page, '31874');
+  expect(await titles(page)).toEqual(['Take the train']);
+  await expect(page.getByRole('list', { name: '1 song' })).toBeVisible();
+});
+
+test('says "No match" when nothing matches, and the clear button resets the list', async ({ page }) => {
+  await typeSearch(page, 'zzzz');
+  await expect(page.locator('[data-no-results]')).toContainText('No match');
+  await press(page.getByRole('button', { name: 'Clear search' }));
+  await expect(search(page)).toHaveValue('');
+  await expect(page.getByRole('list', { name: /All songs/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear search' })).toBeHidden();
+});
+
+test('the keyboard Search key keeps the results', async ({ page }) => {
+  await typeSearch(page, 'flower');
+  await search(page).press('Enter');
+  expect(await titles(page)).toEqual(['Flower']);
+  await expect(search(page)).not.toBeFocused();
+});
+
+test('remembers a search once a song is opened, and the chip runs it again', async ({ page }) => {
+  await typeSearch(page, 'friday');
+  await press(row(page, 'See you on Friday').locator('[data-open]'));
+  await expect(songSheet(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await press(page.getByRole('button', { name: 'Clear search' }));
+  const chip = page.getByRole('button', { name: 'friday', exact: true });
+  await expect(chip).toBeVisible();
+  await press(chip);
+  await expect(search(page)).toHaveValue('friday');
+  await expect(rows(page)).toHaveCount(1);
+
+  await press(page.getByRole('button', { name: 'Clear search' }));
+  await press(page.getByRole('button', { name: 'Clear recent searches' }));
+  await expect(chip).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'friday', exact: true })).toBeHidden();
+});

@@ -1,0 +1,38 @@
+# Response format
+
+- Start every answer with a short TLDR in point form that directly answers the question.
+- Mark anything that needs Homer's input with **Needs your input:**, in a short list at the top.
+
+# Project at a glance
+
+- Static, mobile-first TypeScript app to look up Korean karaoke (TJ / KY) song numbers. Vite, no framework, no server.
+- `data/songs.csv`: the song list, edited by hand by Homer. Format in `README.md`. Keep it simple; never add required columns without asking.
+- `src/core/`: pure logic (CSV, song checks, Hangul, search, prefs). `src/ui/`: DOM. `public/`: icons, manifest, service worker, `theme.js`.
+- CI: `.github/workflows/tests.yml` runs on every PR and push to `main`.
+
+# Tests and checks
+
+Run in this order after any change (same as CI):
+
+- `npm run typecheck`
+- `npm run test:coverage`: Vitest; coverage of `src/core/` must stay 100%. Every new core function needs a test.
+- `npm run build`
+- `npx playwright test`: phone (Pixel 7) and desktop projects. Add a test for every new screen, sheet or way to do a job.
+- Report each result. If tests fail, show the failing tests.
+
+# Data rules
+
+- Never invent song numbers. Unknown numbers stay empty.
+- A bad row must fail the `data/songs.csv has no mistakes` test with its line number.
+- Song ids are title + artist; saved songs are stored by id in `localStorage` (`sing-k:v1`).
+
+# UI design
+
+- Read `docs/ui/ui-principles.md` before changing a screen.
+- Homer's rule: little text, one screen, no scrolling where possible.
+- For UI changes, screenshot each changed screen at phone width (390px) in light and dark, plus desktop, and share them in the chat thread. Never commit screenshots.
+
+# Branches and PRs
+
+- One PR per piece of work; list the issues it closes, one `Closes #N` per line.
+- Before pushing, check against the latest `main` and rebase if behind.

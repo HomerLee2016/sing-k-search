@@ -1,0 +1,74 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseSongs, songId } from '../../src/core/songs';
+
+const HEADER = 'title,artist,tj,ky,aliases';
+const parse = (...lines: string[]) => parseSongs([HEADER, ...lines].join('\n'));
+
+describe('parseSongs', () => {
+  it('reads songs, aliases and the notice', () => {
+    const list = parseSongs(`# notice: Sample numbers\n${HEADER}\n봄날,BTS,12345,54321,Spring Day; bom nal ;\nGee,소녀시대,,4321,`);
+    expect(list.errors).toEqual([]);
+    expect(list.notice).toBe('Sample numbers');
+    expect(list.songs).toEqual([
+      { id: songId('봄날', 'BTS'), title: '봄날', artist: 'BTS', tj: '12345', ky: '54321', aliases: ['Spring Day', 'bom nal'] },
+      { id: songId('Gee', '소녀시대'), title: 'Gee', artist: '소녀시대', tj: '', ky: '4321', aliases: [] },
+    ]);
+  });
+
+  it('has no notice without a notice comment', () => {
+    expect(parse('A,B,1,2,').notice).toBe('');
+  });
+
+  it('needs the header row first', () => {
+    expect(parseSongs('').errors).toEqual([`The first row must be the header: ${HEADER}`]);
+    expect(parseSongs('name,singer\nA,B').errors).toHaveLength(1);
+    expect(parseSongs('Title,Artist,TJ,KY,Aliases\nA,B,1,,').songs).toHaveLength(1);
+  });
+
+  it('reports a broken quote and stops', () => {
+    const list = parse('"A,B,1,2,');
+    expect(list.songs).toEqual([]);
+    expect(list.errors).toEqual(['Line 2: a quote (") is opened but never closed']);
+  });
+
+  it('lists every mistake with its line and leaves the row out', () => {
+    const list = parse(
+      'Good,One,100,200,',
+      ',No title,101,,',
+      'No artist,,102,,',
+      'No code,X,,,',
+      'Bad code,X,12a,,',
+      'Too long,X,,12345678,',
+      'Good,One,103,,',
+      'Twin code,Y,100,,',
+      'Twin ky,Y,,200,',
+      'Too,many,1,2,a,b',
+    );
+    expect(list.songs.map((song) => song.title)).toEqual(['Good']);
+    expect(list.errors).toEqual([
+      'Line 3: title is empty.',
+      'Line 4: artist is empty.',
+      'Line 5: needs a tj or ky number.',
+      'Line 6: tj "12a" must be digits only (up to 7).',
+      'Line 7: ky "12345678" must be digits only (up to 7).',
+      'Line 8: "Good" by One is already on line 2.',
+      'Line 9: tj 100 is already used on line 2.',
+      'Line 10: ky 200 is already used on line 2.',
+      'Line 11: has 6 fields, expected 5. Put a title with a comma in "double quotes".',
+    ]);
+  });
+
+  it('treats the same title and artist as a twin regardless of case or width', () => {
+    expect(songId('Gee', 'SNSD')).toBe(songId('ＧＥＥ', 'snsd'));
+  });
+});
+
+describe('data/songs.csv', () => {
+  // Fails CI when a hand edit breaks the song list. The message names the line to fix.
+  it('has no mistakes', () => {
+    const list = parseSongs(readFileSync('data/songs.csv', 'utf8'));
+    expect(list.errors).toEqual([]);
+    expect(list.songs.length).toBeGreaterThan(0);
+  });
+});

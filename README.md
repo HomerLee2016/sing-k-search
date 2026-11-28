@@ -1,1 +1,81 @@
-# sing-k-search
+# Sing-K
+
+Find Korean karaoke song numbers fast on your phone. Type a few letters, read the big number, punch it into the TJ (태진) or KY (금영) remote.
+
+- **Search any way:** English title, Korean, half-typed Hangul (`기ㅊ`), first consonants only (초성, `ㄱㅊ`), romanized Korean (`gicha`), or a song number.
+- **TJ / KY switch** at the top: every number on screen follows it, and it is remembered.
+- **Tap a song** to see its number as large keys, readable across a dark room.
+- **Bottom tabs:** Search, Artists (every artist with a song count; tap to see their songs), Top (the songs you open most, ranked), Saved (☆ songs).
+- **Your data stays on your phone:** saved songs, Top counts, recent searches and settings are kept in the browser's local storage. No account, no server.
+- **Light / Dark / Device** appearance in Settings (Device is the default).
+- **Works offline** after the first visit, and can be added to the home screen.
+
+It is a static site: no server, no account, nothing leaves the phone.
+
+## Updating the song list
+
+All songs live in one file: [`data/songs.csv`](data/songs.csv). Edit it on GitHub (pencil icon) or in any spreadsheet app, then open a PR. CI checks the file.
+
+```csv
+title,artist,tj,ky,aliases
+Take the train,아이유 (IU),31874,86349,기차를 타고
+Stray puppy,아이유 (IU),35068,,
+```
+
+| Column | Required | What to put |
+|---|---|---|
+| `title` | yes | Song title as you want to see it. |
+| `artist` | yes | Artist. Tip: `아이유 (IU)` so both spellings find it. |
+| `tj` | one of `tj` / `ky` | TJ number, digits only. Leave empty if unknown. |
+| `ky` | one of `tj` / `ky` | KY number, digits only. Leave empty if unknown. |
+| `aliases` | no | Extra search words, split by `;` (Korean title, English title, nickname). |
+
+Rules:
+
+- The first row must be the header exactly as above.
+- A title or artist with a comma goes in double quotes: `"Hello, Goodbye",Artist,12345,,`
+- Lines starting with `#` are comments.
+- A comment `# notice: your text` shows that text in a small box at the top of the app. Delete the line to hide it.
+- Same title + artist twice, or the same number twice on one machine, is an error.
+
+If a row is wrong, the unit test `data/songs.csv has no mistakes` fails and names the line, for example `Line 12: tj "3l874" must be digits only (up to 7).`
+
+## Run it locally
+
+Needs Node 22.
+
+```sh
+npm install
+npm run dev          # http://localhost:5173
+```
+
+## Tests and checks
+
+Same order as CI (`.github/workflows/tests.yml`, on every PR and every push to `main`):
+
+```sh
+npm run typecheck
+npm run test:coverage                     # unit tests (Vitest), 100% coverage of src/core
+npm run build
+npx playwright install --with-deps chromium   # once
+npx playwright test                       # browser tests on a phone and a desktop screen
+```
+
+`npm run check` runs all four.
+
+## Layout
+
+- `data/songs.csv`: the song list.
+- `src/core/`: CSV reader, song checks, Hangul helpers, search, saved settings. No DOM; fully unit tested.
+- `src/ui/`: the screens (search, saved, song sheet, settings) in plain TypeScript.
+- `public/`: icons, web manifest, offline service worker, `theme.js` (sets light/dark before first paint).
+- `tests/unit/`: Vitest. `tests/e2e/`: Playwright.
+- `docs/ui/`: UI rules for this app.
+
+## Hosting (GitHub Pages, free)
+
+`.github/workflows/pages.yml` publishes the app on every push to `main` (it runs the unit tests first, so a broken song list is never published).
+
+One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub Actions**. The app is then at https://homerlee2016.github.io/sing-k-search/. On a phone, open it and use "Add to Home Screen".
+
+`npm run build` writes a static site to `dist/` with relative paths, so any other static host works too.

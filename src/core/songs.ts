@@ -1,0 +1,107 @@
+// Turns data/songs.csv into songs, and lists every mistake with its line number
+// so a hand edit that breaks the file fails CI with a clear message.
+
+import { CsvError, parseCsv } from './csv';
+
+export type Machine = 'tj' | 'ky';
+export const MACHINES: readonly Machine[] = ['tj', 'ky'];
+export const MACHINE_LABEL: Record<Machine, string> = { tj: 'TJ', ky: 'KY' };
+export const MACHINE_NAME: Record<Machine, string> = { tj: 'TJ 태진', ky: 'KY 금영' };
+
+/** Column names, in the order the header row must list them. */
+export const COLUMNS = ['title', 'artist', 'tj', 'ky', 'aliases'] as const;
+
+/** Song numbers are digits only, at most this long. */
+export const MAX_CODE_DIGITS = 7;
+
+export interface Song {
+  /** Stable id: the line number is not stable, so title + artist. */
+  id: string;
+  title: string;
+  artist: string;
+  tj: string;
+  ky: string;
+  /** Extra search words: English title, nickname, romanization. */
+  aliases: string[];
+}
+
+export interface SongList {
+  songs: Song[];
+  /** Text of a "# notice: ..." comment, shown at the top of the app. */
+  notice: string;
+  errors: string[];
+}
+
+export function songId(title: string, artist: string): string {
+  return `${title}\u0000${artist}`.normalize('NFKC').toLowerCase();
+}
+
+function checkCode(code: string, column: Machine, line: number, errors: string[]): void {
+  if (code !== '' && !new RegExp(`^\\d{1,${MAX_CODE_DIGITS}}$`).test(code)) {
+    errors.push(`Line ${line}: ${column} "${code}" must be digits only (up to ${MAX_CODE_DIGITS}).`);
+  }
+}
+
+/** Parses the file. Rows with mistakes are left out and described in `errors`. */
+export function parseSongs(text: string): SongList {
+  const errors: string[] = [];
+  let file;
+  try {
+    file = parseCsv(text);
+  } catch (error) {
+    return { songs: [], notice: '', errors: [(error as CsvError).message] };
+  }
+  const notice =
+    file.comments
+      .find((comment) => /^notice:/i.test(comment))
+      ?.replace(/^notice:/i, '')
+      .trim() ?? '';
+  const [header, ...rows] = file.rows;
+  const expected = COLUMNS.join(',');
+  if (!header || header.fields.join(',').toLowerCase() !== expected) {
+    return { songs: [], notice, errors: [`The first row must be the header: ${expected}`] };
+  }
+
+  const songs: Song[] = [];
+  const seenIds = new Map<string, number>();
+  const seenCodes: Record<Machine, Map<string, number>> = { tj: new Map(), ky: new Map() };
+
+  for (const { line, fields } of rows) {
+    if (fields.length > COLUMNS.length) {
+      errors.push(`Line ${line}: has ${fields.length} fields, expected ${COLUMNS.length}. Put a title with a comma in "double quotes".`);
+      continue;
+    }
+    const [title = '', artist = '', tj = '', ky = '', aliases = ''] = fields;
+    const before = errors.length;
+    if (!title) errors.push(`Line ${line}: title is empty.`);
+    if (!artist) errors.push(`Line ${line}: artist is empty.`);
+    if (!tj && !ky) errors.push(`Line ${line}: needs a tj or ky number.`);
+    checkCode(tj, 'tj', line, errors);
+    checkCode(ky, 'ky', line, errors);
+    const id = songId(title, artist);
+    const twin = seenIds.get(id);
+    if (title && artist && twin) errors.push(`Line ${line}: "${title}" by ${artist} is already on line ${twin}.`);
+    for (const machine of MACHINES) {
+      const code = machine === 'tj' ? tj : ky;
+      const other = seenCodes[machine].get(code);
+      if (code && other) errors.push(`Line ${line}: ${machine} ${code} is already used on line ${other}.`);
+    }
+    if (errors.length > before) continue;
+
+    seenIds.set(id, line);
+    if (tj) seenCodes.tj.set(tj, line);
+    if (ky) seenCodes.ky.set(ky, line);
+    songs.push({
+      id,
+      title,
+      artist,
+      tj,
+      ky,
+      aliases: aliases
+        .split(';')
+        .map((alias) => alias.trim())
+        .filter(Boolean),
+    });
+  }
+  return { songs, notice, errors };
+}
