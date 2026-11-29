@@ -20,4 +20,6 @@ export async function titles(page: Page): Promise<string[]> {
 export async function typeSearch(page: Page, text: string): Promise<void> {
   await search(page).fill(text);
   await expect(search(page)).toHaveValue(text);
+  // Search waits a moment after the last key; the list is ready once it shows this text.
+  await expect(page.locator('#content')).toHaveAttribute('data-query', text);
 }

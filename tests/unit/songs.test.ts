@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseSongs, songId } from '../../src/core/songs';
+import { loadSongs, parseSongs, songId } from '../../src/core/songs';
 
 const HEADER = 'title,artist,tj,ky,aliases';
 const parse = (...lines: string[]) => parseSongs([HEADER, ...lines].join('\n'));
@@ -70,5 +70,30 @@ describe('data/songs.csv', () => {
     const list = parseSongs(readFileSync('data/songs.csv', 'utf8'));
     expect(list.errors).toEqual([]);
     expect(list.songs.length).toBeGreaterThan(0);
+  });
+});
+
+describe('loadSongs (the fast reader the app uses)', () => {
+  const text = readFileSync('data/songs.csv', 'utf8');
+
+  it('gives the same songs as parseSongs for the real song list', () => {
+    expect(loadSongs(text)).toEqual(parseSongs(text));
+  });
+
+  it('handles quotes, aliases, comments, blank lines, a BOM and Windows line endings like parseSongs', () => {
+    const sample = '﻿# notice: hello\r\n# other\r\ntitle,artist,tj,ky,aliases\r\n\r\n"Hi, there", Some One ,100,,a; b;\r\nPlain,Two,,200,\r\n';
+    expect(loadSongs(sample)).toEqual(parseSongs(sample));
+    expect(loadSongs(sample).notice).toBe('hello');
+    expect(loadSongs(sample).songs[0]).toMatchObject({ title: 'Hi, there', artist: 'Some One', aliases: ['a', 'b'] });
+  });
+
+  it('falls back to parseSongs for a broken file, so the messages are the same', () => {
+    const broken = 'title,artist,tj,ky,aliases\n"Open,Two,100,,\n';
+    expect(loadSongs(broken).errors).toEqual(parseSongs(broken).errors);
+    expect(loadSongs(broken).errors).toHaveLength(1);
+  });
+
+  it('leaves missing fields empty', () => {
+    expect(loadSongs('title,artist,tj,ky,aliases\nOnly,One\n').songs[0]).toMatchObject({ tj: '', ky: '', aliases: [] });
   });
 });

@@ -3,13 +3,17 @@
 
 import { artistGroups, topSongs } from '../core/browse';
 import { addOpen, addRecent, loadPrefs, savePrefs, THEMES, toggleSaved, type Prefs, type Theme } from '../core/prefs';
-import { buildIndex, search } from '../core/search';
+import { listSongs } from '../core/search';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { icon, type IconName } from './icons';
+import type { SearchClient } from './search-client';
 import { applyTheme, followDevice } from './theme';
 
 /** Rows shown at first, and added by each "Show more". */
 export const PAGE_SIZE = 50;
+
+/** A search that takes longer than this shows a spinner in the search box (the list stays as it was). */
+export const BUSY_AFTER_MS = 300;
 
 type Route = 'search' | 'artists' | 'top' | 'saved';
 const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
@@ -32,13 +36,17 @@ function storage(): Storage | undefined {
   }
 }
 
-export function startApp(root: HTMLElement, list: SongList): void {
+export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient): void {
   const songs = list.songs;
   const byId = new Map(songs.map((song) => [song.id, song]));
   // The page refers to a song by its place in the list; ids hold characters HTML cannot keep.
   const place = new Map(songs.map((song, i) => [song, String(i)]));
   const fromPlace = (value: string | undefined) => songs[Number(value ?? -1)];
-  const index = buildIndex(songs);
+  // Searching happens in a worker. `shown` is the last answer; it stays on screen until the next one arrives.
+  let shown: { query: string; songs: Song[]; total: number } | undefined;
+  let inFlight = false;
+  let wanted: { query: string; limit: number } | undefined;
+  let busyTimer = 0;
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let limit = PAGE_SIZE;
@@ -61,6 +69,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
           ${icon('search')}
           <label class="visually-hidden" for="q">Search songs</label>
           <input id="q" type="search" placeholder="Title, artist, 초성 or number" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+          <span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>
           <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>
         </form>
       </header>
@@ -82,6 +91,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
   const input = $<HTMLInputElement>('#q');
   const form = $<HTMLFormElement>('[data-search-form]');
   const clear = $<HTMLButtonElement>('[data-clear]');
+  const busy = $<HTMLElement>('[data-busy]');
   const content = $<HTMLElement>('#content');
   const songSheet = $<HTMLDialogElement>('#song-sheet');
   const settingsSheet = $<HTMLDialogElement>('#settings-sheet');
@@ -115,9 +125,9 @@ export function startApp(root: HTMLElement, list: SongList): void {
     </li>`;
   }
 
-  function songList(items: Song[], label: string, ranked = false): string {
+  function songList(items: Song[], label: string, ranked = false, total = items.length): string {
     const shown = items.slice(0, limit);
-    const more = items.length > shown.length ? `<button type="button" class="more" data-more>Show more (${items.length - shown.length})</button>` : '';
+    const more = total > shown.length ? `<button type="button" class="more" data-more>Show more (${total - shown.length})</button>` : '';
     return `<ul class="list" data-results aria-label="${label}">${shown.map((song, i) => row(song, i, ranked)).join('')}</ul>${more}`;
   }
 
@@ -134,13 +144,14 @@ export function startApp(root: HTMLElement, list: SongList): void {
       const recent = prefs.recent.length
         ? `<div class="chips" aria-label="Recent searches">${prefs.recent.map((text) => `<button type="button" class="chip" data-recent="${escape(text)}">${escape(text)}</button>`).join('')}<button type="button" class="icon-button chip-clear" data-clear-recent aria-label="Clear recent searches">${icon('close')}</button></div>`
         : '';
-      return notices() + recent + songList(search(index, ''), `All songs (${songs.length})`);
+      return notices() + recent + songList(listSongs(songs, limit).songs, `All songs (${songs.length})`, false, songs.length);
     }
-    const results = search(index, query);
-    if (results.length === 0) {
+    // While the next answer is on its way, the last one stays on screen.
+    if (!shown) return songList(listSongs(songs, limit).songs, `All songs (${songs.length})`, false, songs.length);
+    if (shown.total === 0) {
       return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
     }
-    return songList(results, `${results.length} ${results.length === 1 ? 'song' : 'songs'}`);
+    return songList(shown.songs, `${shown.total} ${shown.total === 1 ? 'song' : 'songs'}`, false, shown.total);
   }
 
   function savedView(): string {
@@ -178,6 +189,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
     form.hidden = current !== 'search';
     clear.hidden = query === '';
     content.innerHTML = VIEWS[current]();
+    content.dataset.query = query.trim() === '' ? query : (shown?.query ?? ''); // the query the list on screen answers; lets tests wait for the search
     root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
       if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -190,11 +202,44 @@ export function startApp(root: HTMLElement, list: SongList): void {
     count.hidden = count.textContent === '0';
   }
 
+  // One question to the worker at a time. If more keys are typed meanwhile, only the newest is asked next.
+  function ask(): void {
+    if (inFlight || !wanted) return;
+    const { query: asked, limit: askedLimit } = wanted;
+    wanted = undefined;
+    inFlight = true;
+    void searcher.search(asked, askedLimit).then((answer) => {
+      inFlight = false;
+      shown = { query: asked, songs: answer.positions.map((at) => songs[at]), total: answer.total };
+      if (wanted) ask();
+      else {
+        window.clearTimeout(busyTimer);
+        busy.hidden = true;
+      }
+      render();
+    });
+  }
+
+  function requestSearch(): void {
+    if (query.trim() === '') {
+      wanted = undefined;
+      window.clearTimeout(busyTimer);
+      busy.hidden = true;
+      render();
+      return;
+    }
+    wanted = { query, limit };
+    window.clearTimeout(busyTimer);
+    busyTimer = window.setTimeout(() => (busy.hidden = false), BUSY_AFTER_MS);
+    ask();
+  }
+
   function setQuery(text: string): void {
     query = text;
     input.value = text;
     limit = PAGE_SIZE;
-    render();
+    clear.hidden = text === '';
+    requestSearch();
     window.scrollTo({ top: 0 });
   }
 
@@ -318,7 +363,8 @@ export function startApp(root: HTMLElement, list: SongList): void {
   input.addEventListener('input', () => {
     query = input.value;
     limit = PAGE_SIZE;
-    render();
+    clear.hidden = query === '';
+    requestSearch();
   });
   // The keyboard's Search key only hides the keyboard; results are already live.
   form.addEventListener('submit', (event) => {
@@ -347,7 +393,8 @@ export function startApp(root: HTMLElement, list: SongList): void {
       showArtist(target.closest<HTMLElement>('[data-artist]')?.dataset.artist ?? '');
     } else if (target.closest('[data-more]')) {
       limit += PAGE_SIZE;
-      render();
+      if (query.trim() === '') render();
+      else requestSearch();
     } else if (target.closest('[data-clear-recent]')) {
       prefs.recent = [];
       persist();

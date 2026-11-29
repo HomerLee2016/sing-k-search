@@ -4,10 +4,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   // Relative paths, so the built site works from any folder (GitHub Pages, Netlify, a phone's file server).
   base: './',
-  build: { target: 'es2022' },
+  // assetsInlineLimit 0: data/songs.csv always stays its own file (never a data: URL inside the code), even when it is small.
+  build: { target: 'es2022', assetsInlineLimit: 0 },
   // Browser tests build with a small fixed song list (SONGS_CSV), so they do not change when data/songs.csv grows.
   resolve: process.env.SONGS_CSV
-    ? { alias: [{ find: /^.*data\/songs\.csv\?raw$/, replacement: `${resolve(process.env.SONGS_CSV)}?raw` }] }
+    ? { alias: [{ find: /^.*data\/songs\.csv\?url$/, replacement: `${resolve(process.env.SONGS_CSV)}?url` }] }
     : {},
   test: {
     include: ['tests/unit/**/*.test.ts'],

@@ -1,7 +1,7 @@
 // Turns data/songs.csv into songs, and lists every mistake with its line number
 // so a hand edit that breaks the file fails CI with a clear message.
 
-import { CsvError, parseCsv } from './csv';
+import { CsvError, parseCsv, parseCsvLine } from './csv';
 
 export type Machine = 'tj' | 'ky';
 export const MACHINES: readonly Machine[] = ['tj', 'ky'];
@@ -36,8 +36,10 @@ export function songId(title: string, artist: string): string {
   return `${title}\u0000${artist}`.normalize('NFKC').toLowerCase();
 }
 
+const CODE_PATTERN = new RegExp(`^\\d{1,${MAX_CODE_DIGITS}}$`);
+
 function checkCode(code: string, column: Machine, line: number, errors: string[]): void {
-  if (code !== '' && !new RegExp(`^\\d{1,${MAX_CODE_DIGITS}}$`).test(code)) {
+  if (code !== '' && !CODE_PATTERN.test(code)) {
     errors.push(`Line ${line}: ${column} "${code}" must be digits only (up to ${MAX_CODE_DIGITS}).`);
   }
 }
@@ -104,4 +106,33 @@ export function parseSongs(text: string): SongList {
     });
   }
   return { songs, notice, errors };
+}
+
+/** Reads the song file for the app, quickly: no checks (the test `data/songs.csv has no mistakes` already made them in CI).
+ * Gives the same songs as `parseSongs` for a file without mistakes. A file it cannot read goes to `parseSongs` for the messages. */
+export function loadSongs(text: string): SongList {
+  const songs: Song[] = [];
+  let notice = '';
+  let sawHeader = false;
+  try {
+    for (const raw of text.replace(/^\uFEFF/, '').split('\n')) {
+      const line = raw.trim();
+      if (line === '') continue;
+      if (line.startsWith('#')) {
+        const comment = line.slice(1).trim();
+        if (!notice && /^notice:/i.test(comment)) notice = comment.replace(/^notice:/i, '').trim();
+        continue;
+      }
+      if (!sawHeader) {
+        sawHeader = true;
+        continue;
+      }
+      const fields = line.includes('"') ? parseCsvLine(line, 0) : line.split(',').map((field) => field.trim());
+      const [title = '', artist = '', tj = '', ky = '', aliases = ''] = fields;
+      songs.push({ id: songId(title, artist), title, artist, tj, ky, aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean) });
+    }
+  } catch {
+    return parseSongs(text);
+  }
+  return { songs, notice, errors: [] };
 }

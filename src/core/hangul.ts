@@ -54,12 +54,32 @@ function splitLetter(letter: string): string {
   return SPLIT[letter] ?? letter;
 }
 
+// Each of the 11,172 syllables is converted once and remembered: indexing a big song list repeats the same syllables constantly.
+const jamoCache: (string | undefined)[] = [];
+const chosungCache: (string | undefined)[] = [];
+const romanCache: (string | undefined)[] = [];
+
+function syllableIndex(char: string): number {
+  const code = char.charCodeAt(0);
+  return code >= SYLLABLE_START && code <= SYLLABLE_END ? code - SYLLABLE_START : -1;
+}
+
 /** Every syllable as the keys typed for it: 봄날 -> ㅂㅗㅁㄴㅏㄹ, 왜 -> ㅇㅗㅐ. Other characters stay. */
 export function toJamo(text: string): string {
   let out = '';
   for (const char of text) {
-    const parts = syllableParts(char);
-    out += parts ? parts.initial + splitLetter(parts.medial) + splitLetter(parts.final) : splitLetter(char);
+    const at = syllableIndex(char);
+    if (at < 0) {
+      out += splitLetter(char);
+      continue;
+    }
+    let jamo = jamoCache[at];
+    if (jamo === undefined) {
+      const parts = syllableParts(char) as Parts;
+      jamo = parts.initial + splitLetter(parts.medial) + splitLetter(parts.final);
+      jamoCache[at] = jamo;
+    }
+    out += jamo;
   }
   return out;
 }
@@ -67,7 +87,19 @@ export function toJamo(text: string): string {
 /** Initial consonants (초성): 방탄소년단 -> ㅂㅌㅅㄴㄷ. Other characters stay. */
 export function toChosung(text: string): string {
   let out = '';
-  for (const char of text) out += syllableParts(char)?.initial ?? char;
+  for (const char of text) {
+    const at = syllableIndex(char);
+    if (at < 0) {
+      out += char;
+      continue;
+    }
+    let initial = chosungCache[at];
+    if (initial === undefined) {
+      initial = (syllableParts(char) as Parts).initial;
+      chosungCache[at] = initial;
+    }
+    out += initial;
+  }
   return out;
 }
 
@@ -80,8 +112,18 @@ export function isChosungOnly(text: string): boolean {
 export function romanize(text: string): string {
   let out = '';
   for (const char of text) {
-    const parts = syllableParts(char);
-    out += parts ? ROMAN_INITIAL[parts.initial] + ROMAN_MEDIAL[parts.medial] + ROMAN_FINAL[parts.final] : char;
+    const at = syllableIndex(char);
+    if (at < 0) {
+      out += char;
+      continue;
+    }
+    let roman = romanCache[at];
+    if (roman === undefined) {
+      const parts = syllableParts(char) as Parts;
+      roman = ROMAN_INITIAL[parts.initial] + ROMAN_MEDIAL[parts.medial] + ROMAN_FINAL[parts.final];
+      romanCache[at] = roman;
+    }
+    out += roman;
   }
   return out;
 }
