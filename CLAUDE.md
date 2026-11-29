@@ -28,7 +28,7 @@ Run in this order after any change (same as CI):
 
 # UI design
 
-- Read `docs/ui/ui-principles.md` before changing a screen.
+- Read `docs/ui/ui-principles.md` before changing a screen. `docs/uiux.md` has the reasons and lessons behind past decisions; update it in the same PR when a UI decision is made or an item's status changes.
 - Homer's rule: little text, one screen, no scrolling where possible.
 - For UI changes, screenshot each changed screen at phone width (390px) in light and dark, plus desktop, and share them in the chat thread. Never commit screenshots.
 

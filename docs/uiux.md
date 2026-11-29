@@ -1,0 +1,120 @@
+# Sing-K UI/UX decisions and lessons learned
+
+The history of *why* the app looks and behaves as it does, so it can be reviewed later without re-reading the PRs and chat threads. The short rules are in [`docs/ui/ui-principles.md`](ui/ui-principles.md); this file adds the reasons, the owner's feedback and what we would do differently.
+
+## Status tags
+
+Every item says where it lives, so this file never claims more than the code does.
+
+- **[main]**: merged.
+- **[PR #6]**: open, paging, sorting, filter, text size.
+- **[PR #8]**: open, faster first load, loading and error screens.
+- **[search WIP]**: agreed with the owner, being built in the search thread. Not a promise of final behaviour. Update this file when it merges.
+
+When a PR merges, change its tag to **[main]**.
+
+## 1. Principles
+
+| Decision | Why | Lesson |
+|---|---|---|
+| **Mobile first** [main]. Designed at 390px, then checked on desktop. | It is used at a karaoke table, one-handed, in a dim room, often on weak signal. | Design the phone first; desktop is a check, not a second design. |
+| **Little text, one screen** [main]. The number you need is the biggest thing. No section headings over lists. | The owner's rule. Reading is slow in a bar. | Before adding a label, ask whether the screen already says it. |
+| **No external links** [main]. No `target="_blank"`, no raw file links. The issues address in the disclaimer is plain text. | A link can take someone out of the app with no way back. | Keep it plain text and check the "No dead ends" list in `ui-principles.md`. |
+| **Nothing leaves the phone** [main]. Saved songs, Top counts, recent searches and settings are in `localStorage`. | No account, no server, works offline. | Any new setting goes through `src/core/prefs.ts` and gets a test. |
+| **Colours and sizes from tokens** [main]. Only the variables at the top of `src/styles.css`. | One place to change; both themes stay in step. | No raw colours in rules or markup. |
+
+## 2. Song number display [main]
+
+- **Big keypad digits.** The song sheet shows the number as one key per digit, like the remote's number pad, and the row shows it in the largest row text on the right.
+  - **Why:** the job is to punch the number into the remote. Seeing it as keys makes that fast and readable across a dark room.
+  - **Lesson:** the hero number is the only thing allowed to ignore the type scale. Text-size scaling leaves the keys alone.
+- **One machine at a time.** The TJ / KY switch in the header decides which number every row shows, so rows carry no labels. The sheet shows the other machine's number in one line. The choice is remembered.
+- **Missing numbers stay empty** ("No KY number"). We never guess a number.
+
+## 3. Search tab [main]
+
+- The search box sits under the header and stays on screen. Search is live; the keyboard's Search key only hides the keyboard, and touching the list hides it too, so more rows fit.
+- Query types supported today: English title, Korean title or alias, half-typed Hangul (`기ㅊ`), first consonants (초성, `ㄱㅊ`), romanized Korean (`gicha`), a song number, and several words in any order across title, artist and aliases. Substring matching works (`utterf` finds Butterfly).
+- Recent searches show as chips only when the box is empty.
+- **Planned [search WIP]:** sounds-alike romanization (Bingsu = Bingsoo), Latin first letters (`bn` for 봄날), a small surname table (Lee / Yi / Rhee, Park / Bak), narrowing earlier results as you type. Later PRs: kana, typo fallback, Chinese readings, Traditional / Simplified, a short Japanese surname list. Details and measurements: the search proposal in the project files (not in the repo).
+- **Lesson:** the search is a swappable `SongSearch` (query in, ranked songs out) [PR #6], so paging, sorting and the UI never need to change when the search is improved. Keep it that way.
+
+## 4. Paging [PR #6]
+
+- **Page size follows the window height.** Rows per page = what fits between the header and the pager, kept between 5 and 20, fallback 10. Measured values: 9 rows on a 390x844 phone and a 1280x800 desktop, 6 on a 360x640 phone.
+  - **Why:** the owner's "one screen, no scrolling" rule, on every screen size. A fixed 10 would scroll on small phones and waste space on tall ones.
+- **Keeps position on resize.** The first row you were looking at stays on the page after a resize or rotation (row 21 on page 3 of 10 becomes page 5 when pages shrink to 5 rows).
+- **No re-measure when the keyboard opens.** The phone keyboard shrinks the window, which would change the page size under the user's fingers. Rotation (a width change) does re-measure.
+  - **Known limit:** the header height is measured once, so a system text-size change mid-session is picked up on the next resize.
+- **Prev / next, not "Show more".** The page stays the same size however far you go and shows where you are ("2 / 12"). The old "Show more" kept growing the DOM. Cost per render is now fixed.
+- **Where you land.** A new query, tab, sort, filter or machine goes to page 1. A star tap keeps the page. A shrinking list lands on the last page.
+- **Accessible.** Labelled region, "Page 2 of 12", disabled ends, focus stays on the control just used.
+- **One screen.** The pager sticks just above the bottom nav.
+  - **Owner feedback:** on a short desktop window the pager slid under the bottom nav ("Overflow here"). Fixed by making it sticky and adding a short-window test.
+
+## 5. Sort, filter and their alignment [PR #6]
+
+- **Sort** applies to every list (Search, Saved, Top, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Top keeps each song's real rank when sorted. Each tab remembers its sort.
+- **Sort icon.** The owner asked for an icon so people know the row is for sorting.
+- **Funnel filter** left of the search box: only songs that have a number on the selected machine. A toast says what it did.
+  - **Decision to revisit:** the first filter is ours, picked because the owner did not name one. Other filters (Korean only, etc.) are not built.
+- **Alignment lessons (owner feedback):**
+  1. "Those icons should align": the funnel button was wider than the sort icon. Both now share one column and one width, so the search box and the sort switch start at the same edge.
+  2. "No need for a frame, align with sort": the funnel is frameless like the sort icon. When active it turns the accent colour with a soft background.
+  - **Lesson:** controls that belong together share a column, a width and a style. Add a test that measures alignment; the eye notices a few pixels.
+
+## 6. Artists tab [PR #6]
+
+- Its own search box on top (Hangul, half-typed, 초성 or romanized), with a sort switch beside it: **A-Z** or **Songs** (song count).
+- **Why:** owner request: "search the artist at the top, then sort by name / code number". Artists have no code number, so song count is the numeric sort.
+- A tap on an artist searches that artist on the Search tab.
+
+## 7. Settings [main + PR #6]
+
+- **Appearance** [main]: Light / Dark / Device (default) as icon + text radio cards. Saved in `localStorage`; `public/theme.js` applies it before first paint so the page never flashes the wrong theme.
+- **Text size** [PR #6]: Small / Medium / Large as icon + text radio cards, the same style as Appearance (owner's request). Default Medium.
+  - Scales every text size together (Small x0.9, Large x1.2) through one `--scale` variable. The keypad digits keep their size. Applied before first paint. Changing it re-fits the rows per page.
+  - **Lesson:** a test checks that Large text does not overflow the width and the bottom nav stays visible. Large text is where layouts break first.
+- **Disclaimer** [main]: the last thing in Settings, and the first thing in the README under the title. Short, plain text, no links. It says the app is unofficial, numbers come from community sources (Namu Wiki, CC BY-NC-SA 2.0 KR) and may be wrong, and how to ask for a correction.
+  - **Why there:** it is needed but not needed on every visit. The README is where a reader or rights holder looks first; Settings is where an app user expects "about" text. It never sits on the search screen.
+
+## 8. Loading and error screens [PR #8]
+
+- The song list is its own file, fetched at startup and saved for offline use. While it loads, a centred spinner shows (it is in `index.html`, so it appears before any JS runs).
+- If the list cannot load: "Can't load songs" and a **Try again** button. No technical text.
+- **Why:** with 60,000 songs the file is 2.35 MB; a blank screen would look broken. The spinner respects reduced motion (slower spin).
+- **Lesson:** every wait needs a visible state, and every failure needs a way forward without reloading by hand.
+
+## 9. Performance rules
+
+The owner calls "the app must not feel laggy" a **MUST**.
+
+- **[PR #8]** First list on screen about 2.8x faster on a 60k list (Pixel 7 emulation, 4x CPU: 3.6 s to 1.3 s). App JS is 22 KB instead of 2.4 MB. Search ranks only the rows shown, typing narrows earlier matches, and a pause of 120 ms is used only once a search takes over 40 ms.
+  - **Honest limit:** typing at once right after load is slower than before until the search keys finish building. A list of 8 MB (about 200k songs) is **not solved**; the real fix is a Web Worker or splitting the data.
+  - **Lesson from the PR:** earlier keystroke numbers were wrong because they did not wait for the results. Measure the time until the list shows the new results.
+- **[search WIP]** Agreed rules:
+  - Search runs off the main thread (a Web Worker) so typing never freezes.
+  - If results are slow, show a **rotating refresh icon at the right end inside the search bar**, not over the song list, so the previous results stay visible. Stale answers are dropped, so the list always matches the last thing typed.
+  - A prebuilt n-gram index (about 2.3 MB extra download) is skipped for now; the delay of plain searching is acceptable to the owner.
+- **Rule for all future UI work:** a slow operation must never blank or block the screen. Keep the old content, show a small indicator, then swap.
+
+## 10. Review checklist for any UI change
+
+Run through this before opening the PR, and put the screenshots in the thread (never commit them).
+
+1. **Alignment:** do related controls share a column, a width and a style? Check icons and rows next to each other at 390px.
+2. **Overflow:** no sideways scroll, nothing hidden under the bottom nav. Check a **short desktop window** (about 1280x800 or less) and a **small phone** (360x640).
+3. **Light and dark:** screenshot both. Text keeps 4.5:1 contrast.
+4. **Large text:** set Text size to Large and check the same screens.
+5. **One screen:** can the main job be done without scrolling? If a new row was added, check the small phone again.
+6. **Accessibility:** touch targets at least 40px (44px on touch screens), labels on icon-only buttons, focus kept after an action, `aria-live` for toasts, reduced motion respected.
+7. **Waiting and errors:** is there a visible state for slow and failed? Is the previous content kept while loading?
+8. **No dead ends:** you can reach Search from every screen and sheet; no external links.
+9. **Reusable:** does it use the shared pager, tokens and prefs instead of a copy?
+10. **Tests:** a Playwright test for every new screen, sheet or way to do a job, on phone and desktop.
+
+## 11. Open questions
+
+- More filters than "has a number on this machine"?
+- Whether the sort row should move into a menu if a smaller phone starts to scroll (first raised in PR #6; the owner has not asked for it).
+- Real-phone speed test after the search work, to decide on the Web Worker, split data or an index.
