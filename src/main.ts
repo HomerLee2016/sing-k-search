@@ -1,5 +1,7 @@
+import aliasesUrl from '../data/aliases.csv?url';
 import artistsUrl from '../data/artists.csv?url';
 import songsUrl from '../data/songs.csv?url';
+import { loadAliases, type Aliases } from './core/aliases';
 import { assignCountries, parseArtists } from './core/countries';
 import { loadSongs } from './core/songs';
 import './styles/index.css';
@@ -30,16 +32,31 @@ async function loadCountries(): Promise<Map<string, string>> {
   }
 }
 
+// The artist aliases (B2ST = BEAST = 비스트) are loaded the same way. Without them search still works, just without aliases.
+async function loadAliasText(): Promise<string> {
+  try {
+    const response = await fetch(aliasesUrl);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    keepOffline(aliasesUrl, response.clone());
+    return await response.text();
+  } catch {
+    return '';
+  }
+}
+
 async function start(): Promise<void> {
   try {
     const countries = loadCountries();
+    const aliasText = loadAliasText();
     const response = await fetch(songsUrl);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     keepOffline(songsUrl, response.clone());
     const text = await response.text();
     const list = loadSongs(text);
     assignCountries(list.songs, await countries);
-    startApp(root, list, createSearchClient(text, list.songs));
+    const aliasFile = await aliasText;
+    const aliases: Aliases = loadAliases(aliasFile);
+    startApp(root, list, createSearchClient(text, list.songs, aliasFile, aliases), aliases);
   } catch {
     showLoadError(root, () => void start());
   }

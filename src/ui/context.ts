@@ -2,6 +2,7 @@
 // and the few actions that cross from one part of the screen to another (open a song, open an artist, ...).
 // app.ts creates it and fills in the actions; nobody else imports another tab or sheet.
 
+import type { Aliases } from '../core/aliases';
 import { loadPrefs, savePrefs, type Prefs } from '../core/prefs';
 import type { Song, SongList } from '../core/songs';
 
@@ -11,6 +12,8 @@ export const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
 export interface App {
   root: HTMLElement;
   list: SongList;
+  /** Other names of artists (B2ST = 비스트), for the artist search. */
+  aliases: Aliases | undefined;
   songs: Song[];
   byId: Map<string, Song>;
   prefs: Prefs;
@@ -48,7 +51,7 @@ const notReady = () => {
   throw new Error('app.ts has not set this action yet');
 };
 
-export function createApp(root: HTMLElement, list: SongList, rowsPerPage: () => number): App {
+export function createApp(root: HTMLElement, list: SongList, rowsPerPage: () => number, aliases?: Aliases): App {
   const songs = list.songs;
   const byId = new Map(songs.map((song) => [song.id, song]));
   const place = new Map(songs.map((song, i) => [song, String(i)]));
@@ -56,6 +59,7 @@ export function createApp(root: HTMLElement, list: SongList, rowsPerPage: () => 
   return {
     root,
     list,
+    aliases,
     songs,
     byId,
     prefs,

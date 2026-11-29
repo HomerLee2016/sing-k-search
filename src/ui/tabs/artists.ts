@@ -30,7 +30,7 @@ export function createArtistsTab(app: App, content: HTMLElement): Tab {
   };
 
   function artistList(): string {
-    const groups = filterArtists(allArtists(), artistQuery);
+    const groups = filterArtists(allArtists(), artistQuery, app.aliases);
     const page = pager.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return empty({ attr: 'data-no-artists', title: 'No artist', text: 'Try fewer letters, or 초성 like ㅇㅇㅇ.' });
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items

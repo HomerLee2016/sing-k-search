@@ -1,5 +1,6 @@
 // Other ways to find a song than typing: group by artist, and rank by what you open most.
 
+import { expandQuery, type Aliases } from './aliases';
 import { isChosungOnly, romanize, toChosung, toJamo } from './hangul';
 import { compareSongs, normalize } from './songlist';
 import type { Machine, Song } from './songs';
@@ -34,19 +35,26 @@ export function topSongs(songs: Song[], opens: Record<string, number>, size = TO
     .slice(0, size);
 }
 
-/** Artists matching every word of the query: Hangul (even half-typed), 초성, or romanized. Empty query keeps all. */
-export function filterArtists(groups: ArtistGroup[], query: string): ArtistGroup[] {
-  const words = query.split(/\s+/).map(normalize).filter(Boolean);
+function matchesQuery(group: ArtistGroup, words: string[]): boolean {
+  const text = normalize(group.artist);
+  const jamo = toJamo(text);
+  const chosung = toChosung(text);
+  const roman = romanize(text);
+  return words.every(
+    (word) => text.includes(word) || (isChosungOnly(word) ? chosung.includes(word) : jamo.includes(toJamo(word))) || roman.includes(word),
+  );
+}
+
+const wordsOf = (query: string): string[] => query.split(/\s+/).map(normalize).filter(Boolean);
+
+/** Artists matching every word of the query: Hangul (even half-typed), 초성, or romanized. Empty query keeps all.
+ * A query that is an artist alias (B2ST) also finds the artist's other names (비스트) and members (see aliases.ts). */
+export function filterArtists(groups: ArtistGroup[], query: string, aliases?: Aliases): ArtistGroup[] {
+  const words = wordsOf(query);
   if (words.length === 0) return groups;
-  return groups.filter((group) => {
-    const text = normalize(group.artist);
-    const jamo = toJamo(text);
-    const chosung = toChosung(text);
-    const roman = romanize(text);
-    return words.every(
-      (word) => text.includes(word) || (isChosungOnly(word) ? chosung.includes(word) : jamo.includes(toJamo(word))) || roman.includes(word),
-    );
-  });
+  const more = expandQuery(aliases, query);
+  const wanted = [words, ...[...(more?.names ?? []), ...(more?.related ?? [])].map(wordsOf)];
+  return groups.filter((group) => wanted.some((alternative) => matchesQuery(group, alternative)));
 }
 
 // Sort orders for lists, as comparators for `SortOption` (see paging.ts).

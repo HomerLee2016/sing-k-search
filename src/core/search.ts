@@ -14,6 +14,7 @@ import { compareSongs, listSongs, normalize, smallest, type SearchResult } from 
 import { MACHINES, type Song } from './songs';
 
 export { compareSongs, listSongs, normalize, smallest, type SearchResult };
+import { expandQuery, type Aliases } from './aliases';
 import { deriveHan, hasHan, type Derived, type Readings } from './han';
 import { hasKana, kanaRomaji, toHiragana, toKatakana } from './kana';
 import { surnameDerived } from './names';
@@ -51,6 +52,8 @@ export interface SearchIndex {
   readings?: Readings;
   /** Words of the song list, made the first time a search finds nothing. */
   vocabulary?: Vocabulary;
+  /** Other names of artists (B2ST = BEAST = 비스트), see aliases.ts. */
+  aliases?: Aliases;
 }
 
 // Higher is better. A match in the title beats the same match in the artist.
@@ -66,6 +69,10 @@ const SCORE = {
   initials: 90,
 };
 const TITLE_BONUS = 1.2;
+/** A song found only through a member of the artist you typed ranks below the artist's own songs. */
+const RELATED_FACTOR = 0.5;
+/** Where the artist sits among a song's keys (title, artist, aliases ...). */
+const ARTIST_FIELD = 1;
 /** Most corrected searches tried when nothing matches. */
 const MAX_TRIES = 8;
 
@@ -214,8 +221,9 @@ function fieldScore(keys: Keys, i: number, word: Word): number {
   return i === 0 ? best * TITLE_BONUS : best;
 }
 
-function wordScore(keys: Keys, word: Word): number {
+function wordScore(keys: Keys, word: Word, onlyField?: number): number {
   let best = 0;
+  if (onlyField !== undefined) return fieldScore(keys, onlyField, word);
   if (word.isNumber) {
     for (const machine of MACHINES) {
       const code = keys.song[machine];
@@ -236,13 +244,13 @@ interface Hit {
 }
 
 /** Songs among `candidates` that match every word, with their score. */
-function scan(candidates: Keys[], words: Word[]): { hits: Hit[]; matched: Keys[] } {
+function scan(candidates: Keys[], words: Word[], onlyField?: number): { hits: Hit[]; matched: Keys[] } {
   const matched: Keys[] = [];
   const hits: Hit[] = [];
   for (const keys of candidates) {
     let total = 0;
     for (const word of words) {
-      const score = wordScore(keys, word);
+      const score = wordScore(keys, word, onlyField);
       if (score === 0) {
         total = 0;
         break;
@@ -285,22 +293,46 @@ function withSlipFixed(index: SearchIndex, words: Word[]): Hit[] {
   return [];
 }
 
-/** The best `limit` songs matching every word of the query, best first, and how many match in all.
- * An empty query matches every song, A-Z. Only the songs that will be shown are ranked.
- * When nothing matches, a word that is one slip away from a word of the song list is tried instead. */
-export function searchTop(index: SearchIndex, query: string, limit: number): SearchResult {
+/** The hits for one query: every song that matches all its words. Only the first (typed) query keeps `index.last` to narrow typing on.
+ * `onlyField` looks in that field of each song only. */
+function hitsOf(index: SearchIndex, query: string, typed: boolean, onlyField?: number): Hit[] {
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
-  if (words.length === 0) return listSongs(index.songs, limit);
   const prepared = words.map(prepareWord);
   // A search with no English letters (Hangul, 초성, a number) does not wait for the stage two keys.
   extendIndex(index, Infinity, undefined, prepared.some((word) => word.sound !== null) ? 'sound' : 'text');
   // Every song that matches a longer word also matched its beginning, so typing on (사 -> 사랑) only rescans the earlier matches.
   const before = index.last;
-  const narrowed = words.length === 1 && before !== undefined && words[0].startsWith(before.word) && isChosungOnly(words[0]) === isChosungOnly(before.word);
+  const narrowed = typed && words.length === 1 && before !== undefined && words[0].startsWith(before.word) && isChosungOnly(words[0]) === isChosungOnly(before.word);
   const candidates = narrowed ? (before as NonNullable<typeof before>).keys : index.keys;
-  const scanned = scan(candidates, prepared);
-  index.last = words.length === 1 ? { word: words[0], keys: scanned.matched } : undefined;
-  const hits = scanned.hits.length > 0 ? scanned.hits : withSlipFixed(index, prepared);
+  const scanned = scan(candidates, prepared, onlyField);
+  if (typed) index.last = words.length === 1 ? { word: words[0], keys: scanned.matched } : undefined;
+  return scanned.hits;
+}
+
+/** The best `limit` songs matching every word of the query, best first, and how many match in all.
+ * An empty query matches every song, A-Z. Only the songs that will be shown are ranked.
+ * A query that is an artist alias (B2ST) also finds the artist's other names (BEAST, 비스트) and members (see aliases.ts).
+ * When nothing matches, a word that is one slip away from a word of the song list is tried instead. */
+export function searchTop(index: SearchIndex, query: string, limit: number): SearchResult {
+  const words = query.split(/\s+/).map(normalize).filter(Boolean);
+  if (words.length === 0) return listSongs(index.songs, limit);
+  let hits = hitsOf(index, query, true);
+  const more = expandQuery(index.aliases, query);
+  if (more) {
+    // The same song found twice keeps its best score. The typed query's own hits come first and are never replaced by a lower one.
+    const best = new Map(hits.map((hit) => [hit.at, hit]));
+    const add = (found: Hit[], factor: number): void => {
+      for (const hit of found) {
+        const score = hit.score * factor;
+        const known = best.get(hit.at);
+        if (!known || known.score < score) best.set(hit.at, { ...hit, score });
+      }
+    };
+    for (const name of more.names) add(hitsOf(index, name, false), 1);
+    for (const name of more.related) add(hitsOf(index, name, false, ARTIST_FIELD), RELATED_FACTOR);
+    hits = [...best.values()];
+  }
+  if (hits.length === 0) hits = withSlipFixed(index, words.map(prepareWord));
   const best = smallest(hits, limit, (a, b) => b.score - a.score || compareSongs(a.song, b.song));
   return { songs: best.map((hit) => hit.song), positions: best.map((hit) => hit.at), total: hits.length };
 }
@@ -317,8 +349,9 @@ export interface Searcher {
   search(query: string, limit: number): SearchResult;
 }
 
-export function createSearcher(songs: Song[], readings?: Readings): Searcher {
+export function createSearcher(songs: Song[], readings?: Readings, aliases?: Aliases): Searcher {
   const index = createIndex(songs, readings);
+  index.aliases = aliases;
   return {
     warm: (budgetMs) => extendIndex(index, budgetMs),
     search: (query, limit) => searchTop(index, query, limit),

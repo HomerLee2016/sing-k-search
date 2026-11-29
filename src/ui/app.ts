@@ -2,6 +2,7 @@
 // Each part lives in its own file (see docs/architecture.md). Adding a tab, sheet or control should mean a new
 // file plus a line here, not edits inside another part.
 
+import type { Aliases } from '../core/aliases';
 import { addOpen, toggleSaved } from '../core/prefs';
 import type { SongList } from '../core/songs';
 import { mountCountry } from './components/country';
@@ -22,9 +23,9 @@ import type { Tab } from './tabs/tab';
 import { createTopTab } from './tabs/top';
 import { applyTextSize, applyTheme, followDevice } from './theme';
 
-export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient): void {
+export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient, aliases?: Aliases): void {
   let fit: Fit | undefined;
-  const app = createApp(root, list, () => fit!.rows());
+  const app = createApp(root, list, () => fit!.rows(), aliases);
   const { prefs } = app;
 
   applyTheme(prefs.theme);
