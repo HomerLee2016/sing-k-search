@@ -1,5 +1,7 @@
 # Sing-K
 
+> **Disclaimer:** Sing-K is an unofficial, non-commercial fan tool. It is not affiliated with, endorsed by or connected to TJ Media or Keumyoung (KY). Song numbers come from community sources such as Namu Wiki (see Song list sources below) and may be incomplete or out of date, so check the number on the machine or in the official TJ / KY app. Song titles, artist names and trademarks belong to their owners. To request removal or a correction, open an issue at https://github.com/HomerLee2016/sing-k-search/issues. The same text is in the app under Settings.
+
 Find Korean karaoke song numbers fast on your phone. Type a few letters, read the big number, punch it into the TJ (태진) or KY (금영) remote.
 
 - **Search any way:** English title, Korean, half-typed Hangul (`기ㅊ`), first consonants only (초성, `ㄱㅊ`), romanized Korean (`gicha`), or a song number.
@@ -48,10 +50,6 @@ Reference pages (Namu Wiki, CC BY-NC-SA 2.0 KR). Check numbers against these whe
 - KY: [금영엔터테인먼트/노래방 수록 목록/101~1000](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/101~1000)
 
 Songs 1 to 9999 on TJ come from the Namu Wiki page "TJ미디어/노래방 수록 목록" (https://namu.wiki/w/TJ미디어/노래방 수록 목록), licensed CC BY-NC-SA 2.0 KR. Those rows have a TJ number and no KY number. Titles are written as on that page (no spaces).
-
-## Disclaimer
-
-Sing-K is an unofficial, non-commercial fan tool. It is not affiliated with, endorsed by or connected to TJ Media or Keumyoung (KY). Song numbers come from community sources such as Namu Wiki (see above) and may be incomplete or out of date, so check the number on the machine or in the official TJ / KY app. Song titles, artist names and trademarks belong to their owners. To request removal or a correction, open an issue at https://github.com/HomerLee2016/sing-k-search/issues. The same text is in the app under Settings.
 
 ## Run it locally
 
