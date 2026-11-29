@@ -5,12 +5,14 @@
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
 import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
-import { compareSongs, listSongs } from '../core/songlist';
+import { buildIndex, search as searchSongs } from '../core/search';
+import { compareSongs, listSongs, normalize } from '../core/songlist';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { icon, type IconName } from './icons';
 import { createPager } from './pager';
 import type { SearchClient } from './search-client';
 import { applyTextSize, applyTheme, followDevice } from './theme';
+import { createTransfer, savedMenuHtml } from './transfer';
 
 /** A search that takes longer than this shows a spinner in the search box (the list stays as it was). */
 export const BUSY_AFTER_MS = 300;
@@ -66,11 +68,22 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let artistQuery = '';
-  let slideBack = false; // set when an artist tap sends you back to Search
   let onlyNumbered = false;
   // One pager per tab, so each tab keeps its own page and sort while you look at another.
   const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
   const pager = () => pagers[route()];
+  // The artist modal: one artist's songs, with its own filter box, sort and page. Stays open while you save songs.
+  // Rows per page follow the modal's height: what fits under its head, filter row and sort row, above the pager.
+  const sheetRows = () => {
+    const head = artistSheet.querySelector<HTMLElement>('.sheet-head');
+    const row = artistSheet.querySelector<HTMLElement>('.row');
+    const above = (head?.offsetHeight ?? 52) + 60 + 54 + 60; // head, filter row, sort row, pager and padding
+    return fitPageSize(artistSheet.clientHeight - above, row ? row.offsetHeight + 1 : ROW_HEIGHT);
+  };
+  const sheetPager = createPager(sheetRows);
+  let sheetArtist: { name: string; songs: Song[]; index: ReturnType<typeof buildIndex> } | undefined;
+  let sheetQuery = '';
+  let sheetOnlyNumbered = false;
   let toastTimer = 0;
 
   applyTheme(prefs.theme);
@@ -109,7 +122,9 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       </div>
     </nav>
     <dialog class="sheet" id="song-sheet" aria-labelledby="song-sheet-title"></dialog>
+    <dialog class="sheet artist-sheet" id="artist-sheet" aria-labelledby="artist-sheet-title"></dialog>
     <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title"></dialog>
+    <dialog class="sheet" id="transfer-sheet" aria-labelledby="transfer-title"></dialog>
     <div class="toast" role="status" aria-live="polite" hidden></div>`;
 
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
@@ -121,7 +136,9 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const busy = $<HTMLElement>('[data-busy]');
   const content = $<HTMLElement>('#content');
   const songSheet = $<HTMLDialogElement>('#song-sheet');
+  const artistSheet = $<HTMLDialogElement>('#artist-sheet');
   const settingsSheet = $<HTMLDialogElement>('#settings-sheet');
+  const transferSheet = $<HTMLDialogElement>('#transfer-sheet');
   const toast = $<HTMLElement>('.toast');
 
   const route = (): Route => ROUTES.find((name) => location.hash === `#/${name}`) ?? 'search';
@@ -162,12 +179,12 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   /** One page of songs. `key` names the list, so a new query, tab, sort or machine starts at page 1.
    * `total` is for a list loaded only as far as the reader has gone (the best matches in order). */
-  function songList(items: Song[], key: string, label: string, first: string, ranked = false, total = items.length): string {
+  function songList(items: Song[], key: string, label: string, first: string, ranked = false, total = items.length, after = ''): string {
     const own = pager();
     const page = own.show(`${key}:${prefs.machine}`, items, songSorts(first), total);
     const rank = new Map(items.map((song, i) => [song, i + 1]));
     const rows = page.items.map((song) => row(song, (ranked ? rank.get(song) : 0) as number, ranked)).join('');
-    return `${own.tools()}<ul class="list" data-results aria-label="${label}">${rows}</ul>${own.bar(page)}`;
+    return `${own.tools(after)}<ul class="list" data-results aria-label="${label}">${rows}</ul>${own.bar(page)}`;
   }
 
   function notices(): string {
@@ -218,12 +235,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return songList(found, `search:${onlyNumbered}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
   }
 
+  const savedSongs = () => prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
+
   function savedView(): string {
-    const items = prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
+    const items = savedSongs();
     if (items.length === 0) {
-      return `<div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
+      // Import must work with nothing saved, so the menu gets a row of its own here.
+      return `<div class="sorts-row menu-only">${savedMenuHtml()}</div><div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
     }
-    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved');
+    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved', false, items.length, savedMenuHtml());
   }
 
   // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
@@ -337,12 +357,83 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   function showArtist(artist: string): void {
-    if (route() !== 'search') {
-      slideBack = true; // the next render slides Search in from the left, like going back a page
-      location.hash = '#/';
-    }
+    if (route() !== 'search') location.hash = '#/';
     setQuery(artist);
   }
+
+  // Artist modal: tap an artist, then pick several songs without leaving the Artists tab.
+  function artistSheetList(): string {
+    const all = sheetQuery.trim() ? searchSongs(sheetArtist!.index, sheetQuery) : sheetArtist!.songs;
+    const items = sheetOnlyNumbered ? withNumber(all, prefs.machine) : all;
+    const page = sheetPager.show(`${sheetArtist!.name}:${sheetQuery}:${sheetOnlyNumbered}:${prefs.machine}`, items, songSorts('A–Z'));
+    const rows = page.items.map((song) => row(song, 0)).join('');
+    const body = items.length ? `<ul class="list" data-sheet-results aria-label="${escape(sheetArtist!.name)} songs (${items.length})">${rows}</ul>` : `<div class="empty"><h2>No song</h2></div>`;
+    return `${sheetPager.tools()}${body}${sheetPager.bar(page)}`;
+  }
+
+  function fillArtistSheet(): void {
+    artistSheet.innerHTML = `
+      <div class="sheet-head">
+        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
+        <h2 id="artist-sheet-title">${escape(sheetArtist!.name)}</h2>
+      </div>
+      <div class="sheet-list">
+        <div class="search-row">
+          <button type="button" class="icon-button filter" data-sheet-filter aria-pressed="${sheetOnlyNumbered}" aria-label="Only songs with a number">${icon('filter')}</button>
+          <form class="search" role="search" data-sheet-form>
+            ${icon('search')}
+            <label class="visually-hidden" for="sq">Search ${escape(sheetArtist!.name)} songs</label>
+            <input id="sq" type="search" value="${escape(sheetQuery)}" placeholder="Title, 초성 or number" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+          </form>
+        </div>
+        <div data-sheet-body>${artistSheetList()}</div>
+      </div>`;
+  }
+
+  function openArtist(name: string): void {
+    const songsOf = songs.filter((song) => normalize(song.artist) === normalize(name));
+    sheetArtist = { name, songs: songsOf, index: buildIndex(songsOf) };
+    sheetQuery = '';
+    sheetPager.reset();
+    fillArtistSheet();
+    artistSheet.showModal();
+    fillArtistSheet(); // again, now that the modal has a height to fit rows to
+  }
+
+  const redrawArtistSheet = () => {
+    artistSheet.querySelector('[data-sheet-body]')!.innerHTML = artistSheetList();
+  };
+
+  artistSheet.addEventListener('input', (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    sheetQuery = event.target.value;
+    sheetPager.reset();
+    redrawArtistSheet();
+  });
+  artistSheet.addEventListener('submit', (event) => {
+    event.preventDefault();
+    artistSheet.querySelector('input')?.blur();
+  });
+  artistSheet.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const songEl = target.closest<HTMLElement>('[data-song]');
+    const song = songEl ? fromPlace(songEl.dataset.song) : undefined;
+    if (song && target.closest('[data-star]')) {
+      toggleStar(song);
+      render();
+      redrawArtistSheet();
+    } else if (song && target.closest('[data-open]')) {
+      openSong(song);
+    } else if (target.closest('[data-sheet-filter]')) {
+      sheetOnlyNumbered = !sheetOnlyNumbered;
+      sheetPager.reset();
+      artistSheet.querySelector('[data-sheet-filter]')!.setAttribute('aria-pressed', String(sheetOnlyNumbered));
+      redrawArtistSheet();
+    } else if (sheetPager.handle(target)) {
+      redrawArtistSheet();
+      sheetPager.focus(artistSheet);
+    }
+  });
 
   function toggleStar(song: Song): void {
     const was = prefs.saved.includes(song.id);
@@ -416,12 +507,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   // Sheets close by the X, Escape (built in) or a tap on the dimmed backdrop.
-  for (const sheet of [songSheet, settingsSheet]) {
+  for (const sheet of [songSheet, settingsSheet, transferSheet, artistSheet]) {
     sheet.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
       if (target === sheet || target.closest('[data-close]')) sheet.close();
     });
   }
+
+  // Saved tab: the kebab menu with Export and Import (src/ui/transfer.ts).
+  const transfer = createTransfer({ content, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
 
   songSheet.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
@@ -510,6 +604,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   content.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
+    if (transfer.handle(target)) return;
     const songEl = target.closest<HTMLElement>('[data-song]');
     const song = songEl ? fromPlace(songEl.dataset.song) : undefined;
     if (song && target.closest('[data-star]')) {
@@ -518,7 +613,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     } else if (song && target.closest('[data-open]')) {
       openSong(song);
     } else if (target.closest<HTMLElement>('[data-artist]')) {
-      showArtist(target.closest<HTMLElement>('[data-artist]')?.dataset.artist ?? '');
+      openArtist(target.closest<HTMLElement>('[data-artist]')?.dataset.artist ?? '');
     } else if (pager().handle(target)) {
       render();
       pager().focus(content);
@@ -536,17 +631,10 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   window.addEventListener('hashchange', () => {
     songSheet.close();
     settingsSheet.close();
+    transferSheet.close();
+    artistSheet.close();
     render();
     window.scrollTo({ top: 0 });
-    if (slideBack) {
-      slideBack = false;
-      content.classList.remove('slide-back');
-      void content.offsetWidth; // restart the animation
-      content.classList.add('slide-back');
-    }
-  });
-  content.addEventListener('animationend', (event) => {
-    if (event.target === content) content.classList.remove('slide-back');
   });
 
   // Measured when the app opens and when the window changes, but not while typing: the phone keyboard
