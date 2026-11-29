@@ -261,6 +261,12 @@ export function startApp(root: HTMLElement, list: SongList): void {
         <div class="tiles" role="radiogroup" aria-labelledby="theme-label">
           ${THEMES.map((theme) => `<button type="button" class="tile" role="radio" data-theme-choice="${theme}" aria-checked="${prefs.theme === theme}">${icon(THEME_TILE[theme].icon)}<span>${THEME_TILE[theme].label}</span></button>`).join('')}
         </div>
+        <div class="about" data-about>
+          <p>Unofficial, non-commercial fan tool. Not affiliated with TJ Media or Keumyoung (KY).</p>
+          <p>Numbers come from community sources such as Namu Wiki (CC BY-NC-SA 2.0 KR) and may be wrong or out of date. Check on the machine or in the official TJ / KY app.</p>
+          <p>Song titles, artist names and trademarks belong to their owners.</p>
+          <p>Takedown or corrections: open an issue at github.com/HomerLee2016/sing-k-search/issues</p>
+        </div>
       </div>`;
   }
 

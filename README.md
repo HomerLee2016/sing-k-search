@@ -44,6 +44,10 @@ If a row is wrong, the unit test `data/songs.csv has no mistakes` fails and name
 
 Songs 1 to 9999 on TJ come from the Namu Wiki page "TJ미디어/노래방 수록 목록" (https://namu.wiki/w/TJ미디어/노래방 수록 목록), licensed CC BY-NC-SA 2.0 KR. Those rows have a TJ number and no KY number. Titles are written as on that page (no spaces).
 
+## Disclaimer
+
+Sing-K is an unofficial, non-commercial fan tool. It is not affiliated with, endorsed by or connected to TJ Media or Keumyoung (KY). Song numbers come from community sources such as Namu Wiki (see above) and may be incomplete or out of date, so check the number on the machine or in the official TJ / KY app. Song titles, artist names and trademarks belong to their owners. To request removal or a correction, open an issue at https://github.com/HomerLee2016/sing-k-search/issues. The same text is in the app under Settings.
+
 ## Run it locally
 
 Needs Node 22.

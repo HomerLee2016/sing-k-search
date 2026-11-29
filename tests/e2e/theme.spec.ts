@@ -34,3 +34,15 @@ test('Light and Dark override the phone and are remembered', async ({ page }) =>
   await press(settingsSheet(page).getByRole('button', { name: 'Close' }));
   await expect(settingsSheet(page)).toBeHidden();
 });
+
+test('Settings shows the disclaimer and the data credit', async ({ page }) => {
+  await page.goto('./');
+  await press(page.getByRole('button', { name: 'Settings' }));
+  const about = settingsSheet(page).locator('[data-about]');
+  await expect(about).toContainText('Unofficial, non-commercial');
+  await expect(about).toContainText('TJ Media');
+  await expect(about).toContainText('Keumyoung');
+  await expect(about).toContainText('Namu Wiki');
+  await expect(about).toContainText('github.com/HomerLee2016/sing-k-search/issues');
+  await expect(settingsSheet(page).locator('a')).toHaveCount(0);
+});
