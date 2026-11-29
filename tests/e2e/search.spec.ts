@@ -139,3 +139,19 @@ test('still finds the song when one letter is wrong', async ({ page }) => {
   await typeSearch(page, 'shabra');
   expect(await titles(page)).toEqual(['Kungttari shabara']);
 });
+
+test('an artist alias finds the same artist, and a related artist ranks after it', async ({ page }) => {
+  await page.goto('./');
+  // 방탄소년단 is not in any song; the alias list says it is BTS.
+  await typeSearch(page, '방탄소년단');
+  expect((await titles(page)).length).toBeGreaterThanOrEqual(4);
+  await expect(row(page, 'BTS').first()).toBeVisible();
+  await typeSearch(page, 'bangtan boys');
+  await expect(row(page, 'BTS').first()).toBeVisible();
+  // Unknown Band is listed with 아이유 as a related artist: the band first, then 아이유's songs.
+  await typeSearch(page, '언노운밴드');
+  const found = await titles(page);
+  expect(found.length).toBeGreaterThan(2);
+  await expect(rows(page).first()).toContainText('Unknown Band');
+  await expect(rows(page).last()).toContainText('아이유 (IU)');
+});

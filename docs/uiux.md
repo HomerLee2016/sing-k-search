@@ -174,3 +174,10 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 - Should Settings open from the top, near the gear, instead of as a bottom sheet? (First raised in PR #6. Today both sheets are bottom sheets, a rule in `ui-principles.md`.)
 - Should Western pop (US, GB) get its own entry in the country list, instead of sitting under Other?
 - Real-phone speed test after the search work, to decide on the Web Worker, split data or an index.
+
+## 13. Artist aliases [PR aliases]
+
+- **No new screen.** Same search boxes (Search, Artists). Typing B2ST, BEAST or 비스트 gives the same list; typing a group also lists its members' songs after the group's own.
+- **Data:** `data/aliases.csv` (`names,related`), about 6 KB (3.7 KB gzipped) for ~135 artists; a few thousand artists would be ~100 KB (~50 KB gzipped). Fetched beside songs.csv, cached offline. A missing or broken file means no aliases, not a broken app.
+- **How:** the query is expanded, not the index: no extra search keys or memory. Only a query that equals an alias (whole query, or one word of it) costs extra scans (one per other name, members artist-only). Other searches are unchanged. Measured on 60k songs: alias searches 25-75 ms (in the worker), others 1-3 ms.
+- **Limits:** exact alias only (typing `bea` finds BEAST's own songs but not 비스트's); members are matched by artist text, so a common name can pull other artists.

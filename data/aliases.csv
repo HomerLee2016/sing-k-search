@@ -1,0 +1,134 @@
+# Sing-K artist aliases. One line per artist or group: names,related
+# names: every way people write or say the same artist (Hangul, English, old and new names), split by ;
+#   Searching any one of them also finds songs under all the others.
+# related (optional): members, units or sub-artists, split by ;. Searching the group also finds them. The other way round does not
+#   (searching a member does not list the whole group), and they rank below the group's own songs.
+# Spaces, capitals and punctuation do not matter. A name can be on one line only (the test `data/aliases.csv has no mistakes` checks).
+names,related
+비스트;B2ST;BEAST;Highlight;하이라이트,윤두준;양요섭;이기광;용준형;손동운
+에일리;Ailee;Ailee Lee
+방탄소년단;BTS;Bangtan Boys;Bangtan Sonyeondan;防弹少年团,슈가;제이홉;RM;지민;정국
+아이유;IU
+블랙핑크;BLACKPINK;Black Pink,제니;지수;로제;리사
+소녀시대;Girls' Generation;GG;SNSD,태연;티파니;효연;유리;수영;윤아;서현
+빅뱅;BIGBANG;Big Bang,지드래곤;태양;대성;승리
+엑소;EXO,시우민;수호;레이;백현;찬열;디오;카이;세훈
+트와이스;TWICE,나연;정연;모모;사나;지효;미나;다현;채영;쯔위
+레드벨벳;Red Velvet,아이린;슬기;웬디;조이;예리
+샤이니;SHINee,온유;종현;민호;태민
+슈퍼주니어;Super Junior;SJ,이특;희철;강인;신동;은혁;동해;시원;려욱;규현
+동방신기;TVXQ;Tohoshinki;DBSK;东方神起,유노윤호;최강창민
+카라;KARA,박규리;한승연;니콜;강지영;허영지
+투애니원;2NE1;투에니원,씨엘;박봄;산다라박;공민지
+f(x);에프엑스;fx,빅토리아;엠버;루나;크리스탈;설리
+2PM;투피엠,닉쿤;택연;준수;준케이;찬성;우영
+원더걸스;Wonder Girls,선예;예은;선미;혜림;유빈
+씨스타;SISTAR
+티아라;T-ara;Tiara,은정;효민;큐리;소연;지연;보람;함은정
+에이핑크;Apink;A Pink,정은지;박초롱;윤보미;김남주;오하영
+마마무;MAMAMOO,솔라;문별;휘인;화사
+오마이걸;OH MY GIRL;OMG,효정;미미;유아;승희;지호;비니;아린
+여자친구;GFRIEND;G-Friend,소원;예린;은하;유주;신비;엄지
+아이즈원;IZ*ONE;IZONE
+아이브;IVE,유진;가을;레이;장원영;리즈;이서
+에스파;aespa,카리나;윈터;지젤;닝닝
+뉴진스;NewJeans;New Jeans,민지;하니;다니엘;해린;혜인
+있지;ITZY,예지;리아;류진;채령;유나
+르세라핌;LE SSERAFIM
+(여자)아이들;여자아이들;G-IDLE;GIDLE,소연;미연;민니;우기;슈화
+세븐틴;SEVENTEEN;SVT,에스쿱스;정한;조슈아;호시;원우;우지;디에잇;민규;도겸;승관;버논;디노
+스트레이키즈;Stray Kids;SKZ
+투모로우바이투게더;TXT;Tomorrow X Together,수빈;연준;범규;태현;휴닝카이
+엔하이픈;ENHYPEN
+몬스타엑스;MONSTA X;Monsta X,셔누;민혁;기현;형원;주헌;아이엠
+갓세븐;GOT7,잭슨;JB;마크;진영;영재;뱀뱀;유겸
+위너;WINNER,강승윤;이승훈;송민호;김진우
+아이콘;iKON,비아이;바비;송윤형;김진환;구준회;김동혁;정찬우
+엔시티;NCT
+엔시티 127;NCT 127
+엔시티 드림;NCT DREAM
+인피니트;INFINITE,김성규;장동우;남우현;호야;이성열;이성종
+비투비;BTOB,서은광;이민혁;이창섭;임현식;프니엘;정일훈;육성재
+빅스;VIXX,레오;라비;홍빈
+씨엔블루;CNBLUE;CN Blue,정용화;이종현;이정신;강민혁
+에프티아일랜드;FT아일랜드;FT Island;FTISLAND,이홍기;최종훈;이재진;송승현
+엠씨더맥스;M.C the MAX;MC THE MAX;MC The Max
+SG워너비;SG Wannabe;에스지워너비,김진호;김용준;이석훈
+다비치;DAVICHI,이해리;강민경
+윤하;Younha;ユンナ
+소녀시대 태티서;TTS;Girls' Generation-TTS;태티서
+박효신;Park Hyo Shin;Park Hyoshin
+성시경;Sung Si Kyung;Sung Sikyung
+이승철;Lee Seung Chul;Lee Seungchul
+신승훈;Shin Seung Hun;Shin Seunghun
+조용필;Cho Yong Pil;Cho Yongpil
+나훈아;Na Hoon Ah;Na Hoonah
+임영웅;Lim Young Woong;Lim Youngwoong
+이승환;Lee Seung Hwan
+김범수;Kim Bum Soo;Kim Beomsu
+거미;Gummy
+태연;Taeyeon;TAEYEON
+보아;BoA;BOA;ボア
+세븐;Se7en;SE7EN
+비;Rain;정지훈
+싸이;PSY;Psy
+이효리;Lee Hyori;Lee Hyo Ri
+브라운아이드걸스;Brown Eyed Girls;BEG,가인;미료;나르샤;제아
+브라운아이즈;Brown Eyes
+핑클;Fin.K.L;Finkl;FinKL,이효리;옥주현;이진;성유리
+에스이에스;S.E.S;SES,바다;유진
+젝스키스;Sechskies;SECHSKIES,은지원;강성훈;김재덕;이재진;장수원
+H.O.T;에이치오티;HOT
+god;지오디
+신화;Shinhwa,에릭;혜성;이민우;김동완;전진;앤디
+서태지와 아이들;Seo Taiji and Boys;서태지
+김건모;Kim Gun Mo;Kim Gunmo
+이문세;Lee Moon Sae;Lee Moonse
+이선희;Lee Sun Hee;Lee Sunhee
+김광석;Kim Kwang Seok
+이소라;Lee Sora
+양파;Yangpa
+백지영;Baek Ji Young;Baek Jiyoung
+박정현;Lena Park;Park Jung Hyun
+이수영;Lee Soo Young;Lee Sooyoung
+자우림;Jaurim
+부활;Boohwal
+버스커버스커;Busker Busker
+악동뮤지션;AKMU;Akdong Musician
+10cm;텐센치;십센치
+볼빨간사춘기;BOL4;Bolbbalgan4
+어반자카파;Urban Zakapa
+국카스텐;Guckkasten
+넬;NELL
+데이식스;DAY6;Day6
+엔플라잉;N.Flying;NFlying
+잔나비;Jannabi
+장범준;Jang Beom June;Jang Beomjun
+김동률;Kim Dong Ryul
+이적;Lee Juck;Lee Jeok
+윤종신;Yoon Jong Shin
+유재석;Yoo Jae Suk
+지드래곤;G-Dragon;GD;G Dragon
+태양;Taeyang
+박진영;Park Jin Young;JYP;J.Y.Park
+다이나믹듀오;Dynamic Duo,개코;최자
+에픽하이;Epik High,타블로;미쓰라;투컷
+리쌍;Leessang,개리
+브레이브걸스;Brave Girls
+오렌지캬라멜;Orange Caramel
+포미닛;4Minute;4 Minute,현아;지윤;가윤;소현;지현
+현아;HyunA;Hyuna
+선미;Sunmi
+화사;Hwasa
+청하;Chungha;CHUNGHA
+헤이즈;Heize
+폴킴;Paul Kim
+정은지;Jung Eun Ji;Jeong Eunji
+김연자;Kim Yeon Ja
+주현미;Joo Hyun Mi
+송가인;Song Ga In
+영탁;Young Tak
+이찬원;Lee Chan Won
+김호중;Kim Ho Joong
+장윤정;Jang Yoon Jeong;Jang Yoonjung
+홍진영;Hong Jin Young

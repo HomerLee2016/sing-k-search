@@ -2,6 +2,7 @@
 // the result list, the Saved tab, and two bottom sheets (song, settings).
 // Every long list (search, Saved, Top, Artists) is shown one page at a time by the shared pager.
 
+import type { Aliases } from '../core/aliases';
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
 import { COUNTRY_CHOICES, COUNTRY_NAME, choiceOf, onlyCountry, type CountryChoice } from '../core/countries';
@@ -55,7 +56,7 @@ const LIST_GAP = 12;
 let fitRows = DEFAULT_PAGE_SIZE;
 const rowsPerPage = () => fitRows;
 
-export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient): void {
+export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient, aliases?: Aliases): void {
   const songs = list.songs;
   const byId = new Map(songs.map((song) => [song.id, song]));
   // The page refers to a song by its place in the list; ids hold characters HTML cannot keep.
@@ -277,7 +278,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   ];
 
   function artistList(): string {
-    const groups = filterArtists(allArtists(), artistQuery);
+    const groups = filterArtists(allArtists(), artistQuery, aliases);
     const page = pagers.artists.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return `<div class="empty" data-no-artists><h2>No artist</h2><p>Try fewer letters, or 초성 like ㅇㅇㅇ.</p></div>`;
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
