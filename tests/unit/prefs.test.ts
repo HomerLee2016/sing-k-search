@@ -17,12 +17,12 @@ describe('loadPrefs', () => {
   });
 
   it('reads what was saved', () => {
-    const prefs = { machine: 'ky', theme: 'dark', saved: ['a'], recent: ['b'], opens: { a: 2 } };
+    const prefs = { machine: 'ky', theme: 'dark', textSize: 'large', saved: ['a'], recent: ['b'], opens: { a: 2 } };
     expect(loadPrefs(memory(JSON.stringify(prefs)))).toEqual(prefs);
   });
 
   it('ignores bad values', () => {
-    const stored = { machine: 'xx', theme: 'pink', saved: ['a', 3], recent: 'no', opens: ['x'] };
+    const stored = { machine: 'xx', theme: 'pink', textSize: 'huge', saved: ['a', 3], recent: 'no', opens: ['x'] };
     expect(loadPrefs(memory(JSON.stringify(stored)))).toEqual({ ...DEFAULT_PREFS, saved: ['a'] });
     expect(loadPrefs(memory('not json'))).toEqual(DEFAULT_PREFS);
     const opens = { ok: 3, zero: 0, minus: -1, half: 1.5, text: 'x' };

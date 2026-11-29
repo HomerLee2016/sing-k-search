@@ -22,6 +22,7 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - **Top** (ranking): songs ranked by how often you opened them on this phone; rank number on the left, top 3 in the star colour. Same row as everywhere else.
 
 ## Controls
+- **Long lists are paged, as many rows as fit the window** (5 to 20, measured on open and on resize, never while typing; the first row you were looking at stays on screen when the size changes) (`src/core/paging.ts`, `src/ui/pager.ts`): ‹ 2 / 12 › under the list, hidden when everything fits. Every new list uses `createPager()`; a new query or tab starts at page 1, a star tap keeps the page. The same pager draws the sort switch (`SortOption` in `paging.ts`): song lists sort by their own order, Title, Artist or No.; Artists by A–Z or Songs; each tab remembers its sort, and changing it returns to page 1. Artists also has its own search box on top.
 - **Two fixed choices = segmented control** (TJ / KY). **Three = icon tiles** (Light / Dark / Device). No dropdowns for these.
 - **Sheets** (song, settings) are bottom sheets on phones and centred cards on desktop. Close with X, Escape or a tap outside. They never reload the page behind them.
 - **Search is live.** The keyboard's Search key only hides the keyboard. Touching the list also hides it, so more rows fit.
@@ -38,7 +39,7 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - Text keeps 4.5:1 contrast in both themes (`tests/e2e/layout.spec.ts` checks the main screen).
 
 ## Type sizes
-Four sizes as CSS variables: `--text-s` 12px, `--text-m` 14px, `--text-l` 18px, `--text-xl` 22px. Exceptions: the 16-17px search input and the number keys on the song sheet (the one hero number).
+Four sizes as CSS variables, all scaled by `--scale` (Settings > Text size: Small 0.9, Medium 1, Large 1.2; `html[data-text]`, applied before first paint by `public/theme.js`): `--text-s` 12px, `--text-m` 14px, `--text-l` 18px, `--text-xl` 22px. Exceptions: the 16-17px search input and the number keys on the song sheet (the one hero number).
 
 ## No dead ends
 - No external links, no `target="_blank"`, no raw file links.

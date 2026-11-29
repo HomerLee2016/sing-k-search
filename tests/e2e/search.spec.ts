@@ -75,3 +75,26 @@ test('finds a song by a spelling that sounds alike, and by first letters', async
   await typeSearch(page, 'gcr');
   expect(await titles(page)).toEqual(['Take the train']);
 });
+
+test('the funnel button leaves out songs without a number on the selected machine', async ({ page }) => {
+  await page.goto('./');
+  const filter = page.getByRole('button', { name: 'Only songs with a number' });
+  await typeSearch(page, 'Stray puppy');
+  await expect(rows(page)).toHaveCount(1);
+  await press(page.getByRole('button', { name: 'KY' }));
+  await press(filter);
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-no-results]')).toBeVisible();
+  await press(page.getByRole('button', { name: 'TJ' }));
+  await expect(rows(page)).toHaveCount(1);
+  await press(filter);
+  await expect(filter).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the funnel button and the sort icon line up', async ({ page }) => {
+  await page.goto('./');
+  const filter = await page.getByRole('button', { name: 'Only songs with a number' }).boundingBox();
+  const lead = await page.locator('.sorts-row .lead').boundingBox();
+  expect(Math.abs(filter!.x - lead!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(filter!.width - lead!.width)).toBeLessThanOrEqual(1);
+});

@@ -1,22 +1,28 @@
 // The whole UI: a sticky header (brand, TJ/KY switch, settings), the search box,
 // the result list, the Saved tab, and two bottom sheets (song, settings).
+// Every long list (search, Saved, Top, Artists) is shown one page at a time by the shared pager.
 
-import { artistGroups, topSongs } from '../core/browse';
-import { addOpen, addRecent, loadPrefs, savePrefs, THEMES, toggleSaved, type Prefs, type Theme } from '../core/prefs';
-import { listSongs } from '../core/search';
+import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
+import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
+import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
+import { compareSongs, listSongs } from '../core/search';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { icon, type IconName } from './icons';
+import { createPager } from './pager';
 import type { SearchClient } from './search-client';
-import { applyTheme, followDevice } from './theme';
-
-/** Rows shown at first, and added by each "Show more". */
-export const PAGE_SIZE = 50;
+import { applyTextSize, applyTheme, followDevice } from './theme';
 
 /** A search that takes longer than this shows a spinner in the search box (the list stays as it was). */
 export const BUSY_AFTER_MS = 300;
 
 type Route = 'search' | 'artists' | 'top' | 'saved';
 const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
+
+const SIZE_TILE: Record<TextSize, { label: string; icon: IconName }> = {
+  small: { label: 'Small', icon: 'textSmall' },
+  medium: { label: 'Medium', icon: 'textMedium' },
+  large: { label: 'Large', icon: 'textLarge' },
+};
 
 const THEME_TILE: Record<Theme, { label: string; icon: IconName }> = {
   light: { label: 'Light', icon: 'sun' },
@@ -36,6 +42,15 @@ function storage(): Storage | undefined {
   }
 }
 
+// Rows per page follow the window height: whatever fits between the header and the pager. The row, sort row and
+// pager heights are measured from the screen (they grow with the text size); these are only the first guess.
+const ROW_HEIGHT = 53; // a row (52px) and its border
+const SORT_ROW = 54; // the sort switch and its margin
+const PAGER_ROW = 62; // the pager and its padding
+const LIST_GAP = 12;
+let fitRows = DEFAULT_PAGE_SIZE;
+const rowsPerPage = () => fitRows;
+
 export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient): void {
   const songs = list.songs;
   const byId = new Map(songs.map((song) => [song.id, song]));
@@ -43,16 +58,22 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const place = new Map(songs.map((song, i) => [song, String(i)]));
   const fromPlace = (value: string | undefined) => songs[Number(value ?? -1)];
   // Searching happens in a worker. `shown` is the last answer; it stays on screen until the next one arrives.
+  // It holds the best songs asked for so far (as many as the pages reached), or every match when a sort or filter needs them all.
   let shown: { query: string; songs: Song[]; total: number } | undefined;
   let inFlight = false;
   let wanted: { query: string; limit: number } | undefined;
   let busyTimer = 0;
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
-  let limit = PAGE_SIZE;
+  let artistQuery = '';
+  let onlyNumbered = false;
+  // One pager per tab, so each tab keeps its own page and sort while you look at another.
+  const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
+  const pager = () => pagers[route()];
   let toastTimer = 0;
 
   applyTheme(prefs.theme);
+  applyTextSize(prefs.textSize);
   followDevice(() => prefs.theme);
 
   root.innerHTML = `
@@ -65,6 +86,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
           </div>
           <button type="button" class="icon-button" data-open-settings aria-label="Settings">${icon('gear')}</button>
         </div>
+        <div class="search-row" data-search-row>
+        <button type="button" class="icon-button filter" data-filter aria-pressed="false" aria-label="Only songs with a number">${icon('filter')}</button>
         <form class="search" role="search" data-search-form>
           ${icon('search')}
           <label class="visually-hidden" for="q">Search songs</label>
@@ -72,6 +95,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
           <span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>
           <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>
         </form>
+        </div>
       </header>
       <main class="content" id="content" tabindex="-1"></main>
     </div>
@@ -90,6 +114,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
   const input = $<HTMLInputElement>('#q');
   const form = $<HTMLFormElement>('[data-search-form]');
+  const searchRow = $<HTMLElement>('[data-search-row]');
+  const filterButton = $<HTMLButtonElement>('[data-filter]');
   const clear = $<HTMLButtonElement>('[data-clear]');
   const busy = $<HTMLElement>('[data-busy]');
   const content = $<HTMLElement>('#content');
@@ -112,12 +138,12 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return code ? `<span class="code">${code}</span>` : `<span class="code none" title="No ${MACHINE_LABEL[prefs.machine]} number">—</span>`;
   }
 
-  function row(song: Song, i: number, ranked = false): string {
+  function row(song: Song, n: number, ranked = false): string {
     const saved = prefs.saved.includes(song.id);
     const name = escape(song.title);
-    const rank = ranked ? `<span class="rank" aria-hidden="true">${i + 1}</span>` : '';
+    const rank = ranked ? `<span class="rank" aria-hidden="true">${n}</span>` : '';
     return `<li class="row" data-song="${place.get(song)}">
-      <button type="button" class="row-open" data-open aria-label="${ranked ? `${i + 1}. ` : ''}${name} by ${escape(song.artist)}, ${MACHINE_LABEL[prefs.machine]} ${song[prefs.machine] || 'no number'}">
+      <button type="button" class="row-open" data-open aria-label="${ranked ? `${n}. ` : ''}${name} by ${escape(song.artist)}, ${MACHINE_LABEL[prefs.machine]} ${song[prefs.machine] || 'no number'}">
         ${rank}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${escape(song.artist)}</span></span>
         ${codeCell(song)}
       </button>
@@ -125,10 +151,22 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     </li>`;
   }
 
-  function songList(items: Song[], label: string, ranked = false, total = items.length): string {
-    const shown = items.slice(0, limit);
-    const more = total > shown.length ? `<button type="button" class="more" data-more>Show more (${total - shown.length})</button>` : '';
-    return `<ul class="list" data-results aria-label="${label}">${shown.map((song, i) => row(song, i, ranked)).join('')}</ul>${more}`;
+  /** How song lists can be ordered. `first` is the tab's own order (best match, saved order, most opened). */
+  const songSorts = (first: string): SortOption<Song>[] => [
+    { id: 'first', label: first },
+    { id: 'title', label: 'Title', compare: compareSongs },
+    { id: 'artist', label: 'Artist', compare: bySongArtist },
+    { id: 'number', label: 'No.', compare: bySongNumber(prefs.machine) },
+  ];
+
+  /** One page of songs. `key` names the list, so a new query, tab, sort or machine starts at page 1.
+   * `total` is for a list loaded only as far as the reader has gone (the best matches in order). */
+  function songList(items: Song[], key: string, label: string, first: string, ranked = false, total = items.length): string {
+    const own = pager();
+    const page = own.show(`${key}:${prefs.machine}`, items, songSorts(first), total);
+    const rank = new Map(items.map((song, i) => [song, i + 1]));
+    const rows = page.items.map((song) => row(song, (ranked ? rank.get(song) : 0) as number, ranked)).join('');
+    return `${own.tools()}<ul class="list" data-results aria-label="${label}">${rows}</ul>${own.bar(page)}`;
   }
 
   function notices(): string {
@@ -139,19 +177,44 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return notice + errors;
   }
 
+  /** The filter button: leave out songs without a number on the selected machine. Remembered, so a redraw does not filter (and sort) again. */
+  let matchMemo: { from: Song[]; machine: Machine; out: Song[] } | undefined;
+  function matching(found: Song[]): Song[] {
+    if (!onlyNumbered) return found;
+    if (matchMemo && matchMemo.from === found && matchMemo.machine === prefs.machine) return matchMemo.out;
+    matchMemo = { from: found, machine: prefs.machine, out: withNumber(found, prefs.machine) };
+    return matchMemo.out;
+  }
+
+  /** The best-match order needs only the songs up to the page reached. A sort or the filter needs every match. */
+  const everything = () => onlyNumbered || !['', 'first'].includes(pagers.search.sort());
+  const wantLimit = () => (everything() ? Infinity : Math.max(pagers.search.want(), rowsPerPage()));
+  /** True when the answer on hand holds what the page needs. Until then the list stays as it was. */
+  const ready = () => !shown || (shown.query === query && shown.songs.length >= Math.min(wantLimit(), shown.total));
+
+  function allSongsView(): string {
+    const label = `All songs (${songs.length})`;
+    const key = `search:${onlyNumbered}:`;
+    if (everything()) return songList(matching(songs), key, label, 'A–Z');
+    return songList(listSongs(songs, wantLimit()).songs, key, label, 'A–Z', false, songs.length);
+  }
+
   function searchView(): string {
     if (query.trim() === '') {
       const recent = prefs.recent.length
         ? `<div class="chips" aria-label="Recent searches">${prefs.recent.map((text) => `<button type="button" class="chip" data-recent="${escape(text)}">${escape(text)}</button>`).join('')}<button type="button" class="icon-button chip-clear" data-clear-recent aria-label="Clear recent searches">${icon('close')}</button></div>`
         : '';
-      return notices() + recent + songList(listSongs(songs, limit).songs, `All songs (${songs.length})`, false, songs.length);
+      return notices() + recent + allSongsView();
     }
     // While the next answer is on its way, the last one stays on screen.
-    if (!shown) return songList(listSongs(songs, limit).songs, `All songs (${songs.length})`, false, songs.length);
+    if (!shown) return allSongsView();
     if (shown.total === 0) {
       return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
     }
-    return songList(shown.songs, `${shown.total} ${shown.total === 1 ? 'song' : 'songs'}`, false, shown.total);
+    const found = matching(shown.songs);
+    const count = everything() ? found.length : shown.total;
+    if (count === 0) return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
+    return songList(found, `search:${onlyNumbered}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
   }
 
   function savedView(): string {
@@ -159,18 +222,39 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     if (items.length === 0) {
       return `<div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
     }
-    return songList(items, `Saved songs (${items.length})`);
+    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved');
   }
 
-  // Grouping: every artist once, with a song count. Tapping one searches that artist.
-  function artistsView(): string {
-    const groups = artistGroups(songs);
-    return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${groups
+  // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
+  const allArtists = artistGroups(songs);
+  const ARTIST_SORTS: SortOption<ArtistGroup>[] = [
+    { id: 'name', label: 'A–Z', compare: byArtistName },
+    { id: 'count', label: 'Songs', compare: byArtistSongs },
+  ];
+
+  function artistList(): string {
+    const groups = filterArtists(allArtists, artistQuery);
+    const page = pagers.artists.show(`artists:${artistQuery}`, groups, ARTIST_SORTS);
+    if (groups.length === 0) return `<div class="empty" data-no-artists><h2>No artist</h2><p>Try fewer letters, or 초성 like ㅇㅇㅇ.</p></div>`;
+    return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
       .map(
         (group) => `<li class="row"><button type="button" class="row-open" data-artist="${escape(group.artist)}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
           <span class="row-main"><span class="row-title">${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
       )
-      .join('')}</ul>`;
+      .join('')}</ul>${pagers.artists.bar(page)}`;
+  }
+
+  function artistsView(): string {
+    const list = artistList();
+    return `<div class="artist-tools">
+      <form class="search" role="search" data-artist-form>
+        ${icon('search')}
+        <label class="visually-hidden" for="aq">Search artists</label>
+        <input id="aq" type="search" value="${escape(artistQuery)}" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      </form>
+      ${pagers.artists.tools()}
+    </div>
+    <div data-artist-list>${list}</div>`;
   }
 
   // Ranking: the songs you open most on this phone.
@@ -179,17 +263,24 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     if (items.length === 0) {
       return `<div class="empty" data-top-empty>${icon('trophy')}<h2>No top songs yet</h2><p>Songs you open most rank here.</p></div>`;
     }
-    return songList(items, `Top songs (${items.length})`, true);
+    return songList(items, 'top', `Top songs (${items.length})`, 'Top', true);
   }
 
   const VIEWS: Record<Route, () => string> = { search: searchView, artists: artistsView, top: topView, saved: savedView };
 
   function render(): void {
     const current = route();
-    form.hidden = current !== 'search';
+    searchRow.hidden = current !== 'search';
+    filterButton.setAttribute('aria-pressed', String(onlyNumbered));
     clear.hidden = query === '';
-    content.innerHTML = VIEWS[current]();
-    content.dataset.query = query.trim() === '' ? query : (shown?.query ?? ''); // the query the list on screen answers; lets tests wait for the search
+    const waiting = current === 'search' && query.trim() !== '' && !ready();
+    if (waiting) {
+      // The page asked for songs the last answer does not hold (the next page, or a sort): ask, and keep the list as it is meanwhile.
+      if (!inFlight && !wanted) requestSearch();
+    } else {
+      content.innerHTML = VIEWS[current]();
+      content.dataset.query = query.trim() === '' ? query : (shown?.query ?? ''); // the query the list on screen answers; lets tests wait for the search
+    }
     root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
       if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -228,7 +319,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       render();
       return;
     }
-    wanted = { query, limit };
+    wanted = { query, limit: wantLimit() };
     window.clearTimeout(busyTimer);
     busyTimer = window.setTimeout(() => (busy.hidden = false), BUSY_AFTER_MS);
     ask();
@@ -237,8 +328,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   function setQuery(text: string): void {
     query = text;
     input.value = text;
-    limit = PAGE_SIZE;
     clear.hidden = text === '';
+    pagers.search.reset();
     requestSearch();
     window.scrollTo({ top: 0 });
   }
@@ -306,6 +397,10 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
         <div class="tiles" role="radiogroup" aria-labelledby="theme-label">
           ${THEMES.map((theme) => `<button type="button" class="tile" role="radio" data-theme-choice="${theme}" aria-checked="${prefs.theme === theme}">${icon(THEME_TILE[theme].icon)}<span>${THEME_TILE[theme].label}</span></button>`).join('')}
         </div>
+        <span class="field-label" id="size-label">Text size</span>
+        <div class="tiles" role="radiogroup" aria-labelledby="size-label">
+          ${TEXT_SIZES.map((size) => `<button type="button" class="tile" role="radio" data-size-choice="${size}" aria-checked="${prefs.textSize === size}">${icon(SIZE_TILE[size].icon)}<span>${SIZE_TILE[size].label}</span></button>`).join('')}
+        </div>
         <div class="about" data-about>
           <p>Unofficial, non-commercial fan tool. Not affiliated with TJ Media or Keumyoung (KY).</p>
           <p>Numbers come from community sources such as Namu Wiki (CC BY-NC-SA 2.0 KR) and may be wrong or out of date. Check on the machine or in the official TJ / KY app.</p>
@@ -338,6 +433,16 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   });
 
   settingsSheet.addEventListener('click', (event) => {
+    const size = (event.target as HTMLElement).closest<HTMLElement>('[data-size-choice]');
+    if (size) {
+      prefs.textSize = size.dataset.sizeChoice as TextSize;
+      persist();
+      applyTextSize(prefs.textSize);
+      fillSettings();
+      settingsSheet.querySelector<HTMLElement>(`[data-size-choice="${prefs.textSize}"]`)?.focus();
+      refit();
+      return;
+    }
     const choice = (event.target as HTMLElement).closest<HTMLElement>('[data-theme-choice]');
     if (!choice) return;
     prefs.theme = choice.dataset.themeChoice as Theme;
@@ -360,10 +465,17 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     render();
   });
 
+  filterButton.addEventListener('click', () => {
+    onlyNumbered = !onlyNumbered;
+    showToast(onlyNumbered ? `Only songs with a ${MACHINE_LABEL[prefs.machine]} number` : 'All songs');
+    pagers.search.reset();
+    render();
+  });
+
   input.addEventListener('input', () => {
     query = input.value;
-    limit = PAGE_SIZE;
     clear.hidden = query === '';
+    pagers.search.reset();
     requestSearch();
   });
   // The keyboard's Search key only hides the keyboard; results are already live.
@@ -374,6 +486,17 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   clear.addEventListener('click', () => {
     setQuery('');
     input.focus();
+  });
+  // Artists: typing or sorting redraws only the list, so the box keeps focus.
+  content.addEventListener('input', (event) => {
+    const box = (event.target as HTMLElement).closest<HTMLInputElement>('#aq');
+    if (!box) return;
+    artistQuery = box.value;
+    content.querySelector('[data-artist-list]')!.innerHTML = artistList();
+  });
+  content.addEventListener('submit', (event) => {
+    event.preventDefault();
+    (event.target as HTMLElement).querySelector('input')?.blur();
   });
   // Scrolling the list on a phone hides the keyboard so more rows fit.
   content.addEventListener('touchstart', () => {
@@ -391,10 +514,10 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       openSong(song);
     } else if (target.closest<HTMLElement>('[data-artist]')) {
       showArtist(target.closest<HTMLElement>('[data-artist]')?.dataset.artist ?? '');
-    } else if (target.closest('[data-more]')) {
-      limit += PAGE_SIZE;
-      if (query.trim() === '') render();
-      else requestSearch();
+    } else if (pager().handle(target)) {
+      render();
+      pager().focus(content);
+      window.scrollTo({ top: 0 });
     } else if (target.closest('[data-clear-recent]')) {
       prefs.recent = [];
       persist();
@@ -408,11 +531,42 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   window.addEventListener('hashchange', () => {
     songSheet.close();
     settingsSheet.close();
-    limit = PAGE_SIZE;
     render();
     window.scrollTo({ top: 0 });
   });
 
+  // Measured when the app opens and when the window changes, but not while typing: the phone keyboard
+  // shrinks the window and must not change the page size under your fingers.
+  function measure(): void {
+    const header = $<HTMLElement>('.top').offsetHeight;
+    const nav = $<HTMLElement>('.nav').offsetHeight;
+    // Real heights when the screen shows them (rows, the sort row and the pager grow with the text size), else a first guess.
+    const row = content.querySelector<HTMLElement>('.row');
+    const tools = content.querySelector<HTMLElement>('.sorts-row');
+    const bar = content.querySelector<HTMLElement>('.pager');
+    const rowHeight = row ? row.offsetHeight + 1 : ROW_HEIGHT;
+    const toolsHeight = tools ? tools.offsetHeight + 10 : SORT_ROW;
+    const barHeight = bar ? bar.offsetHeight : PAGER_ROW;
+    fitRows = fitPageSize(window.innerHeight - header - nav - toolsHeight - barHeight - LIST_GAP, rowHeight);
+  }
+
+  /** Measure, redraw, and measure once more: the first redraw can change the row heights (a new text size). */
+  function refit(): void {
+    measure();
+    render();
+    const was = fitRows;
+    measure();
+    if (fitRows !== was) render();
+  }
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    const typing = document.activeElement instanceof HTMLInputElement;
+    if (typing && window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    refit();
+  });
+
   render();
+  refit();
   if (window.matchMedia('(pointer: fine)').matches) input.focus();
 }
