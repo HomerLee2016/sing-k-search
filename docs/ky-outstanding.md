@@ -1,6 +1,6 @@
 # KY songs not yet in the list
 
-Total: 2812 not matched, 41 conflicts.
+Total: 2813 not matched, 41 conflicts.
 
 Not part of the app (nothing here is shipped). This file only keeps a record, so we can come back and decide later.
 
@@ -2993,3 +2993,9 @@ Conflicts:
 | 29098 | 개나리 본부 | 소규모아카시아밴드 |  |
 | 29099 | 귀감 (Feat.ZENE THE ZILLA) | 더콰이엇(The Quiett) |  |
 
+## KY 41001~42000
+[Namu Wiki page](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/41001~42000) · 1 not matched · 0 conflicts
+
+| KY | Title | Artist | Same title in list |
+|---|---|---|---|
+| 41706 | 사쿠란보 | 오오츠카 아이 |  |
