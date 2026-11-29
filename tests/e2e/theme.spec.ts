@@ -46,3 +46,34 @@ test('Settings shows the disclaimer and the data credit', async ({ page }) => {
   await expect(about).toContainText('github.com/HomerLee2016/sing-k-search/issues');
   await expect(settingsSheet(page).locator('a')).toHaveCount(0);
 });
+
+test('Text size: Medium is the default, Small and Large rescale the text and are remembered', async ({ page }) => {
+  await page.goto('./');
+  const title = page.locator('.row-title').first();
+  const size = async () => Number.parseFloat(await title.evaluate((el) => getComputedStyle(el).fontSize));
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'medium');
+  const medium = await size();
+
+  await press(page.getByRole('button', { name: 'Settings' }));
+  const sheet = settingsSheet(page);
+  await expect(sheet.getByRole('radio', { name: 'Medium' })).toHaveAttribute('aria-checked', 'true');
+  await press(sheet.getByRole('radio', { name: 'Large' }));
+  await expect(sheet.getByRole('radio', { name: 'Large' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
+  expect(await size()).toBeGreaterThan(medium);
+
+  await press(sheet.getByRole('radio', { name: 'Small' }));
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'small');
+  expect(await size()).toBeLessThan(medium);
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-text', 'small');
+});
+
+test('Large text still fits the width and keeps the nav on screen', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sing-k:v1', JSON.stringify({ textSize: 'large' })));
+  await page.goto('./');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('link', { name: 'Saved' })).toBeInViewport();
+});

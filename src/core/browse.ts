@@ -1,7 +1,8 @@
 // Other ways to find a song than typing: group by artist, and rank by what you open most.
 
+import { isChosungOnly, romanize, toChosung, toJamo } from './hangul';
 import { compareSongs, normalize } from './search';
-import type { Song } from './songs';
+import type { Machine, Song } from './songs';
 
 /** How many songs the Top tab shows. */
 export const TOP_SIZE = 20;
@@ -31,4 +32,41 @@ export function topSongs(songs: Song[], opens: Record<string, number>, size = TO
     .filter((song) => (opens[song.id] ?? 0) > 0)
     .sort((a, b) => opens[b.id] - opens[a.id] || compareSongs(a, b))
     .slice(0, size);
+}
+
+/** Artists matching every word of the query: Hangul (even half-typed), 초성, or romanized. Empty query keeps all. */
+export function filterArtists(groups: ArtistGroup[], query: string): ArtistGroup[] {
+  const words = query.split(/\s+/).map(normalize).filter(Boolean);
+  if (words.length === 0) return groups;
+  return groups.filter((group) => {
+    const text = normalize(group.artist);
+    const jamo = toJamo(text);
+    const chosung = toChosung(text);
+    const roman = romanize(text);
+    return words.every(
+      (word) => text.includes(word) || (isChosungOnly(word) ? chosung.includes(word) : jamo.includes(toJamo(word))) || roman.includes(word),
+    );
+  });
+}
+
+// Sort orders for lists, as comparators for `SortOption` (see paging.ts).
+
+/** Artists A-Z, Hangul first. */
+export const byArtistName = (a: ArtistGroup, b: ArtistGroup): number => collator.compare(a.artist, b.artist);
+
+/** Artists with the most songs first, ties A-Z. */
+export const byArtistSongs = (a: ArtistGroup, b: ArtistGroup): number => b.count - a.count || byArtistName(a, b);
+
+/** Songs by artist, then title. */
+export const bySongArtist = (a: Song, b: Song): number => collator.compare(a.artist, b.artist) || compareSongs(a, b);
+
+/** Songs by the machine's number, lowest first. Songs without a number go last. */
+export function bySongNumber(machine: Machine): (a: Song, b: Song) => number {
+  const code = (song: Song) => Number(song[machine]) || Number.MAX_SAFE_INTEGER;
+  return (a, b) => code(a) - code(b) || compareSongs(a, b);
+}
+
+/** Songs that have a number on `machine`. Unknown numbers are empty in the CSV, so they are left out. */
+export function withNumber(songs: Song[], machine: Machine): Song[] {
+  return songs.filter((song) => song[machine] !== '');
 }
