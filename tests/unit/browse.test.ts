@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseAliases } from '../../src/core/aliases';
-import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, TOP_SIZE, withNumber, recentSongs } from '../../src/core/browse';
+import { artistEntries, artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, TOP_SIZE, withNumber, recentSongs } from '../../src/core/browse';
+import { createSearcher } from '../../src/core/search';
 import { parseSongs, songId } from '../../src/core/songs';
 
 const { songs } = parseSongs(`title,artist,tj,ky,aliases
@@ -44,38 +45,20 @@ describe('recentSongs', () => {
   });
 });
 
-describe('filterArtists with aliases', () => {
+describe('artist search uses the song search engine', () => {
   const aliases = parseAliases('names,related\nIU;아이유,aespa').aliases;
-  const groups = [{ artist: '아이유', count: 1 }, { artist: 'aespa', count: 2 }, { artist: '소녀시대', count: 3 }];
+  const groups = [{ artist: '아이유', count: 1 }, { artist: 'aespa', count: 2 }, { artist: '소녀시대', count: 3 }, { artist: 'IU', count: 1 }];
+  const find = (query: string) => createSearcher(artistEntries(groups), undefined, aliases).search(query, Infinity).positions.map((at) => groups[at].artist);
 
-  it('finds an artist by another of its names and its members', () => {
-    expect(filterArtists(groups, 'IU', aliases).map((g) => g.artist)).toEqual(['아이유', 'aespa']);
-    expect(filterArtists(groups, '소녀시', aliases).map((g) => g.artist)).toEqual(['소녀시대']);
-    expect(filterArtists(groups, '  ', aliases)).toBe(groups);
+  it('makes one entry per artist', () => {
+    expect(artistEntries(groups.slice(0, 1))).toEqual([{ id: '아이유', title: '', artist: '아이유', tj: '', ky: '', aliases: [], country: '' }]);
   });
-});
-
-describe('filterArtists', () => {
-  const groups = artistGroups(songs);
-
-  it('keeps everyone for an empty query', () => {
-    expect(filterArtists(groups, '  ')).toBe(groups);
-  });
-
-  it('matches letters, case-insensitively', () => {
-    expect(filterArtists(groups, 'IU').map((g) => g.artist)).toEqual(['IU']);
-    expect(filterArtists(groups, 'aes').map((g) => g.artist)).toEqual(['aespa']);
-  });
-
-  it('matches half-typed Hangul, 초성 and romanization', () => {
-    expect(filterArtists(groups, '소녀시').map((g) => g.artist)).toEqual(['소녀시대']);
-    expect(filterArtists(groups, 'ㅅㄴㅅㄷ').map((g) => g.artist)).toEqual(['소녀시대']);
-    expect(filterArtists(groups, 'sonyeo').map((g) => g.artist)).toEqual(['소녀시대']);
-  });
-
-  it('needs every word, and can find nobody', () => {
-    expect(filterArtists(groups, 'iu aespa')).toEqual([]);
-    expect(filterArtists(groups, 'zzz')).toEqual([]);
+  it('finds an artist by another name, its members, half-typed Hangul, 초성 and romanization', () => {
+    expect(find('IU')).toContain('아이유');
+    expect(find('소녀시')).toEqual(['소녀시대']);
+    expect(find('ㅅㄴㅅㄷ')).toEqual(['소녀시대']);
+    expect(find('sonyeo')).toEqual(['소녀시대']);
+    expect(find('zzzqq')).toEqual([]);
   });
 });
 

@@ -120,3 +120,14 @@ test('Artists finds an artist by another of its names', async ({ page }) => {
   await box.fill('bangtan boys');
   await expect(page.getByRole('button', { name: /^BTS, \d+ songs$/ })).toBeVisible();
 });
+
+test('Artists search is the same smart search as songs: initials, sound-alike spellings, a typo', async ({ page }) => {
+  await page.goto('./#/artists');
+  const box = page.getByRole('searchbox', { name: 'Search artists' });
+  await box.fill('ㅇㅇㅇ'); // 초성, as in Search
+  await expect(page.locator('[data-artist]')).toHaveText(/아이유/);
+  await box.fill('aiyu'); // a sound-alike spelling
+  await expect(page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ })).toBeVisible();
+  await box.fill('아이우'); // one letter off
+  await expect(page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ })).toBeVisible();
+});

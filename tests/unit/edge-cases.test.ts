@@ -1,7 +1,7 @@
 // Edge cases across the core modules: odd input the app can meet in real use (blank values, odd spacing,
 // width variants, broken storage, huge or empty lists). Kept in one file so a reader sees the limits at a glance.
 import { describe, expect, it } from 'vitest';
-import { artistGroups, bySongNumber, filterArtists, recentSongs, withNumber } from '../../src/core/browse';
+import { artistGroups, bySongNumber, recentSongs, withNumber } from '../../src/core/browse';
 import { assignCountries, choiceOf, onlyCountry, parseArtists } from '../../src/core/countries';
 import { parseCsv, parseCsvLine } from '../../src/core/csv';
 import { fitPageSize, pageContaining, paginate, sortItems, syncPaging, turn, START } from '../../src/core/paging';
@@ -73,11 +73,6 @@ describe('countries edge cases', () => {
 describe('browse edge cases', () => {
   it('groups artists that differ only in case, and keeps the first spelling', () => {
     expect(artistGroups(songs).find((group) => group.count === 2)).toEqual({ artist: 'BTS', count: 2 });
-  });
-  it('an artist query of only spaces or punctuation keeps everyone', () => {
-    const groups = artistGroups(songs);
-    expect(filterArtists(groups, '   ')).toBe(groups);
-    expect(filterArtists(groups, ' - ')).toBe(groups);
   });
   it('Recent ignores opens of songs that are no longer in the list', () => {
     expect(recentSongs(songs, { gone: 99, [songs[0].id]: 1 }, ['gone', songs[0].id]).map((song) => song.title)).toEqual(['Spring day']);

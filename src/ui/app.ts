@@ -42,7 +42,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const transfer = createTransfer({ content, sheet: $<HTMLDialogElement>('#transfer-sheet'), prefs, songs: app.songs, savedSongs: app.savedSongs, changed: () => (app.persist(), app.render()) });
   const tabs: Record<Route, Tab> = {
     search,
-    artists: createArtistsTab(app, content),
+    artists: createArtistsTab(app, content, searcher),
     top: createTopTab(app),
     saved: createSavedTab(app, transfer),
   };

@@ -150,6 +150,8 @@ The owner calls "the app must not feel laggy" a **MUST**.
 
 ## 10b. Recent tab and the filter set [PR recent-align]
 
+- **One search engine for every box [PR recent-align]:** owner asked whether Artists really used the Search module. It did not: it had its own simpler matcher (no sound-alike spellings, no typo fallback). Now the Artists box asks the same Worker engine, over one entry per artist (`artistEntries`), so initials, sound-alike spellings, readings, typos and aliases all work the same. Saved and Recent already use the shared engine (`narrowSongs`). A late answer to an older question is dropped.
+
 - **Top is now Recent** (clock icon). Owner: "Top tab - change icon and text to Recent". Owner: "Recent default rank by the latest view". The default order is **last opened first** (`recentSongs` in `core/browse.ts`); the rank numbers are gone, since the order is time, not rank. The sort switch stays: Recent / Title / Artist / No.
   - **Stored data:** a new `viewed` list (song ids, newest first, at most 200) in `localStorage`; the old open counts are still kept. Older saved data has no `viewed`, so those songs follow the newly opened ones, most opened first, then A-Z, and move up as they are opened again. Nothing is lost or migrated.
   - Shows the last 20 opened songs.

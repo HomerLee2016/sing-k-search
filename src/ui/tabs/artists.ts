@@ -1,14 +1,16 @@
 // The Artists tab: every artist once with a song count (only the songs the funnel and the country button keep),
 // its search box in the header, and the shared sort switch. A tap opens that artist's songs in the artist modal.
 
-import { artistGroups, byArtistName, byArtistSongs, filterArtists, type ArtistGroup } from '../../core/browse';
+import { artistGroups, byArtistName, byArtistSongs, type ArtistGroup } from '../../core/browse';
 import { filterSongs } from '../../core/filters';
 import type { SortOption } from '../../core/paging';
+import { normalize } from '../../core/songlist';
 import { empty } from '../components/empty';
 import { mountQueryBox, type FilterSet } from '../components/filter-set';
 import type { App } from '../context';
 import { escape } from '../html';
 import { createPager } from '../pager';
+import type { SearchClient } from '../search-client';
 import type { Tab } from './tab';
 
 const ARTIST_SORTS: SortOption<ArtistGroup>[] = [
@@ -18,15 +20,34 @@ const ARTIST_SORTS: SortOption<ArtistGroup>[] = [
 
 export const ARTISTS_SET: FilterSet = { route: 'artists', name: 'artist', id: 'aq', label: 'Search artists', placeholder: 'Search artists' };
 
-export function createArtistsTab(app: App, content: HTMLElement): Tab {
+export function createArtistsTab(app: App, content: HTMLElement, searcher: SearchClient): Tab {
   const { prefs, songs } = app;
   const pager = createPager(app.rowsPerPage);
   let artistQuery = '';
+  // Artists are found by the same search engine as songs (initials, sound-alike spellings, readings, aliases), asked
+  // for one entry per artist. The answer is the set of matching artist names; it arrives a moment after typing.
+  const entries = artistGroups(songs);
+  let matching: Set<string> | undefined; // undefined: no query
+  let asked = 0;
+  const redraw = () => {
+    const listEl = content.querySelector('[data-artist-list]');
+    if (listEl) listEl.innerHTML = artistList();
+  };
   // Typing redraws only the list.
   mountQueryBox(app, ARTISTS_SET, (text) => {
     artistQuery = text;
-    const listEl = content.querySelector('[data-artist-list]');
-    if (listEl) listEl.innerHTML = artistList();
+    const mine = (asked += 1);
+    if (text.trim() === '') {
+      matching = undefined;
+      redraw();
+      return;
+    }
+    void searcher.search(text, entries.length, 'artists').then((answer) => {
+      if (mine !== asked) return; // a newer question was asked meanwhile
+      matching = new Set(answer.positions.map((at) => normalize(entries[at].artist)));
+      pager.reset();
+      redraw();
+    });
   });
   // One list of artists per country and funnel choice, made the first time it is needed.
   const made = new Map<string, ArtistGroup[]>();
@@ -40,7 +61,7 @@ export function createArtistsTab(app: App, content: HTMLElement): Tab {
   };
 
   function artistList(): string {
-    const groups = filterArtists(allArtists(), artistQuery, app.aliases);
+    const groups = matching ? allArtists().filter((group) => matching!.has(normalize(group.artist))) : allArtists();
     const page = pager.show(`artists:${app.state.onlyNumbered}:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return empty({ attr: 'data-no-artists', title: 'No artist', text: 'Try fewer letters, or 초성 like ㅇㅇㅇ.' });
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items

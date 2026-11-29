@@ -1,7 +1,5 @@
-// Other ways to find a song than typing: group by artist, and rank by what you open most.
+// Other ways to find a song than typing: group by artist, and list the songs opened last.
 
-import { expandQuery, type Aliases } from './aliases';
-import { isChosungOnly, romanize, toChosung, toJamo } from './hangul';
 import { compareSongs, normalize } from './songlist';
 import type { Machine, Song } from './songs';
 
@@ -38,26 +36,12 @@ export function recentSongs(songs: Song[], opens: Record<string, number>, viewed
     .slice(0, size);
 }
 
-function matchesQuery(group: ArtistGroup, words: string[]): boolean {
-  const text = normalize(group.artist);
-  const jamo = toJamo(text);
-  const chosung = toChosung(text);
-  const roman = romanize(text);
-  return words.every(
-    (word) => text.includes(word) || (isChosungOnly(word) ? chosung.includes(word) : jamo.includes(toJamo(word))) || roman.includes(word),
-  );
-}
-
-const wordsOf = (query: string): string[] => query.split(/\s+/).map(normalize).filter(Boolean);
-
-/** Artists matching every word of the query: Hangul (even half-typed), 초성, or romanized. Empty query keeps all.
- * A query that is an artist alias (B2ST) also finds the artist's other names (비스트) and members (see aliases.ts). */
-export function filterArtists(groups: ArtistGroup[], query: string, aliases?: Aliases): ArtistGroup[] {
-  const words = wordsOf(query);
-  if (words.length === 0) return groups;
-  const more = expandQuery(aliases, query);
-  const wanted = [words, ...[...(more?.names ?? []), ...(more?.related ?? [])].map(wordsOf)];
-  return groups.filter((group) => wanted.some((alternative) => matchesQuery(group, alternative)));
+/** One entry per artist for the search engine: a song-shaped record whose artist is the name and nothing else, in the order
+ * of `groups`. The Artists tab searches these with the same engine as songs (src/core/search.ts), so the artist box finds
+ * what the song box finds: Hangul half-typed, 초성, romanized and sound-alike spellings, first letters, kana and Chinese
+ * readings, aliases and members, and one wrong letter. A hit's place is its place in `groups`. */
+export function artistEntries(groups: ArtistGroup[]): Song[] {
+  return groups.map((group) => ({ id: group.artist, title: '', artist: group.artist, tj: '', ky: '', aliases: [], country: '' }));
 }
 
 // Sort orders for lists, as comparators for `SortOption` (see paging.ts).
