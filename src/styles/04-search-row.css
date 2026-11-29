@@ -1,0 +1,30 @@
+/* Search rows (Search tab, Artists tab, artist modal): funnel, box, clear; recent chips; notices. */
+.search { position: relative; margin-top: 10px; }
+/* Filter button left of the search box, in the same column as the sort icon below it. */
+.search-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.search-row[hidden] { display: none; }
+.search-row .search { flex: 1; min-width: 0; margin-top: 0; }
+/* No frame, like the sort icon below it; the active filter is shown by colour. */
+.filter { color: var(--muted); }
+.filter[aria-pressed='true'] { color: var(--accent); background: var(--soft); }
+.search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input {
+  display: block; width: 100%; min-height: 50px; padding: 0 48px 0 44px;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface);
+  font-size: 17px; outline: none; -webkit-appearance: none; appearance: none;
+}
+.search input:focus { border-color: var(--accent); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .clear { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+.content { padding: 2px 16px 0; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin: 8px 0 4px; }
+.section-head h2 { font-size: var(--text-s); font-weight: 600; color: var(--muted); letter-spacing: 0.4px; text-transform: uppercase; }
+.text-button { border: 0; background: none; color: var(--accent); font-size: var(--text-s); font-weight: 600; min-height: 36px; padding: 0 4px; }
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 10px; }
+.chip-clear { width: 36px; height: 36px; color: var(--muted); }
+.chip { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); font-size: var(--text-m); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.notice { margin: 0 0 10px; padding: 9px 12px; border: 1px solid var(--notice-line); border-radius: 10px; background: var(--notice-bg); color: var(--notice-ink); font-size: var(--text-s); }
+.notice.error { background: var(--error-bg); border-color: var(--error-ink); color: var(--error-ink); }

@@ -1,0 +1,8 @@
+/* The Saved tab kebab menu (Export, Import). */
+/* Saved tab: kebab menu (Export, Import) at the end of the sort row; on an empty Saved it sits alone at the right. */
+.menu-wrap { position: relative; flex: none; }
+.menu-only { justify-content: flex-end; }
+.menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 170px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 28px var(--shadow); }
+.menu button { color: var(--ink); display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: var(--text-m); font-weight: 600; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--soft); }
+.menu .icon { color: var(--accent); }

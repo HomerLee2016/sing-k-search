@@ -1,0 +1,9 @@
+/* The bottom nav and the Saved count. */
+/* Bottom nav: Search and Saved, always on screen. */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.nav-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--nav-h); }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); text-decoration: none; font-size: var(--text-s); font-weight: 500; }
+.nav a[aria-current='page'] { color: var(--accent); font-weight: 700; }
+.nav .icon { width: 24px; height: 24px; }
+.nav-label { display: flex; align-items: center; gap: 4px; }
+.count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--soft); color: var(--accent); font-size: var(--text-s); line-height: 18px; text-align: center; }

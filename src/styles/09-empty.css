@@ -1,0 +1,8 @@
+/* The "nothing here" message (src/ui/components/empty.ts). */
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+.empty .icon { width: 36px; height: 36px; color: var(--accent); margin-bottom: 8px; }
+.empty h2 { font-size: var(--text-l); color: var(--ink); margin-bottom: 4px; }
+.empty p { font-size: var(--text-m); max-width: 320px; margin: 0 auto; }
+.tips { list-style: none; padding: 0; margin: 14px auto 0; max-width: 320px; text-align: left; font-size: var(--text-m); }
+.tips li { padding: 6px 0; border-top: 1px solid var(--line); }
+.tips b { color: var(--ink); font-weight: 600; }
