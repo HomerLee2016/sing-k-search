@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndex, compareSongs, normalize, search } from '../../src/core/search';
+import { buildIndex, compareSongs, createIndex, extendIndex, isIndexComplete, normalize, search, searchTop, smallest } from '../../src/core/search';
 import { parseSongs } from '../../src/core/songs';
 
 const list = parseSongs(`title,artist,tj,ky,aliases
@@ -79,5 +79,66 @@ describe('compareSongs', () => {
   it('sorts by title, then artist', () => {
     const [a, b] = parseSongs('title,artist,tj,ky,aliases\nSame,B,1,,\nSame,A,2,,').songs;
     expect(compareSongs(a, b)).toBeGreaterThan(0);
+  });
+});
+
+describe('smallest', () => {
+  const numbers = [5, 3, 9, 1, 7, 3, 8, 2, 6, 4, 0, 11, 10, 12, 13, 14];
+  const ascending = (a: number, b: number) => a - b;
+
+  it('sorts everything when most of it is wanted', () => {
+    expect(smallest(numbers, 100, ascending)).toEqual([...numbers].sort(ascending));
+  });
+
+  it('picks only the smallest few, in order, and keeps the first of equal items', () => {
+    expect(smallest(numbers, 3, ascending)).toEqual([0, 1, 2]);
+    const pairs = [
+      { n: 2, tag: 'a' }, { n: 1, tag: 'b' }, { n: 1, tag: 'c' }, { n: 5, tag: 'd' }, { n: 6, tag: 'e' },
+      { n: 7, tag: 'f' }, { n: 8, tag: 'g' }, { n: 9, tag: 'h' }, { n: 10, tag: 'i' }, { n: 11, tag: 'j' },
+    ];
+    expect(smallest(pairs, 2, (a, b) => a.n - b.n).map((pair) => pair.tag)).toEqual(['b', 'c']);
+  });
+});
+
+describe('searchTop', () => {
+  it('returns the best few and the full match count', () => {
+    const result = searchTop(index, '날', 2);
+    expect(result.songs.map((song) => song.title)).toEqual(titles('날').slice(0, 2));
+    expect(result.total).toBe(titles('날').length);
+    expect(result.total).toBeGreaterThan(2);
+  });
+
+  it('lists the first songs A-Z for an empty query, with the full count', () => {
+    const result = searchTop(index, '', 2);
+    expect(result.songs.map((song) => song.title)).toEqual(['날씨', '밤편지']);
+    expect(result.total).toBe(list.songs.length);
+  });
+
+  it('makes the search keys on the first search, not before', () => {
+    const lazy = createIndex(list.songs);
+    expect(lazy.keys).toHaveLength(0);
+    searchTop(lazy, '', 3);
+    expect(lazy.keys).toHaveLength(0);
+    expect(searchTop(lazy, '봄날', 5).songs[0].title).toBe('봄날');
+    expect(isIndexComplete(lazy)).toBe(true);
+  });
+});
+
+describe('extendIndex', () => {
+  it('stops when the time budget is spent and carries on next call', () => {
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [] }));
+    const lazy = createIndex(many);
+    let clock = 0;
+    const tick = () => (clock += 5);
+    expect(extendIndex(lazy, 8, tick)).toBe(false);
+    expect(lazy.keys.length).toBeGreaterThan(0);
+    expect(lazy.keys.length).toBeLessThan(450);
+    expect(extendIndex(lazy)).toBe(true);
+    expect(lazy.keys).toHaveLength(450);
+    expect(extendIndex(lazy)).toBe(true);
+  });
+
+  it('uses the real clock by default', () => {
+    expect(extendIndex(createIndex(list.songs), 1000)).toBe(true);
   });
 });

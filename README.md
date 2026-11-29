@@ -76,7 +76,7 @@ npx playwright test                       # browser tests on a phone and a deskt
 
 ## Layout
 
-- `data/songs.csv`: the song list.
+- `data/songs.csv`: the song list. The build makes it a separate file (`assets/songs-<hash>.csv`) that the app fetches when it starts and keeps for offline use, so the app code stays small however long the list gets.
 - `src/core/`: CSV reader, song checks, Hangul helpers, search, saved settings. No DOM; fully unit tested.
 - `src/ui/`: the screens (search, saved, song sheet, settings) in plain TypeScript.
 - `public/`: icons, web manifest, offline service worker, `theme.js` (sets light/dark before first paint).

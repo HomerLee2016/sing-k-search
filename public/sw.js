@@ -1,5 +1,6 @@
 // Offline support. Pages: network first, cached copy when offline (so a new song list shows at once).
 // Built files have a hash in their name, so they are served from the cache first.
+// The cache name is also used by src/main.ts, which saves the song list here on the first visit.
 const CACHE = 'sing-k-v1';
 
 self.addEventListener('install', (event) => {

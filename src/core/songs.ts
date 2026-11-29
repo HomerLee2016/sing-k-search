@@ -36,8 +36,10 @@ export function songId(title: string, artist: string): string {
   return `${title}\u0000${artist}`.normalize('NFKC').toLowerCase();
 }
 
+const CODE_PATTERN = new RegExp(`^\\d{1,${MAX_CODE_DIGITS}}$`);
+
 function checkCode(code: string, column: Machine, line: number, errors: string[]): void {
-  if (code !== '' && !new RegExp(`^\\d{1,${MAX_CODE_DIGITS}}$`).test(code)) {
+  if (code !== '' && !CODE_PATTERN.test(code)) {
     errors.push(`Line ${line}: ${column} "${code}" must be digits only (up to ${MAX_CODE_DIGITS}).`);
   }
 }

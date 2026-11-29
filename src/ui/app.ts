@@ -3,13 +3,16 @@
 
 import { artistGroups, topSongs } from '../core/browse';
 import { addOpen, addRecent, loadPrefs, savePrefs, THEMES, toggleSaved, type Prefs, type Theme } from '../core/prefs';
-import { buildIndex, search } from '../core/search';
+import { createIndex, extendIndex, searchTop } from '../core/search';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { icon, type IconName } from './icons';
 import { applyTheme, followDevice } from './theme';
 
 /** Rows shown at first, and added by each "Show more". */
 export const PAGE_SIZE = 50;
+
+/** Wait this long after the last key before searching, so quick typing on a slow phone searches once. */
+export const SEARCH_DELAY_MS = 120;
 
 type Route = 'search' | 'artists' | 'top' | 'saved';
 const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
@@ -38,7 +41,10 @@ export function startApp(root: HTMLElement, list: SongList): void {
   // The page refers to a song by its place in the list; ids hold characters HTML cannot keep.
   const place = new Map(songs.map((song, i) => [song, String(i)]));
   const fromPlace = (value: string | undefined) => songs[Number(value ?? -1)];
-  const index = buildIndex(songs);
+  // Search keys for every song are made a few at a time once you tap the search box, or all at once by the first search.
+  const index = createIndex(songs);
+  let warming = false;
+  let typingTimer = 0;
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let limit = PAGE_SIZE;
@@ -115,9 +121,9 @@ export function startApp(root: HTMLElement, list: SongList): void {
     </li>`;
   }
 
-  function songList(items: Song[], label: string, ranked = false): string {
+  function songList(items: Song[], label: string, ranked = false, total = items.length): string {
     const shown = items.slice(0, limit);
-    const more = items.length > shown.length ? `<button type="button" class="more" data-more>Show more (${items.length - shown.length})</button>` : '';
+    const more = total > shown.length ? `<button type="button" class="more" data-more>Show more (${total - shown.length})</button>` : '';
     return `<ul class="list" data-results aria-label="${label}">${shown.map((song, i) => row(song, i, ranked)).join('')}</ul>${more}`;
   }
 
@@ -134,13 +140,13 @@ export function startApp(root: HTMLElement, list: SongList): void {
       const recent = prefs.recent.length
         ? `<div class="chips" aria-label="Recent searches">${prefs.recent.map((text) => `<button type="button" class="chip" data-recent="${escape(text)}">${escape(text)}</button>`).join('')}<button type="button" class="icon-button chip-clear" data-clear-recent aria-label="Clear recent searches">${icon('close')}</button></div>`
         : '';
-      return notices() + recent + songList(search(index, ''), `All songs (${songs.length})`);
+      return notices() + recent + songList(searchTop(index, '', limit).songs, `All songs (${songs.length})`, false, songs.length);
     }
-    const results = search(index, query);
-    if (results.length === 0) {
+    const { songs: results, total } = searchTop(index, query, limit);
+    if (total === 0) {
       return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
     }
-    return songList(results, `${results.length} ${results.length === 1 ? 'song' : 'songs'}`);
+    return songList(results, `${total} ${total === 1 ? 'song' : 'songs'}`, false, total);
   }
 
   function savedView(): string {
@@ -178,6 +184,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
     form.hidden = current !== 'search';
     clear.hidden = query === '';
     content.innerHTML = VIEWS[current]();
+    content.dataset.query = query; // lets tests wait for the delayed search
     root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
       if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -191,6 +198,7 @@ export function startApp(root: HTMLElement, list: SongList): void {
   }
 
   function setQuery(text: string): void {
+    window.clearTimeout(typingTimer);
     query = text;
     input.value = text;
     limit = PAGE_SIZE;
@@ -315,10 +323,27 @@ export function startApp(root: HTMLElement, list: SongList): void {
     render();
   });
 
+  // Making the search keys takes a moment on a big list, so start as soon as the box is touched.
+  function warmIndex(): void {
+    if (warming) return;
+    warming = true;
+    const step = () => {
+      if (!extendIndex(index, 8)) window.setTimeout(step, 16);
+    };
+    window.setTimeout(step, 0);
+  }
+  input.addEventListener('focus', warmIndex);
   input.addEventListener('input', () => {
-    query = input.value;
-    limit = PAGE_SIZE;
-    render();
+    warmIndex();
+    window.clearTimeout(typingTimer);
+    const apply = () => {
+      query = input.value;
+      limit = PAGE_SIZE;
+      render();
+    };
+    clear.hidden = input.value === '';
+    if (input.value.trim() === '') apply();
+    else typingTimer = window.setTimeout(apply, SEARCH_DELAY_MS);
   });
   // The keyboard's Search key only hides the keyboard; results are already live.
   form.addEventListener('submit', (event) => {

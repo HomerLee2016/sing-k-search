@@ -25,8 +25,18 @@ interface Keys {
   roman: string[];
 }
 
+/** Search keys are made a few songs at a time (see `extendIndex`), so a big list never freezes the page. */
 export interface SearchIndex {
+  songs: Song[];
+  /** Keys of `songs[0 .. keys.length - 1]`. */
   keys: Keys[];
+}
+
+export interface SearchResult {
+  /** The best `limit` songs, best first. */
+  songs: Song[];
+  /** How many songs match in all. */
+  total: number;
 }
 
 // Higher is better. A match in the title beats the same match in the artist.
@@ -42,19 +52,42 @@ const SCORE = {
 };
 const TITLE_BONUS = 1.2;
 
-export function buildIndex(songs: Song[]): SearchIndex {
+function makeKeys(song: Song): Keys {
+  const fields = [song.title, song.artist, ...song.aliases].map(normalize);
   return {
-    keys: songs.map((song) => {
-      const fields = [song.title, song.artist, ...song.aliases].map(normalize);
-      return {
-        song,
-        text: fields,
-        jamo: fields.map(toJamo),
-        chosung: fields.map(toChosung),
-        roman: fields.map(romanize),
-      };
-    }),
+    song,
+    text: fields,
+    jamo: fields.map(toJamo),
+    chosung: fields.map(toChosung),
+    roman: fields.map(romanize),
   };
+}
+
+/** An empty index. Nothing is computed until `extendIndex` or a search asks for it. */
+export function createIndex(songs: Song[]): SearchIndex {
+  return { songs, keys: [] };
+}
+
+export function isIndexComplete(index: SearchIndex): boolean {
+  return index.keys.length >= index.songs.length;
+}
+
+/** Makes keys for more songs until `budgetMs` has passed (no limit by default). Returns true when every song has keys. */
+export function extendIndex(index: SearchIndex, budgetMs = Infinity, now: () => number = () => performance.now()): boolean {
+  const stop = now() + budgetMs;
+  while (index.keys.length < index.songs.length) {
+    for (let n = 0; n < 200 && index.keys.length < index.songs.length; n += 1) {
+      index.keys.push(makeKeys(index.songs[index.keys.length]));
+    }
+    if (now() >= stop) break;
+  }
+  return isIndexComplete(index);
+}
+
+export function buildIndex(songs: Song[]): SearchIndex {
+  const index = createIndex(songs);
+  extendIndex(index);
+  return index;
 }
 
 function textScore(field: string, word: string): number {
@@ -97,10 +130,26 @@ export function compareSongs(a: Song, b: Song): number {
   return collator.compare(a.title, b.title) || collator.compare(a.artist, b.artist);
 }
 
-/** Songs matching every word of the query, best first. An empty query returns every song A-Z. */
-export function search(index: SearchIndex, query: string): Song[] {
+/** The `limit` smallest items by `compare`, sorted. Cheaper than sorting everything when `limit` is small. */
+export function smallest<T>(items: T[], limit: number, compare: (a: T, b: T) => number): T[] {
+  if (limit * 4 >= items.length) return items.slice().sort(compare).slice(0, limit);
+  const top: T[] = [];
+  for (const item of items) {
+    if (top.length === limit && compare(item, top[limit - 1]) >= 0) continue;
+    if (top.length === limit) top.pop();
+    let at = top.length;
+    while (at > 0 && compare(item, top[at - 1]) < 0) at -= 1;
+    top.splice(at, 0, item);
+  }
+  return top;
+}
+
+/** The best `limit` songs matching every word of the query, best first, and how many match in all.
+ * An empty query matches every song, A-Z. Only the songs that will be shown are ranked. */
+export function searchTop(index: SearchIndex, query: string, limit: number): SearchResult {
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
-  if (words.length === 0) return index.keys.map((keys) => keys.song).sort(compareSongs);
+  if (words.length === 0) return { songs: smallest(index.songs, limit, compareSongs), total: index.songs.length };
+  extendIndex(index);
   const hits: { song: Song; score: number }[] = [];
   for (const keys of index.keys) {
     let total = 0;
@@ -114,5 +163,11 @@ export function search(index: SearchIndex, query: string): Song[] {
     }
     if (total > 0) hits.push({ song: keys.song, score: total });
   }
-  return hits.sort((a, b) => b.score - a.score || compareSongs(a.song, b.song)).map((hit) => hit.song);
+  const best = smallest(hits, limit, (a, b) => b.score - a.score || compareSongs(a.song, b.song));
+  return { songs: best.map((hit) => hit.song), total: hits.length };
+}
+
+/** Every song matching the query, best first. */
+export function search(index: SearchIndex, query: string): Song[] {
+  return searchTop(index, query, Infinity).songs;
 }
