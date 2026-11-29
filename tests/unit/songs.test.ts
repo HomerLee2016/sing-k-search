@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadSongs, parseSongs, songId } from '../../src/core/songs';
+import { legacySongId, loadSongs, parseSongs, songId } from '../../src/core/songs';
 
 const HEADER = 'title,artist,tj,ky,aliases';
 const parse = (...lines: string[]) => parseSongs([HEADER, ...lines].join('\n'));
@@ -11,8 +11,8 @@ describe('parseSongs', () => {
     expect(list.errors).toEqual([]);
     expect(list.notice).toBe('Sample numbers');
     expect(list.songs).toEqual([
-      { id: songId('봄날', 'BTS'), title: '봄날', artist: 'BTS', tj: '12345', ky: '54321', aliases: ['Spring Day', 'bom nal'], country: '' },
-      { id: songId('Gee', '소녀시대'), title: 'Gee', artist: '소녀시대', tj: '', ky: '4321', aliases: [], country: '' },
+      { id: 'TJ012345', title: '봄날', artist: 'BTS', tj: '12345', ky: '54321', aliases: ['Spring Day', 'bom nal'], country: '' },
+      { id: 'KY004321', title: 'Gee', artist: '소녀시대', tj: '', ky: '4321', aliases: [], country: '' },
     ]);
   });
 
@@ -60,7 +60,20 @@ describe('parseSongs', () => {
   });
 
   it('treats the same title and artist as a twin regardless of case or width', () => {
-    expect(songId('Gee', 'SNSD')).toBe(songId('ＧＥＥ', 'snsd'));
+    expect(legacySongId('Gee', 'SNSD')).toBe(legacySongId('ＧＥＥ', 'snsd'));
+    expect(parse('Gee,SNSD,1,,', 'ＧＥＥ,snsd,2,,').errors).toEqual(['Line 3: "ＧＥＥ" by snsd is already on line 2.']);
+  });
+});
+
+describe('song ids', () => {
+  it('is the TJ number, or the KY number when there is no TJ, padded to six digits', () => {
+    expect(songId('7000', '123')).toBe('TJ007000');
+    expect(songId('', '123')).toBe('KY000123');
+    expect(songId('1234567', '')).toBe('TJ1234567');
+  });
+
+  it('does not change when the title or the artist is tidied', () => {
+    expect(parse('Old title,Old artist,7000,,').songs[0].id).toBe(parse('New title,New artist,7000,,').songs[0].id);
   });
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseAliases } from '../../src/core/aliases';
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, TOP_SIZE, withNumber, topSongs } from '../../src/core/browse';
-import { parseSongs, songId } from '../../src/core/songs';
+import { parseSongs } from '../../src/core/songs';
 
 const { songs } = parseSongs(`title,artist,tj,ky,aliases
 B song,IU,1,,
@@ -23,7 +23,8 @@ describe('artistGroups', () => {
 
 describe('topSongs', () => {
   it('ranks opened songs, most first, ties A-Z, and skips unopened ones', () => {
-    const opens = { [songId('Gee', '소녀시대')]: 1, [songId('B song', 'IU')]: 3, [songId('A song', 'IU')]: 3 };
+    const byTitle = (title: string) => songs.find((song) => song.title === title)!.id;
+    const opens = { [byTitle('Gee')]: 1, [byTitle('B song')]: 3, [byTitle('A song')]: 3 };
     expect(topSongs(songs, opens).map((song) => song.title)).toEqual(['A song', 'B song', 'Gee']);
     expect(topSongs(songs, {})).toEqual([]);
   });
