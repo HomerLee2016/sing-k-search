@@ -28,7 +28,7 @@ export function createTopTab(app: App): Tab {
       const { prefs } = app;
       const items = narrowSongs(all, { machine: prefs.machine, country: prefs.country, onlyNumbered: app.state.onlyNumbered }, query);
       if (items.length === 0) return empty({ attr: 'data-top-no-match', title: 'No match', text: 'Nothing here matches.' });
-      return songList(app, pager, { key: `top:${app.state.onlyNumbered}:${prefs.country}:${query}`, items, label: `Recent songs (${items.length})`, first: 'Recent', flags: prefs.country === 'all' });
+      return songList(app, pager, { key: `top:${app.state.onlyNumbered}:${prefs.country}:${query}`, items, label: `Recent songs (${items.length})`, first: 'Recent' });
     },
   };
 }

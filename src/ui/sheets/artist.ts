@@ -30,7 +30,6 @@ export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(na
       items,
       label: `${escape(name)} songs (${items.length})`,
       first: 'A–Z',
-      flags: prefs.country === 'all',
       attr: 'data-sheet-results',
       empty: empty({ title: 'No song' }),
     });

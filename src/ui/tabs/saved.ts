@@ -37,7 +37,6 @@ export function createSavedTab(app: App, transfer: { handle(target: Element): bo
         label: `Saved songs (${items.length})`,
         first: 'Saved',
         after: savedMenuHtml(),
-        flags: prefs.country === 'all',
       });
     },
     click: (target) => transfer.handle(target),

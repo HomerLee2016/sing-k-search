@@ -68,7 +68,7 @@ export function createArtistsTab(app: App, content: HTMLElement, searcher: Searc
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
       .map(
         (group) => `<li class="row"><button type="button" class="row-open" data-artist="${escape(group.artist)}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
-          <span class="row-main"><span class="row-title">${prefs.country === 'all' ? rowFlag(group.country) : ''}${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
+          <span class="row-main"><span class="row-title">${rowFlag(group.country)}${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
       )
       .join('')}</ul>${pager.bar(page)}`;
   }
