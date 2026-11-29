@@ -35,7 +35,7 @@ export function shellHtml(app: App, filterSets: string): string {
     <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title"></dialog>
     <dialog class="sheet" id="transfer-sheet" aria-labelledby="transfer-title"></dialog>
     ${countryMenu(app.prefs.country)}
-    <div class="toast" role="status" aria-live="polite" hidden></div>`;
+    <div class="toast" role="status" aria-live="polite" popover="manual" hidden></div>`;
 }
 
 /** The header and nav parts that follow the state: current tab, chosen machine, Saved count. */

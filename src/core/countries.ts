@@ -71,10 +71,39 @@ export function parseArtists(text: string): ArtistCountries {
   return { countries, errors };
 }
 
-/** Sets each song's country: its own value if the song has one, else its artist's, else empty. Changes the songs in place. */
+/** Splits a credit such as "A,B", "A & B", "A feat. B" or "A / B" into its artists. A name with no separator gives itself. */
+export function artistMembers(artist: string): string[] {
+  return artist
+    .split(/\s*(?:[,，、;/&]|\s(?:feat\.?|ft\.?|with|x)\s)\s*/i)
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+
+/** Which country wins when the artists of one credit come from different countries (owner's ranking). Any other country is "global" and ranks last. */
+export const COUNTRY_RANK: readonly string[] = ['KR', 'JP', 'HK', 'TW', 'CN'];
+
+const rankOf = (country: string): number => {
+  const at = COUNTRY_RANK.indexOf(country);
+  return at < 0 ? COUNTRY_RANK.length : at;
+};
+
+/** The country of a credit: the artist's own entry, else, for a credit of several artists, the country they share; when they
+ * differ the best ranked wins (`COUNTRY_RANK`), and among global countries the first artist listed. Unknown artists are skipped. */
+export function creditCountry(artist: string, countries: Map<string, string>): string {
+  const own = countries.get(artistKey(artist));
+  if (own) return own;
+  let best = '';
+  for (const member of artistMembers(artist)) {
+    const country = countries.get(artistKey(member));
+    if (country && (best === '' || rankOf(country) < rankOf(best))) best = country;
+  }
+  return best;
+}
+
+/** Sets each song's country: its own value if the song has one, else its artist's (or its artists' shared one), else empty. Changes the songs in place. */
 export function assignCountries(songs: Song[], countries: Map<string, string>): void {
   for (const song of songs) {
-    if (!song.country) song.country = countries.get(artistKey(song.artist)) ?? '';
+    if (!song.country) song.country = creditCountry(song.artist, countries);
   }
 }
 

@@ -53,22 +53,20 @@ export function createArtistsTab(app: App, content: HTMLElement, searcher: Searc
   // One list of artists per country and funnel choice, made the first time it is needed.
   const made = new Map<string, ArtistGroup[]>();
   const allArtists = (): ArtistGroup[] => {
-    const { onlyNumbered } = app.state;
-    // With the funnel on, only songs with a number on this machine count, so the key holds the machine too.
-    const key = `${prefs.country}:${onlyNumbered ? prefs.machine : ''}`;
+    const key = prefs.country;
     let groups = made.get(key);
-    if (!groups) made.set(key, (groups = artistGroups(filterSongs(songs, { machine: prefs.machine, country: prefs.country, onlyNumbered }))));
+    if (!groups) made.set(key, (groups = artistGroups(filterSongs(songs, { machine: prefs.machine, country: prefs.country, onlyNumbered: false }))));
     return groups;
   };
 
   function artistList(): string {
     const groups = matching ? allArtists().filter((group) => matching!.has(normalize(group.artist))) : allArtists();
-    const page = pager.show(`artists:${app.state.onlyNumbered}:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
+    const page = pager.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return empty({ attr: 'data-no-artists', title: 'No artist', text: 'Try fewer letters, or 초성 like ㅇㅇㅇ.' });
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
       .map(
         (group) => `<li class="row"><button type="button" class="row-open" data-artist="${escape(group.artist)}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
-          <span class="row-main"><span class="row-title">${prefs.country === 'all' ? rowFlag(group.country) : ''}${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
+          <span class="row-main"><span class="row-title">${rowFlag(group.country)}${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
       )
       .join('')}</ul>${pager.bar(page)}`;
   }

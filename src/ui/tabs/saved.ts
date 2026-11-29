@@ -29,15 +29,14 @@ export function createSavedTab(app: App, transfer: { handle(target: Element): bo
       const all = app.savedSongs();
       if (all.length === 0) return menuRow + empty({ attr: 'data-saved-empty', icon: 'star', title: 'Nothing saved', text: 'Tap ☆ on a song to keep it here.' });
       const { prefs } = app;
-      const items = narrowSongs(all, { machine: prefs.machine, country: prefs.country, onlyNumbered: app.state.onlyNumbered }, query);
+      const items = narrowSongs(all, { machine: prefs.machine, country: prefs.country, onlyNumbered: false }, query);
       if (items.length === 0) return menuRow + empty({ attr: 'data-saved-no-match', title: 'No match', text: 'Nothing saved matches.' });
       return songList(app, pager, {
-        key: `saved:${app.state.onlyNumbered}:${prefs.country}:${query}`,
+        key: `saved:${prefs.country}:${query}`,
         items,
         label: `Saved songs (${items.length})`,
         first: 'Saved',
         after: savedMenuHtml(),
-        flags: prefs.country === 'all',
       });
     },
     click: (target) => transfer.handle(target),

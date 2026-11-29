@@ -92,3 +92,25 @@ test('Sheets and the artist modal use the same side gutter', async ({ page }) =>
   const settings = await box(page, '#settings-sheet');
   near((await box(page, '#settings-sheet .tile')).x - settings.x, gutter);
 });
+
+// One rhythm down the screen: the space from the search box to the sort row equals the space from the sort row to the list.
+test('the gap from the search box to the sort row equals the gap from the sort row to the list', async ({ page }) => {
+  const gaps = async (scope: string) =>
+    page.evaluate((root) => {
+      const top = (selector: string) => document.querySelector(`${root} ${selector}`)!.getBoundingClientRect();
+      const searchBox = [...document.querySelectorAll(`${root} .search input`)].map((el) => el.getBoundingClientRect()).find((box) => box.height > 0)!; // the visible one: other tabs' rows stay in the page, hidden
+      const sorts = top('.sorts-row .segments');
+      const list = top('.list');
+      return { above: Math.round(sorts.top - searchBox.bottom), below: Math.round(list.top - sorts.bottom) };
+    }, scope);
+  for (const route of ['', '#/artists']) {
+    await page.goto(`./${route}`);
+    await expect(page.locator('.list .row').first()).toBeVisible();
+    const { above, below } = await gaps('body');
+    expect(Math.abs(above - below), route || 'search').toBeLessThanOrEqual(1);
+  }
+  await press(page.locator('[data-artist]').first());
+  await expect(page.locator('#artist-sheet .row').first()).toBeVisible();
+  const modal = await gaps('#artist-sheet');
+  expect(Math.abs(modal.above - modal.below), `artist modal ${JSON.stringify(modal)}`).toBeLessThanOrEqual(1);
+});

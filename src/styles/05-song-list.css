@@ -18,7 +18,7 @@
 .row:nth-child(-n + 3) .rank { color: var(--star); }
 .count.big { font-size: var(--text-m); line-height: 26px; min-width: 30px; border-radius: 13px; padding: 0 9px; font-weight: 600; }
 [data-artists] .row-open { padding-right: 14px; }
-.sorts-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; color: var(--muted); }
+.sorts-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--muted); }
 .sorts-row .lead { display: grid; place-items: center; width: 40px; flex: none; }
 .sorts { flex: 1; min-width: 0; }
 .sorts button { flex: 1; min-width: 0; padding: 0 3px; }

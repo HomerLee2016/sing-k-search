@@ -2,11 +2,10 @@
 // all drawn here, so the three controls are always together and in the same place. A new tab adds one entry
 // to its own file (a FilterSet) and calls mountQueryBox; it never draws these controls by hand.
 
-import { MACHINE_LABEL } from '../../core/songs';
 import type { App, Route } from '../context';
 import { icon } from '../icons';
 import { countryButton } from './country';
-import { filterButton, searchBox } from './search-row';
+import { filterIcon, searchBox } from './search-row';
 
 export interface FilterSet {
   /** The tab this row belongs to; the row shows only on that tab. */
@@ -24,7 +23,7 @@ export interface FilterSet {
 /** One header row, hidden until its tab is open. */
 export function filterSetHtml(app: App, set: FilterSet): string {
   return `<div class="search-row" data-set="${set.route}" data-${set.name}-row hidden>
-          ${filterButton('data-filter', app.state.onlyNumbered)}
+          ${filterIcon('data-filter')}
           ${searchBox({
             attr: `data-${set.name}-form`,
             id: set.id,
@@ -37,22 +36,10 @@ export function filterSetHtml(app: App, set: FilterSet): string {
         </div>`;
 }
 
-/** Shows the row of the open tab and marks the funnel. */
+/** Shows the row of the open tab. */
 export function syncFilterSets(app: App): void {
   const current = app.route();
   app.root.querySelectorAll<HTMLElement>('[data-set]').forEach((row) => (row.hidden = row.dataset.set !== current));
-  app.root.querySelectorAll<HTMLElement>('[data-filter]').forEach((button) => button.setAttribute('aria-pressed', String(app.state.onlyNumbered)));
-}
-
-/** One funnel setting for every tab. `changed` runs after a tap, so the tabs can start at page 1 and redraw. */
-export function mountFunnel(app: App, changed: () => void): void {
-  app.root.querySelectorAll<HTMLElement>('[data-filter]').forEach((button) =>
-    button.addEventListener('click', () => {
-      app.state.onlyNumbered = !app.state.onlyNumbered;
-      app.toast(app.state.onlyNumbered ? `Only songs with a ${MACHINE_LABEL[app.prefs.machine]} number` : 'All songs');
-      changed();
-    }),
-  );
 }
 
 export interface QueryBox {

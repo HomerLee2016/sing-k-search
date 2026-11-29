@@ -160,3 +160,16 @@ test('with reduced motion the artist modal opens and closes without a slide', as
   await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(sheet).toBeHidden();
 });
+
+test('a message after saving inside the artist modal shows above the modal, not behind it until it closes', async ({ page }) => {
+  await page.goto('./#/artists');
+  await press(page.locator('[data-artist]').first());
+  const sheet = page.locator('#artist-sheet');
+  await expect(sheet).toBeVisible();
+  await press(sheet.locator('[data-star]').first());
+  const toast = page.locator('.toast');
+  await expect(toast).toHaveText('Saved');
+  // In the top layer, so the open modal does not cover it (it cannot be tapped: the modal makes the rest of the page inert).
+  expect(await toast.evaluate((el) => el.matches(':popover-open'))).toBe(true);
+  await expect(toast).toBeHidden(); // and it goes away on its own
+});

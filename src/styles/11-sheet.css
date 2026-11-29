@@ -14,6 +14,8 @@ dialog.artist-sheet { height: calc(100dvh - 56px - env(safe-area-inset-top)); ma
 dialog.artist-sheet[open] { display: flex; flex-direction: column; }
 .artist-sheet .sheet-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); }
 .artist-sheet .pager { position: static; background: none; }
+/* Same rhythm as the pages: 8px from the search box to the sort row, 8px from the sort row to the list. */
+.artist-sheet .sorts-row { margin-top: 8px; }
 html:has(dialog[open]) { overflow: hidden; }
 .sheet-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px 8px 0; }
 .sheet-head h2 { font-size: var(--text-m); font-weight: 600; text-align: center; color: var(--muted); }

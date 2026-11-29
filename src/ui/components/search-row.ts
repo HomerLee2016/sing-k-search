@@ -4,9 +4,10 @@
 import { escape, SEARCH_INPUT } from '../html';
 import { icon } from '../icons';
 
-/** The funnel: only songs with a number on the chosen machine. `attr` names it for its owner's click handler. */
-export function filterButton(attr: string, pressed: boolean): string {
-  return `<button type="button" class="icon-button filter" ${attr} aria-pressed="${pressed}" aria-label="Only songs with a number">${icon('filter')}</button>`;
+/** The funnel icon at the start of a search row: only a picture, like the sort icon below it. It does nothing when tapped.
+ * `attr` names it so tests can find it. */
+export function filterIcon(attr: string): string {
+  return `<span class="filter-icon" ${attr} aria-hidden="true">${icon('filter')}</span>`;
 }
 
 export interface SearchBoxOptions {

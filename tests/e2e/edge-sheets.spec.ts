@@ -23,21 +23,6 @@ test('the artist modal opens fresh for each artist: empty box, funnel off, first
   await expect(artistSheet(page).locator('[data-sheet-results] .row-sub')).toHaveText(Array(4).fill('BTS'));
 });
 
-test('the artist modal funnel leaves out songs without a number, and follows the machine', async ({ page }) => {
-  await page.goto('./');
-  await press(page.getByRole('button', { name: 'KY 금영' }));
-  await press(page.getByRole('link', { name: 'Artists' }));
-  await press(page.getByRole('button', { name: /^BTS, \d+ songs$/ }));
-  const results = artistSheet(page).locator('[data-sheet-results] .row');
-  await expect(results).toHaveCount(4);
-  const funnel = artistSheet(page).getByRole('button', { name: 'Only songs with a number' });
-  await press(funnel);
-  await expect(funnel).toHaveAttribute('aria-pressed', 'true');
-  await expect(artistSheet(page).locator('[data-sheet-results] .row-title')).toHaveText(['Spring day']); // the only BTS song with a KY number
-  await press(funnel);
-  await expect(results).toHaveCount(4);
-});
-
 test('the artist modal finds songs by 초성 and by number', async ({ page }) => {
   await openArtist(page, /^아이유 \(IU\), \d+ songs$/);
   const box = artistSheet(page).getByRole('searchbox');

@@ -6,7 +6,7 @@ import { buildIndex, search as searchSongs } from '../../core/search';
 import { normalize } from '../../core/songlist';
 import type { Song } from '../../core/songs';
 import { empty } from '../components/empty';
-import { filterButton, searchBox } from '../components/search-row';
+import { filterIcon, searchBox } from '../components/search-row';
 import { closeOnBackdrop, sheetHead } from '../components/sheet';
 import { handleRowClick, songList } from '../components/song-list';
 import type { App } from '../context';
@@ -19,18 +19,16 @@ export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(na
   const pager = createPager(() => sheetRows(sheet));
   let artist: { name: string; songs: Song[]; index: ReturnType<typeof buildIndex> } | undefined;
   let query = '';
-  let onlyNumbered = false;
 
   function list(): string {
     const { name } = artist!;
     const all = query.trim() ? searchSongs(artist!.index, query) : artist!.songs;
-    const items = filterSongs(all, { machine: prefs.machine, country: 'all', onlyNumbered });
+    const items = filterSongs(all, { machine: prefs.machine, country: 'all', onlyNumbered: false });
     return songList(app, pager, {
-      key: `${name}:${query}:${onlyNumbered}`,
+      key: `${name}:${query}`,
       items,
       label: `${escape(name)} songs (${items.length})`,
       first: 'A–Z',
-      flags: prefs.country === 'all',
       attr: 'data-sheet-results',
       empty: empty({ title: 'No song' }),
     });
@@ -42,7 +40,7 @@ export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(na
       ${sheetHead(`<h2 id="artist-sheet-title">${escape(name)}</h2>`)}
       <div class="sheet-list">
         <div class="search-row">
-          ${filterButton('data-sheet-filter', onlyNumbered)}
+          ${filterIcon('data-sheet-filter')}
           ${searchBox({ attr: 'data-sheet-form', id: 'sq', label: `Search ${escape(name)} songs`, placeholder: 'Title, 초성 or number', value: query })}
         </div>
         <div data-sheet-body>${list()}</div>
@@ -67,12 +65,7 @@ export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(na
   sheet.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
     if (handleRowClick(app, target, () => (app.render(), redraw()))) return;
-    if (target.closest('[data-sheet-filter]')) {
-      onlyNumbered = !onlyNumbered;
-      pager.reset();
-      sheet.querySelector('[data-sheet-filter]')!.setAttribute('aria-pressed', String(onlyNumbered));
-      redraw();
-    } else if (pager.handle(target)) {
+    if (pager.handle(target)) {
       redraw();
       pager.focus(sheet);
     }

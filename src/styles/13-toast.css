@@ -1,2 +1,2 @@
-/* The short message at the bottom. */
-.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--inverse-bg); color: var(--inverse-ink); font-size: var(--text-m); box-shadow: 0 4px 20px var(--shadow); }
+/* The short message at the bottom. It is a popover (top layer), so the browser's popover defaults are reset. */
+.toast { position: fixed; inset: auto; margin: 0; border: 0; overflow: visible; width: auto; height: auto; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--inverse-bg); color: var(--inverse-ink); font-size: var(--text-m); box-shadow: 0 4px 20px var(--shadow); }

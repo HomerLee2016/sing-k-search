@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { artistKey, assignCountries, choiceOf, COUNTRY_CHOICES, COUNTRY_NAME, inCountry, onlyCountry, parseArtists } from '../../src/core/countries';
+import { artistKey, artistMembers, assignCountries, creditCountry, choiceOf, COUNTRY_CHOICES, COUNTRY_NAME, inCountry, onlyCountry, parseArtists } from '../../src/core/countries';
 import { parseSongs, type Song } from '../../src/core/songs';
 
 const song = (artist: string, country = ''): Song => ({ id: artist, title: 'T', artist, tj: '1', ky: '', aliases: [], country });
@@ -40,6 +40,37 @@ describe('assignCountries', () => {
     const songs = [song('IU'), song('IU', 'JP'), song('Nobody')];
     assignCountries(songs, parseArtists('artist,country\nＩＵ,KR').countries);
     expect(songs.map((item) => item.country)).toEqual(['KR', 'JP', '']);
+  });
+});
+
+describe('credits with several artists', () => {
+  const countries = parseArtists('artist,country\n周杰伦,TW\n陈奕迅,HK\nIU,KR').countries;
+  it('splits a credit into its artists', () => {
+    expect(artistMembers('A,B')).toEqual(['A', 'B']);
+    expect(artistMembers('A & B / C')).toEqual(['A', 'B', 'C']);
+    expect(artistMembers('A feat. B')).toEqual(['A', 'B']);
+    expect(artistMembers('A x B')).toEqual(['A', 'B']);
+    expect(artistMembers('Solo')).toEqual(['Solo']);
+    expect(artistMembers(' , ')).toEqual([]);
+  });
+  it('takes the country the known artists share, even when another artist is unknown', () => {
+    expect(creditCountry('周杰伦,杨瑞代', countries)).toBe('TW');
+    expect(creditCountry('IU & 아이유', countries)).toBe('KR');
+    expect(creditCountry('周杰伦,陈奕迅', new Map([['周杰伦', 'TW'], ['陈奕迅', 'TW']]))).toBe('TW');
+  });
+  it('keeps the artist\'s own entry first and leaves unknown artists empty', () => {
+    expect(creditCountry('周杰伦', countries)).toBe('TW');
+    expect(creditCountry('Nobody,Else', countries)).toBe('');
+  });
+  it('ranks different countries KR, JP, HK, TW, CN, then global (first listed)', () => {
+    const all = new Map([['a', 'KR'], ['b', 'JP'], ['c', 'HK'], ['d', 'TW'], ['e', 'CN'], ['f', 'US'], ['g', 'GB']]);
+    expect(creditCountry('b,a', all)).toBe('KR');
+    expect(creditCountry('d,b', all)).toBe('JP');
+    expect(creditCountry('d,c', all)).toBe('HK');
+    expect(creditCountry('e,d', all)).toBe('TW');
+    expect(creditCountry('f,e', all)).toBe('CN');
+    expect(creditCountry('f,g', all)).toBe('US');
+    expect(creditCountry('g,f', all)).toBe('GB');
   });
 });
 

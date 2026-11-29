@@ -6,7 +6,7 @@ import type { Aliases } from '../core/aliases';
 import { addOpen, addViewed, toggleSaved } from '../core/prefs';
 import type { SongList } from '../core/songs';
 import { mountCountry } from './components/country';
-import { filterSetHtml, mountFunnel, syncFilterSets } from './components/filter-set';
+import { filterSetHtml, syncFilterSets } from './components/filter-set';
 import { handleRowClick } from './components/song-list';
 import { createToast } from './components/toast';
 import { createApp, type Route } from './context';
@@ -50,9 +50,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const songSheet = createSongSheet(app, $<HTMLDialogElement>('#song-sheet'));
   const artistSheet = createArtistSheet(app, $<HTMLDialogElement>('#artist-sheet'));
   const settingsSheet = createSettingsSheet(app, $<HTMLDialogElement>('#settings-sheet'));
-  // The funnel and the country button are one setting for every tab: each tab starts at page 1 and redraws.
   const resetPages = () => Object.values(tabs).forEach((one) => one.pager.reset());
-  mountFunnel(app, () => (resetPages(), app.render()));
   const country = mountCountry(app, () => {
     resetPages();
     if (app.route() === 'search') search.refresh();

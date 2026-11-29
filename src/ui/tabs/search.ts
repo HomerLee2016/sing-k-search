@@ -53,7 +53,7 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
   let query = '';
 
   /** The funnel and the country button. Remembered, so a redraw does not filter (and sort) again. */
-  const filter = (): SongFilter => ({ machine: prefs.machine, country: prefs.country, onlyNumbered: app.state.onlyNumbered });
+  const filter = (): SongFilter => ({ machine: prefs.machine, country: prefs.country, onlyNumbered: false });
   const remembered = rememberedFilter();
   const matching = (found: Song[]) => remembered(found, filter());
 
@@ -80,13 +80,12 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
     return notice + errors;
   }
 
-  const flags = () => prefs.country === 'all';
 
   function allSongs(): string {
     const label = `All songs (${songs.length})`;
-    const key = `search:${app.state.onlyNumbered}:${prefs.country}:`;
-    if (everything()) return songList(app, pager, { key, items: matching(songs), label, first: 'A–Z', flags: flags() });
-    return songList(app, pager, { key, items: listSongs(songs, wantLimit()).songs, label, first: 'A–Z', total: songs.length, flags: flags() });
+    const key = `search:${prefs.country}:`;
+    if (everything()) return songList(app, pager, { key, items: matching(songs), label, first: 'A–Z' });
+    return songList(app, pager, { key, items: listSongs(songs, wantLimit()).songs, label, first: 'A–Z', total: songs.length });
   }
 
   function view(): string | undefined {
@@ -108,7 +107,7 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
     const found = matching(shown.items);
     const count = everything() ? found.length : shown.total;
     if (count === 0) return NO_MATCH;
-    return songList(app, pager, { key: `search:${app.state.onlyNumbered}:${prefs.country}:${shown.query}`, items: found, label: `${count} ${count === 1 ? 'song' : 'songs'}`, first: 'Best', total: count, flags: flags() });
+    return songList(app, pager, { key: `search:${prefs.country}:${shown.query}`, items: found, label: `${count} ${count === 1 ? 'song' : 'songs'}`, first: 'Best', total: count });
   }
 
   const box = mountQueryBox(app, SEARCH_SET, (text) => {

@@ -24,8 +24,8 @@ function codeCell(song: Song, machine: Machine): string {
   return code ? `<span class="code">${code}</span>` : `<span class="code none" title="No ${MACHINE_LABEL[machine]} number">—</span>`;
 }
 
-/** One row. `rank` is drawn on the left for a ranked list (Recent). `flags` is false while the list is already one country. */
-export function songRow(app: App, song: Song, flags: boolean, rank = 0): string {
+/** One row. `rank` is drawn on the left for a ranked list (Recent). */
+export function songRow(app: App, song: Song, rank = 0): string {
   const machine = app.prefs.machine;
   const saved = app.prefs.saved.includes(song.id);
   const name = escape(song.title);
@@ -33,7 +33,7 @@ export function songRow(app: App, song: Song, flags: boolean, rank = 0): string 
   const rankCell = ranked ? `<span class="rank" aria-hidden="true">${rank}</span>` : '';
   return `<li class="row" data-song="${app.placeOf(song)}">
       <button type="button" class="row-open" data-open aria-label="${ranked ? `${rank}. ` : ''}${name} by ${escape(song.artist)}, ${MACHINE_LABEL[machine]} ${song[machine] || 'no number'}">
-        ${rankCell}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${flags ? rowFlag(song.country) : ''}${escape(song.artist)}</span></span>
+        ${rankCell}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${rowFlag(song.country)}${escape(song.artist)}</span></span>
         ${codeCell(song, machine)}
       </button>
       <button type="button" class="icon-button star" data-star aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} ${name}">${icon('star')}</button>
@@ -53,7 +53,6 @@ export interface SongListOptions {
   total?: number;
   /** Markup at the end of the sort row (the Saved menu). */
   after?: string;
-  flags: boolean;
   /** Attribute on the <ul> (tests find lists by it). */
   attr?: string;
   /** Drawn instead of an empty <ul>. */
@@ -62,10 +61,10 @@ export interface SongListOptions {
 
 /** The sort switch, one page of rows, and the pager. */
 export function songList(app: App, pager: Pager, options: SongListOptions): string {
-  const { key, items, label, first, ranked = false, total = items.length, after = '', flags, attr = 'data-results' } = options;
+  const { key, items, label, first, ranked = false, total = items.length, after = '', attr = 'data-results' } = options;
   const page = pager.show(`${key}:${app.prefs.machine}`, items, songSorts(app.prefs.machine, first), total);
   const rank = new Map(items.map((song, i) => [song, i + 1]));
-  const rows = page.items.map((song) => songRow(app, song, flags, ranked ? rank.get(song) : 0)).join('');
+  const rows = page.items.map((song) => songRow(app, song, ranked ? rank.get(song) : 0)).join('');
   const body = options.empty !== undefined && items.length === 0 ? options.empty : `<ul class="list" ${attr} aria-label="${label}">${rows}</ul>`;
   return `${pager.tools(after)}${body}${pager.bar(page)}`;
 }
