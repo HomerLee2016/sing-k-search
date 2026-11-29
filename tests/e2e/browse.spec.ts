@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { press, row, search, songSheet, titles, typeSearch } from './helpers';
+import { press, row, search, songSheet, typeSearch } from './helpers';
 
-test('Artists groups songs by artist, and a tap searches that artist', async ({ page }) => {
+test('Artists groups songs by artist, and a tap opens that artist\'s songs in a modal', async ({ page }) => {
   await page.goto('./');
   await press(page.getByRole('link', { name: 'Artists' }));
   await expect(page).toHaveURL(/#\/artists$/);
@@ -10,9 +10,9 @@ test('Artists groups songs by artist, and a tap searches that artist', async ({ 
   const iu = page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ });
   await expect(iu).toBeVisible();
   await press(iu);
-  await expect(page).not.toHaveURL(/artists/);
-  await expect(search(page)).toHaveValue('아이유 (IU)');
-  expect((await titles(page)).length).toBeGreaterThan(5);
+  await expect(page).toHaveURL(/#\/artists$/);
+  await expect(page.getByRole('dialog').locator('h2')).toHaveText('아이유 (IU)');
+  expect(await page.getByRole('dialog').locator('[data-sheet-results] .row').count()).toBeGreaterThan(2);
 });
 
 test('Top ranks the songs opened most on this phone', async ({ page }) => {
@@ -70,20 +70,43 @@ test('Artists can be searched and sorted by name or song count', async ({ page }
   expect(await names()).toEqual(all);
 });
 
-test('tapping an artist slides Search back in from the left, and taps still work', async ({ page }) => {
+test('an artist opens a modal with only their songs; several can be saved before closing', async ({ page }) => {
   await page.goto('./#/artists');
+  await page.getByRole('searchbox', { name: 'Search artists' }).fill('ㅇㅇㅇ');
   await page.locator('[data-artist]').first().click();
-  await expect(page).not.toHaveURL(/artists/);
-  await expect(page.locator('#content')).toHaveClass(/slide-back/);
-  await expect(page.locator('#content')).not.toHaveClass(/slide-back/); // the class is removed when the animation ends
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-  expect(overflow).toBe(false);
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await expect(page).toHaveURL(/#\/artists$/);
+  const artist = await sheet.locator('h2').textContent();
+  const subs = await sheet.locator('[data-sheet-results] .row-sub').allTextContents();
+  expect(subs.length).toBeGreaterThan(0);
+  for (const sub of subs) expect(sub).toBe(artist);
+  // the modal has its own filter box and sort
+  await expect(sheet.getByRole('searchbox')).toBeVisible();
+  await expect(sheet.locator('[data-sorts]')).toBeVisible();
+  // pick two songs, the modal stays open
+  const stars = sheet.locator('[data-star]');
+  await press(stars.nth(0));
+  await expect(stars.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  if ((await stars.count()) > 1) {
+    await press(stars.nth(1));
+    await expect(stars.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/artists$/);
 });
 
-test('with reduced motion there is no slide', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('the artist modal filters its songs and sorts them', async ({ page }) => {
   await page.goto('./#/artists');
   await page.locator('[data-artist]').first().click();
-  const name = await page.locator('#content').evaluate((el) => getComputedStyle(el).animationName);
-  expect(name).toBe('none');
+  const sheet = page.getByRole('dialog');
+  const box = sheet.getByRole('searchbox');
+  await box.fill('zzzzqqq');
+  await expect(sheet.getByText('No song')).toBeVisible();
+  await box.fill('');
+  await expect(sheet.locator('[data-sheet-results] .row').first()).toBeVisible();
+  await sheet.locator('[data-sort-id="title"]').click();
+  await expect(sheet.locator('[data-sort-id="title"]')).toHaveAttribute('aria-pressed', 'true');
 });
