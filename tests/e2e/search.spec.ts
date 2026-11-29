@@ -118,3 +118,24 @@ test('the Artists tab lines up like Search: lead column, search box and sort swi
   expect(sorts!.y).toBeGreaterThan(box!.y + box!.height - 1); // the sort row sits below the search box
   expect(Math.abs(sorts!.width - searchTab.sorts!.width)).toBeLessThanOrEqual(1);
 });
+
+test('finds Chinese characters, kana and a Hangul alias by how they are typed', async ({ page }) => {
+  // 陳奕迅 by Mandarin pinyin initials, by Cantonese (Eason Chan's own spelling) and by the Simplified form.
+  await typeSearch(page, 'cyx');
+  expect(await titles(page)).toEqual(['十年']);
+  await typeSearch(page, 'chanyikseon');
+  expect(await titles(page)).toEqual(['十年']);
+  await typeSearch(page, '陈奕迅');
+  expect(await titles(page)).toEqual(['十年']);
+
+  // さくら by romaji, and by the katakana spelling.
+  await typeSearch(page, 'sakura');
+  expect(await titles(page)).toEqual(['さくら']);
+  await typeSearch(page, 'サクラ');
+  expect(await titles(page)).toEqual(['さくら']);
+});
+
+test('still finds the song when one letter is wrong', async ({ page }) => {
+  await typeSearch(page, 'shabra');
+  expect(await titles(page)).toEqual(['Kungttari shabara']);
+});

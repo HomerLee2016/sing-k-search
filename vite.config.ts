@@ -1,7 +1,12 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { songReadings } from './scripts/readings-plugin.ts';
 
 export default defineConfig({
+  // The Chinese readings of the characters in the song list (same list as the browser tests use, when SONGS_CSV is set).
+  plugins: [songReadings(resolve(process.env.SONGS_CSV ?? 'data/songs.csv'))],
+  // The search worker is built on its own and needs the same plugin.
+  worker: { format: 'es', plugins: () => [songReadings(resolve(process.env.SONGS_CSV ?? 'data/songs.csv'))] },
   // Relative paths, so the built site works from any folder (GitHub Pages, Netlify, a phone's file server).
   base: './',
   // assetsInlineLimit 0: data/songs.csv always stays its own file (never a data: URL inside the code), even when it is small.
