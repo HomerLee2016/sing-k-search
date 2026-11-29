@@ -74,7 +74,11 @@ When a PR merges, change its tag to **[main]**.
 - Its own search box on top (Hangul, half-typed, 초성 or romanized), with the sort row below it: **A-Z** or **Songs** (song count).
 - **Same structure as Search.** Search row, then sort row, with the sort icon's column left of the box (empty here, since artists have no funnel filter). Box and sort switch start at the same edge as on Search. Owner feedback: "sort and filter in 1 line, align with the Search tab". Covered by an alignment test.
 - **Why:** owner request: "search the artist at the top, then sort by name / code number". Artists have no code number, so song count is the numeric sort.
-- A tap on an artist searches that artist on the Search tab. The switch slides Search in from the left (about 220 ms, 32px, fading in), like going back a page, since Search is the left tab. Owner request: "show we are switching back". Reduced motion: no slide. A test checks both and that nothing overflows.
+- **A tap on an artist opens a modal** with only that artist's songs. The Artists tab does not switch away. Owner request: type to filter artists, pick one, then pick several songs until closing.
+  - The modal copies Search: a funnel (only songs with a number), a filter box, the sort row (A-Z / Title / Artist / No.), 5 rows per page and the pager. Fixed height, so it does not jump while filtering.
+  - Star saves a song and the modal stays open, so many songs can be picked in one go. A tap on the row opens the number sheet on top; closing it returns to the modal.
+  - "Same artist" on the song sheet still goes to Search with that artist.
+  - **Dropped:** the slide-back animation from PR #11's follow-up idea; the owner no longer wants it because there is no tab switch.
 
 ## 7. Settings [main + PR #6]
 
