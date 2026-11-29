@@ -71,6 +71,8 @@ When a PR merges, change its tag to **[main]**.
   2. "No need for a frame, align with sort": the funnel is frameless like the sort icon. When active it turns the accent colour with a soft background.
   - **Lesson:** controls that belong together share a column, a width and a style. Add a test that measures alignment; the eye notices a few pixels.
 
+- **Even gaps [PR toast-top-layer]:** owner: "the gap between filter and sort is larger than between sort and list". It was 14px against 8px (header bottom padding 10 + content padding 2 + sort row margin 2). Now 8px both ways on every tab and in the artist modal (header bottom padding 6, no sort row top margin; the modal adds 8px). A test measures both gaps on Search, Artists and the modal.
+
 ## 6. Artists tab [main]
 
 - Its own search box on top (Hangul, half-typed, 초성 or romanized), with the sort row below it: **A-Z** or **Songs** (song count).
