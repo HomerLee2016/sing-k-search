@@ -70,6 +70,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let artistQuery = '';
+  let savedQuery = '';
   let onlyNumbered = false;
   // One pager per tab, so each tab keeps its own page and sort while you look at another.
   const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
@@ -125,6 +126,14 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
           </form>
           ${countryButton()}
         </div>
+        <div class="search-row" data-saved-row hidden><span class="lead" aria-hidden="true"></span>
+          <form class="search" role="search" data-saved-form>
+            ${icon('search')}
+            <label class="visually-hidden" for="svq">Search saved songs</label>
+            <input id="svq" type="search" placeholder="Search saved songs" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+          </form>
+          ${savedMenuHtml()}
+        </div>
       </header>
       <main class="content" id="content" tabindex="-1"></main>
     </div>
@@ -151,6 +160,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const searchRow = $<HTMLElement>('[data-search-row]');
   const artistRow = $<HTMLElement>('[data-artist-row]');
   const artistInput = $<HTMLInputElement>('#aq');
+  const savedRow = $<HTMLElement>('[data-saved-row]');
+  const savedInput = $<HTMLInputElement>('#svq');
   const filterButton = $<HTMLButtonElement>('[data-filter]');
   const clear = $<HTMLButtonElement>('[data-clear]');
   const busy = $<HTMLElement>('[data-busy]');
@@ -265,12 +276,14 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const savedSongs = () => prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
 
   function savedView(): string {
-    const items = savedSongs();
-    if (items.length === 0) {
-      // Import must work with nothing saved, so the menu gets a row of its own here.
-      return `<div class="sorts-row menu-only">${savedMenuHtml()}</div><div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
+    const all = savedSongs();
+    if (all.length === 0) {
+      return `<div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
     }
-    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved', false, items.length, savedMenuHtml());
+    // The search box finds songs among the saved ones only (Hangul, 초성, romanized or number, like Search).
+    const items = savedQuery.trim() ? searchSongs(buildIndex(all), savedQuery) : all;
+    if (items.length === 0) return `<div class="empty" data-saved-no-match><h2>No match</h2><p>Nothing saved matches.</p></div>`;
+    return songList(items, `saved:${savedQuery}`, `Saved songs (${items.length})`, 'Saved');
   }
 
   // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
@@ -319,6 +332,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     const current = route();
     searchRow.hidden = current !== 'search';
     artistRow.hidden = current !== 'artists';
+    savedRow.hidden = current !== 'saved';
     filterButton.setAttribute('aria-pressed', String(onlyNumbered));
     root.querySelectorAll<HTMLElement>('[data-country-menu] [data-country-choice]').forEach((option) => {
       option.setAttribute('aria-selected', String(option.dataset.countryChoice === prefs.country));
@@ -544,7 +558,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   // Saved tab: the kebab menu with Export and Import (src/ui/transfer.ts).
-  const transfer = createTransfer({ content, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
+  const transfer = createTransfer({ content: root, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
 
   songSheet.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
@@ -677,6 +691,16 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     artistQuery = artistInput.value;
     content.querySelector('[data-artist-list]')!.innerHTML = artistList();
   });
+  // Saved: the same, over the saved songs. Removing a song takes a search and a tap on its star.
+  savedInput.addEventListener('input', () => {
+    savedQuery = savedInput.value;
+    render();
+  });
+  $<HTMLFormElement>('[data-saved-form]').addEventListener('submit', (event) => {
+    event.preventDefault();
+    savedInput.blur();
+  });
+  $<HTMLElement>('.top').addEventListener('click', (event) => void transfer.handle(event.target as HTMLElement));
   $<HTMLFormElement>('[data-artist-form]').addEventListener('submit', (event) => {
     event.preventDefault();
     artistInput.blur();

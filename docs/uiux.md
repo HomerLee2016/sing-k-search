@@ -159,9 +159,10 @@ Owner: "Review all the UI, make sure things align. On Artists and Search, some d
 | --- | --- |
 | Artists put its search row in the scrolling content: 10px lower than Search, gone when scrolled, 2px gap to the sort row (Search: 14px). | Both tabs show their search row in the sticky header (`data-search-row`, `data-artist-row`), so box, country button, sort row and list start at the same y. |
 | Artists used a separate `.artist-search` rule and an empty 40px span with no height. | One `.search-row .lead` rule, same 40px (44px on touch) as the funnel. |
-| Saved: the kebab shrank the sort icon column to 28px and pushed the kebab 6px past the content edge (negative margins). | The kebab sits in the country-button column, right edge on the gear's edge, and the sort switch ends within 4px of where the search box ends. The sort icon column stays narrow (28px) on this row so the four sort words fit at 360px with Large text (CI fonts are wider than a dev machine's). |
+| Saved: the kebab squeezed the sort icon column to 28px and stuck out 6px past the content edge (negative margins); the sort row had no search row above it. | Saved gets the same header row as Search and Artists: search box, then the ⋮ menu in the column where the other tabs have the country button. The sort row below is now the same as on Search. Owner request: "need a search bar for Saved so we can remove easily". |
 | Sheets: settings, song and export sheets had 20px side padding, the artist modal and the page 16px. | One 16px gutter everywhere. |
 
+- **Saved search:** filters the saved songs only (Hangul, 초성, romanized or number); the star on a found row removes it. An empty Saved still shows the search row, because Import lives in the menu.
 - **Left as is:** the artist modal's search box is wider than Search's because it has no country button. Saved and Recent have no search row, so their sort row starts right under the header bar.
 - **Lesson:** a control that is the same on two tabs should live in one place (the header), not be drawn again per tab.
 

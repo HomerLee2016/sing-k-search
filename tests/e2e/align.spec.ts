@@ -47,24 +47,27 @@ test('Search and Artists share one header: search row, country button, sort row 
   expect((await box(page, '[data-artist-form]')).y + search.box.height).toBeLessThanOrEqual(header.y + header.height);
 });
 
-test('Saved keeps the same edges: the menu button sits under the gear, the sort row ends one column before it', async ({ page }) => {
+test('Saved has the same header as Search and Artists: search row, menu in the country column, same sort row and list', async ({ page }) => {
   await page.goto('./');
-  const lead = await box(page, '.sorts-row .lead');
-  const country = await box(page, '[data-search-row] [data-country]');
-  const searchBox = await box(page, '[data-search-form]');
+  const search = {
+    box: await box(page, '[data-search-form]'),
+    country: await box(page, '[data-search-row] [data-country]'),
+    sorts: await box(page, '[data-sorts]'),
+    sortLead: await box(page, '.sorts-row .lead'),
+  };
   await press(page.getByRole('button', { name: /^Save / }).first());
   await press(page.getByRole('link', { name: /Saved/ }));
-  const gear = await box(page, '[data-open-settings]');
+  await expect(page.locator('[data-saved-form]')).toBeVisible();
+  await sameBox(page, await box(page, '[data-saved-form]'), search.box);
   const menu = await box(page, '[data-menu-button]');
-  near(menu.x + menu.width, gear.x + gear.width);
-  near(menu.x, country.x);
-  near((await box(page, '.sorts-row .lead')).x, lead.x);
-  const sorts = await box(page, '[data-sorts]');
-  expect(sorts.x + sorts.width).toBeLessThanOrEqual(menu.x); // ends before the menu column, never under it
-  expect(Math.abs(sorts.x + sorts.width - (searchBox.x + searchBox.width))).toBeLessThanOrEqual(5);
-  expect(sorts.x).toBeLessThan(searchBox.x + 1); // the narrower icon column gives the four sort words room
+  near(menu.x, search.country.x);
+  near(menu.y, search.country.y);
+  near(menu.width, search.country.width);
+  await sameBox(page, await box(page, '[data-sorts]'), search.sorts);
+  await sameBox(page, await box(page, '.sorts-row .lead'), search.sortLead);
   const list = await box(page, '[data-results]');
-  near(list.x, lead.x);
+  const gear = await box(page, '[data-open-settings]');
+  near(list.x, search.sortLead.x);
   near(list.x + list.width, gear.x + gear.width);
 });
 
