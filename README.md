@@ -81,7 +81,7 @@ npx playwright test                       # browser tests on a phone and a deskt
 - `src/ui/`: the screens (search, saved, song sheet, settings) in plain TypeScript.
 - `public/`: icons, web manifest, offline service worker, `theme.js` (sets light/dark before first paint).
 - `tests/unit/`: Vitest. `tests/e2e/`: Playwright. `tests/fixtures/songs.csv`: the small fixed song list the Playwright tests build with, so they do not change when `data/songs.csv` grows.
-- `docs/ui/`: UI rules for this app.
+- `docs/ui/`: UI rules for this app. [`docs/uiux.md`](docs/uiux.md): UI/UX decisions, the reasons, and lessons learned.
 
 ## Hosting (GitHub Pages, free)
 
