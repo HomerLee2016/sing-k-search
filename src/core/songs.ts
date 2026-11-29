@@ -17,7 +17,7 @@ const REQUIRED_COLUMNS = COLUMNS.length - 1;
 export const MAX_CODE_DIGITS = 7;
 
 export interface Song {
-  /** Stable id: the line number is not stable, so title + artist. */
+  /** Stable id: `TJ007000`, or `KY012345` when the song has no TJ number (see `songId`). */
   id: string;
   title: string;
   artist: string;
@@ -36,7 +36,22 @@ export interface SongList {
   errors: string[];
 }
 
-export function songId(title: string, artist: string): string {
+/** Digits in an id's number part. Song numbers have five, so six leaves room to grow; a longer number is kept whole. */
+export const ID_DIGITS = 6;
+
+/** The id a number gives on one machine: `TJ007000`, `KY012345`. */
+export function machineId(machine: Machine, number: string): string {
+  return `${MACHINE_LABEL[machine]}${number.padStart(ID_DIGITS, '0')}`;
+}
+
+/** A song's id is its TJ number, or its KY number when it has no TJ. Numbers never change when a title or an artist
+ * name is tidied. A TJ number added later changes the id; `createIdResolver` (song-ids.ts) maps the old one across. */
+export function songId(tj: string, ky: string): string {
+  return tj ? machineId('tj', tj) : machineId('ky', ky);
+}
+
+/** Title + artist, the way ids were before they were numbers. Only used to spot a repeated row and to read old saves. */
+export function legacySongId(title: string, artist: string): string {
   return `${title}\u0000${artist}`.normalize('NFKC').toLowerCase();
 }
 
@@ -86,7 +101,7 @@ export function parseSongs(text: string): SongList {
     checkCode(tj, 'tj', line, errors);
     checkCode(ky, 'ky', line, errors);
     if (country && !COUNTRY_PATTERN.test(country)) errors.push(`Line ${line}: country "${country}" must be two capital letters, like KR or JP.`);
-    const id = songId(title, artist);
+    const id = legacySongId(title, artist);
     const twin = seenIds.get(id);
     if (title && artist && twin) errors.push(`Line ${line}: "${title}" by ${artist} is already on line ${twin}.`);
     for (const machine of MACHINES) {
@@ -100,7 +115,7 @@ export function parseSongs(text: string): SongList {
     if (tj) seenCodes.tj.set(tj, line);
     if (ky) seenCodes.ky.set(ky, line);
     songs.push({
-      id,
+      id: songId(tj, ky),
       title,
       artist,
       tj,
@@ -136,7 +151,7 @@ export function loadSongs(text: string): SongList {
       }
       const fields = line.includes('"') ? parseCsvLine(line, 0) : line.split(',').map((field) => field.trim());
       const [title = '', artist = '', tj = '', ky = '', aliases = '', country = ''] = fields;
-      songs.push({ id: songId(title, artist), title, artist, tj, ky, aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean), country });
+      songs.push({ id: songId(tj, ky), title, artist, tj, ky, aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean), country });
     }
   } catch {
     return parseSongs(text);
