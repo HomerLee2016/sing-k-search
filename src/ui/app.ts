@@ -4,9 +4,11 @@
 
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
+import { COUNTRY_CHOICES, COUNTRY_NAME, choiceOf, onlyCountry, type CountryChoice } from '../core/countries';
 import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
 import { buildIndex, compareSongs, listSongs, normalize, search as searchSongs } from '../core/search';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
+import { flag } from './flags';
 import { icon, type IconName } from './icons';
 import { createPager } from './pager';
 import type { SearchClient } from './search-client';
@@ -85,6 +87,10 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   let sheetOnlyNumbered = false;
   let toastTimer = 0;
 
+  /** The flag-only button at the right of a search box. It opens the country list (see the menu below). */
+  const countryButton = () =>
+    `<button type="button" class="icon-button country" data-country aria-haspopup="listbox" aria-expanded="false" aria-label="Country: ${COUNTRY_NAME[prefs.country]}">${flag(prefs.country)}</button>`;
+
   applyTheme(prefs.theme);
   applyTextSize(prefs.textSize);
   followDevice(() => prefs.theme);
@@ -108,6 +114,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
           <span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>
           <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>
         </form>
+        ${countryButton()}
         </div>
       </header>
       <main class="content" id="content" tabindex="-1"></main>
@@ -124,6 +131,9 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     <dialog class="sheet artist-sheet" id="artist-sheet" aria-labelledby="artist-sheet-title"></dialog>
     <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title"></dialog>
     <dialog class="sheet" id="transfer-sheet" aria-labelledby="transfer-title"></dialog>
+    <ul class="menu" role="listbox" aria-label="Country" data-country-menu hidden>
+      ${COUNTRY_CHOICES.map((choice) => `<li role="option" tabindex="-1" data-country-choice="${choice}" aria-selected="${prefs.country === choice}">${flag(choice)}<span>${COUNTRY_NAME[choice]}</span></li>`).join('')}
+    </ul>
     <div class="toast" role="status" aria-live="polite" hidden></div>`;
 
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
@@ -155,13 +165,19 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return code ? `<span class="code">${code}</span>` : `<span class="code none" title="No ${MACHINE_LABEL[prefs.machine]} number">—</span>`;
   }
 
+  /** A small flag before the artist. Only when it tells you something: a known country other than Korea, while the list is not already one country. */
+  function songFlag(song: Song): string {
+    const mixed = prefs.country === 'all' || !['search', 'artists'].includes(route());
+    return mixed && song.country && song.country !== 'KR' ? `<span class="row-flag" role="img" aria-label="${COUNTRY_NAME[choiceOf(song.country) as CountryChoice]}">${flag(song.country)}</span>` : '';
+  }
+
   function row(song: Song, n: number, ranked = false): string {
     const saved = prefs.saved.includes(song.id);
     const name = escape(song.title);
     const rank = ranked ? `<span class="rank" aria-hidden="true">${n}</span>` : '';
     return `<li class="row" data-song="${place.get(song)}">
       <button type="button" class="row-open" data-open aria-label="${ranked ? `${n}. ` : ''}${name} by ${escape(song.artist)}, ${MACHINE_LABEL[prefs.machine]} ${song[prefs.machine] || 'no number'}">
-        ${rank}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${escape(song.artist)}</span></span>
+        ${rank}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${songFlag(song)}${escape(song.artist)}</span></span>
         ${codeCell(song)}
       </button>
       <button type="button" class="icon-button star" data-star aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} ${name}">${icon('star')}</button>
@@ -195,23 +211,24 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   /** The filter button: leave out songs without a number on the selected machine. Remembered, so a redraw does not filter (and sort) again. */
-  let matchMemo: { from: Song[]; machine: Machine; out: Song[] } | undefined;
+  let matchMemo: { from: Song[]; machine: Machine; country: CountryChoice; numbered: boolean; out: Song[] } | undefined;
   function matching(found: Song[]): Song[] {
-    if (!onlyNumbered) return found;
-    if (matchMemo && matchMemo.from === found && matchMemo.machine === prefs.machine) return matchMemo.out;
-    matchMemo = { from: found, machine: prefs.machine, out: withNumber(found, prefs.machine) };
+    if (!onlyNumbered && prefs.country === 'all') return found;
+    if (matchMemo && matchMemo.from === found && matchMemo.machine === prefs.machine && matchMemo.country === prefs.country && matchMemo.numbered === onlyNumbered) return matchMemo.out;
+    const inCountry = onlyCountry(found, prefs.country);
+    matchMemo = { from: found, machine: prefs.machine, country: prefs.country, numbered: onlyNumbered, out: onlyNumbered ? withNumber(inCountry, prefs.machine) : inCountry };
     return matchMemo.out;
   }
 
   /** The best-match order needs only the songs up to the page reached. A sort or the filter needs every match. */
-  const everything = () => onlyNumbered || !['', 'first'].includes(pagers.search.sort());
+  const everything = () => onlyNumbered || prefs.country !== 'all' || !['', 'first'].includes(pagers.search.sort());
   const wantLimit = () => (everything() ? Infinity : Math.max(pagers.search.want(), rowsPerPage()));
   /** True when the answer on hand holds what the page needs. Until then the list stays as it was. */
   const ready = () => !shown || (shown.query === query && shown.songs.length >= Math.min(wantLimit(), shown.total));
 
   function allSongsView(): string {
     const label = `All songs (${songs.length})`;
-    const key = `search:${onlyNumbered}:`;
+    const key = `search:${onlyNumbered}:${prefs.country}:`;
     if (everything()) return songList(matching(songs), key, label, 'A–Z');
     return songList(listSongs(songs, wantLimit()).songs, key, label, 'A–Z', false, songs.length);
   }
@@ -231,7 +248,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     const found = matching(shown.songs);
     const count = everything() ? found.length : shown.total;
     if (count === 0) return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
-    return songList(found, `search:${onlyNumbered}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
+    return songList(found, `search:${onlyNumbered}:${prefs.country}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
   }
 
   const savedSongs = () => prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
@@ -246,15 +263,21 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
-  const allArtists = artistGroups(songs);
+  // One list of artists per country choice, made the first time it is needed.
+  const artistsByCountry = new Map<CountryChoice, ArtistGroup[]>();
+  const allArtists = (): ArtistGroup[] => {
+    let groups = artistsByCountry.get(prefs.country);
+    if (!groups) artistsByCountry.set(prefs.country, (groups = artistGroups(onlyCountry(songs, prefs.country))));
+    return groups;
+  };
   const ARTIST_SORTS: SortOption<ArtistGroup>[] = [
     { id: 'name', label: 'A–Z', compare: byArtistName },
     { id: 'count', label: 'Songs', compare: byArtistSongs },
   ];
 
   function artistList(): string {
-    const groups = filterArtists(allArtists, artistQuery);
-    const page = pagers.artists.show(`artists:${artistQuery}`, groups, ARTIST_SORTS);
+    const groups = filterArtists(allArtists(), artistQuery);
+    const page = pagers.artists.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return `<div class="empty" data-no-artists><h2>No artist</h2><p>Try fewer letters, or 초성 like ㅇㅇㅇ.</p></div>`;
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
       .map(
@@ -273,6 +296,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
         <label class="visually-hidden" for="aq">Search artists</label>
         <input id="aq" type="search" value="${escape(artistQuery)}" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
       </form>
+      ${countryButton()}
     </div>
     ${pagers.artists.tools()}
     <div data-artist-list>${list}</div>`;
@@ -293,6 +317,9 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     const current = route();
     searchRow.hidden = current !== 'search';
     filterButton.setAttribute('aria-pressed', String(onlyNumbered));
+    root.querySelectorAll<HTMLElement>('[data-country-menu] [data-country-choice]').forEach((option) => {
+      option.setAttribute('aria-selected', String(option.dataset.countryChoice === prefs.country));
+    });
     clear.hidden = query === '';
     const waiting = current === 'search' && query.trim() !== '' && !ready();
     if (waiting) {
@@ -561,6 +588,63 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     prefs.machine = button.dataset.machine as Machine;
     persist();
     render();
+  });
+
+  // The country list: one floating menu under whichever flag button was tapped. Closes on a pick, a tap outside or Escape.
+  const menu = $<HTMLElement>('[data-country-menu]');
+  let menuOwner: HTMLElement | undefined;
+  function closeMenu(focusButton = false): void {
+    menu.hidden = true;
+    menuOwner?.setAttribute('aria-expanded', 'false');
+    if (focusButton) menuOwner?.focus();
+    menuOwner = undefined;
+  }
+  function openMenu(button: HTMLElement): void {
+    menuOwner = button;
+    button.setAttribute('aria-expanded', 'true');
+    menu.hidden = false;
+    const at = button.getBoundingClientRect();
+    menu.style.top = `${at.bottom + 6}px`;
+    menu.style.right = `${Math.max(8, document.documentElement.clientWidth - at.right)}px`;
+    menu.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  }
+  function pickCountry(choice: CountryChoice): void {
+    closeMenu(true);
+    if (choice === prefs.country) return;
+    prefs.country = choice;
+    persist();
+    pagers.search.reset();
+    pagers.artists.reset();
+    root.querySelectorAll<HTMLElement>('[data-country]').forEach((button) => {
+      button.innerHTML = flag(choice);
+      button.setAttribute('aria-label', `Country: ${COUNTRY_NAME[choice]}`);
+    });
+    showToast(COUNTRY_NAME[choice]);
+    if (route() === 'search') requestSearch();
+    render();
+  }
+  root.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const button = target.closest<HTMLElement>('[data-country]');
+    const option = target.closest<HTMLElement>('[data-country-choice]');
+    if (option) pickCountry(option.dataset.countryChoice as CountryChoice);
+    else if (button) {
+      const wasOpen = !menu.hidden && menuOwner === button;
+      closeMenu();
+      if (!wasOpen) openMenu(button);
+    } else if (!menu.hidden) closeMenu();
+  });
+  menu.addEventListener('keydown', (event) => {
+    const options = [...menu.querySelectorAll<HTMLElement>('[data-country-choice]')];
+    const at = options.indexOf(document.activeElement as HTMLElement);
+    if (event.key === 'ArrowDown') options[(at + 1) % options.length].focus();
+    else if (event.key === 'ArrowUp') options[(at - 1 + options.length) % options.length].focus();
+    else if (event.key === 'Enter' || event.key === ' ') pickCountry((document.activeElement as HTMLElement).dataset.countryChoice as CountryChoice);
+    else return;
+    event.preventDefault();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) closeMenu(true);
   });
 
   filterButton.addEventListener('click', () => {

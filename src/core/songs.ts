@@ -1,6 +1,7 @@
 // Turns data/songs.csv into songs, and lists every mistake with its line number
 // so a hand edit that breaks the file fails CI with a clear message.
 
+import { COUNTRY_PATTERN } from './countries';
 import { CsvError, parseCsv, parseCsvLine } from './csv';
 
 export type Machine = 'tj' | 'ky';
@@ -8,8 +9,9 @@ export const MACHINES: readonly Machine[] = ['tj', 'ky'];
 export const MACHINE_LABEL: Record<Machine, string> = { tj: 'TJ', ky: 'KY' };
 export const MACHINE_NAME: Record<Machine, string> = { tj: 'TJ 태진', ky: 'KY 금영' };
 
-/** Column names, in the order the header row must list them. */
-export const COLUMNS = ['title', 'artist', 'tj', 'ky', 'aliases'] as const;
+/** Column names, in the order the header row must list them. The `country` column after them is optional. */
+export const COLUMNS = ['title', 'artist', 'tj', 'ky', 'aliases', 'country'] as const;
+const REQUIRED_COLUMNS = COLUMNS.length - 1;
 
 /** Song numbers are digits only, at most this long. */
 export const MAX_CODE_DIGITS = 7;
@@ -23,6 +25,8 @@ export interface Song {
   ky: string;
   /** Extra search words: English title, nickname, romanization. */
   aliases: string[];
+  /** Two-letter country code, from the song's own `country` column or its artist (see countries.ts). Empty when unknown. */
+  country: string;
 }
 
 export interface SongList {
@@ -59,9 +63,10 @@ export function parseSongs(text: string): SongList {
       ?.replace(/^notice:/i, '')
       .trim() ?? '';
   const [header, ...rows] = file.rows;
-  const expected = COLUMNS.join(',');
-  if (!header || header.fields.join(',').toLowerCase() !== expected) {
-    return { songs: [], notice, errors: [`The first row must be the header: ${expected}`] };
+  const expected = COLUMNS.slice(0, REQUIRED_COLUMNS).join(',');
+  const heading = header?.fields.join(',').toLowerCase();
+  if (heading !== expected && heading !== COLUMNS.join(',')) {
+    return { songs: [], notice, errors: [`The first row must be the header: ${expected} (and optionally ,country)`] };
   }
 
   const songs: Song[] = [];
@@ -70,16 +75,17 @@ export function parseSongs(text: string): SongList {
 
   for (const { line, fields } of rows) {
     if (fields.length > COLUMNS.length) {
-      errors.push(`Line ${line}: has ${fields.length} fields, expected ${COLUMNS.length}. Put a title with a comma in "double quotes".`);
+      errors.push(`Line ${line}: has ${fields.length} fields, expected at most ${COLUMNS.length}. Put a title with a comma in "double quotes".`);
       continue;
     }
-    const [title = '', artist = '', tj = '', ky = '', aliases = ''] = fields;
+    const [title = '', artist = '', tj = '', ky = '', aliases = '', country = ''] = fields;
     const before = errors.length;
     if (!title) errors.push(`Line ${line}: title is empty.`);
     if (!artist) errors.push(`Line ${line}: artist is empty.`);
     if (!tj && !ky) errors.push(`Line ${line}: needs a tj or ky number.`);
     checkCode(tj, 'tj', line, errors);
     checkCode(ky, 'ky', line, errors);
+    if (country && !COUNTRY_PATTERN.test(country)) errors.push(`Line ${line}: country "${country}" must be two capital letters, like KR or JP.`);
     const id = songId(title, artist);
     const twin = seenIds.get(id);
     if (title && artist && twin) errors.push(`Line ${line}: "${title}" by ${artist} is already on line ${twin}.`);
@@ -103,6 +109,7 @@ export function parseSongs(text: string): SongList {
         .split(';')
         .map((alias) => alias.trim())
         .filter(Boolean),
+      country,
     });
   }
   return { songs, notice, errors };
@@ -128,8 +135,8 @@ export function loadSongs(text: string): SongList {
         continue;
       }
       const fields = line.includes('"') ? parseCsvLine(line, 0) : line.split(',').map((field) => field.trim());
-      const [title = '', artist = '', tj = '', ky = '', aliases = ''] = fields;
-      songs.push({ id: songId(title, artist), title, artist, tj, ky, aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean) });
+      const [title = '', artist = '', tj = '', ky = '', aliases = '', country = ''] = fields;
+      songs.push({ id: songId(title, artist), title, artist, tj, ky, aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean), country });
     }
   } catch {
     return parseSongs(text);

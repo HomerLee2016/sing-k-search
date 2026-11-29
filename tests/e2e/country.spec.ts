@@ -1,0 +1,116 @@
+import { expect, test, type Page } from '@playwright/test';
+import { press, rows, search, titles, typeSearch } from './helpers';
+
+const button = (page: Page) => page.locator('[data-country]:visible');
+const menu = (page: Page) => page.getByRole('listbox', { name: 'Country' });
+const option = (page: Page, name: string) => menu(page).getByRole('option', { name });
+
+async function pick(page: Page, name: string): Promise<void> {
+  await press(button(page));
+  await expect(menu(page)).toBeVisible();
+  await press(option(page, name));
+  await expect(menu(page)).toBeHidden();
+}
+
+test('the flag button sits in the search row and lists flag and country name', async ({ page }) => {
+  await page.goto('./');
+  const box = (await search(page).boundingBox())!;
+  const flagBox = (await button(page).boundingBox())!;
+  expect(flagBox.x).toBeGreaterThanOrEqual(box.x + box.width - 1);
+  expect(Math.abs(flagBox.y + flagBox.height / 2 - (box.y + box.height / 2))).toBeLessThan(3);
+  await expect(button(page)).toHaveAccessibleName('Country: All countries');
+  await expect(button(page)).not.toContainText(/\w/); // flag only, no text
+
+  await press(button(page));
+  await expect(menu(page).getByRole('option')).toHaveText(['All countries', 'Korea', 'Japan', 'China', 'Hong Kong', 'Taiwan', 'Other']);
+  await expect(option(page, 'All countries')).toHaveAttribute('aria-selected', 'true');
+  expect(await menu(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  const sheet = (await menu(page).boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(sheet.x).toBeGreaterThanOrEqual(0);
+  expect(sheet.x + sheet.width).toBeLessThanOrEqual(viewport.width);
+});
+
+test('picking a country filters Search, and All countries removes the filter', async ({ page }) => {
+  await page.goto('./');
+  await expect(rows(page).first()).toBeVisible();
+  await pick(page, 'Taiwan');
+  await expect(button(page)).toHaveAccessibleName('Country: Taiwan');
+  await expect.poll(() => titles(page)).toEqual(['Z Sunny day']);
+  await pick(page, 'Hong Kong');
+  await expect.poll(() => titles(page)).toEqual(['Z Love song']);
+  await pick(page, 'Other');
+  await expect.poll(() => titles(page)).toEqual(['Z Yesterday']);
+
+  // A typed search is filtered too.
+  await pick(page, 'Japan');
+  await typeSearch(page, 'Z Idol');
+  await expect.poll(() => titles(page)).toEqual(['Z Idol']);
+  await pick(page, 'China');
+  await expect(page.locator('[data-no-results]')).toBeVisible();
+
+  await pick(page, 'All countries');
+  await expect.poll(async () => (await titles(page)).includes('Z Idol')).toBe(true);
+});
+
+test('songs with no known country only show under All countries', async ({ page }) => {
+  await page.goto('./');
+  await typeSearch(page, 'Z Mystery');
+  await expect.poll(() => titles(page)).toEqual(['Z Mystery']);
+  await pick(page, 'Korea');
+  await expect(page.locator('[data-no-results]')).toBeVisible();
+});
+
+test('rows show a flag for the own country of a song other than Korea, only while the list is mixed', async ({ page }) => {
+  await page.goto('./');
+  await typeSearch(page, 'Z Idol');
+  await expect(page.locator('[data-results] .row-flag')).toHaveCount(1);
+  await expect(page.locator('[data-results] .row-flag')).toHaveAccessibleName('Japan');
+  await typeSearch(page, 'Flower');
+  await expect(page.locator('[data-results] .row-flag')).toHaveCount(0); // Korean row: no flag
+  await pick(page, 'Japan');
+  await typeSearch(page, 'Z Idol');
+  await expect(page.locator('[data-results] .row-flag')).toHaveCount(0); // the whole list is Japan
+});
+
+test('Artists follows the country choice and has its own flag button', async ({ page }) => {
+  await page.goto('./#/artists');
+  await expect(button(page)).toBeVisible();
+  await expect(page.locator('[data-artists] .row-title')).toHaveCount(3); // every artist in the fixture
+  await pick(page, 'Taiwan');
+  await expect(page.locator('[data-artists] .row-title')).toHaveText(['BTS']);
+  // The choice carries over to Search and is remembered after a reload.
+  await press(page.getByRole('link', { name: 'Search' }));
+  await expect(button(page)).toHaveAccessibleName('Country: Taiwan');
+  await expect.poll(() => titles(page)).toEqual(['Z Sunny day']);
+  await page.reload();
+  await expect(button(page)).toHaveAccessibleName('Country: Taiwan');
+  await expect.poll(() => titles(page)).toEqual(['Z Sunny day']);
+});
+
+test('the list closes on Escape and on a tap outside, and works with the keyboard', async ({ page }) => {
+  await page.goto('./');
+  await press(button(page));
+  await expect(menu(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu(page)).toBeHidden();
+  await expect(button(page)).toBeFocused();
+
+  await press(button(page));
+  await press(page.locator('.brand'));
+  await expect(menu(page)).toBeHidden();
+
+  await press(button(page));
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(button(page)).toHaveAccessibleName('Country: Korea');
+});
+
+test('the flag button stays aligned with the Artists search box and does not overflow', async ({ page }) => {
+  for (const hash of ['./', './#/artists']) {
+    await page.goto(hash);
+    const flagBox = (await button(page).boundingBox())!;
+    expect(flagBox.x + flagBox.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});

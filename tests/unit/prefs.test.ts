@@ -17,7 +17,7 @@ describe('loadPrefs', () => {
   });
 
   it('reads what was saved', () => {
-    const prefs = { machine: 'ky', theme: 'dark', textSize: 'large', saved: ['a'], recent: ['b'], opens: { a: 2 } };
+    const prefs = { machine: 'ky', theme: 'dark', textSize: 'large', country: 'HK', saved: ['a'], recent: ['b'], opens: { a: 2 } };
     expect(loadPrefs(memory(JSON.stringify(prefs)))).toEqual(prefs);
   });
 
@@ -28,6 +28,10 @@ describe('loadPrefs', () => {
     const opens = { ok: 3, zero: 0, minus: -1, half: 1.5, text: 'x' };
     expect(loadPrefs(memory(JSON.stringify({ opens }))).opens).toEqual({ ok: 3 });
     expect(loadPrefs(memory(JSON.stringify({ opens: null }))).opens).toEqual({});
+  });
+
+  it('falls back to all countries for an unknown country', () => {
+    expect(loadPrefs(memory(JSON.stringify({ country: 'XX' }))).country).toBe('all');
   });
 
   it('keeps at most MAX_RECENT recent searches', () => {

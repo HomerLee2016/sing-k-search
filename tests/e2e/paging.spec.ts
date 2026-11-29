@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { press, rows, titles, typeSearch } from './helpers';
 
-// The fixture has 16 songs, so the default page of 10 gives 2 pages.
+// The fixture has 22 songs, so the default page of 10 gives 2 pages.
 const pager = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Pages' });
 const next = (page: import('@playwright/test').Page) => pager(page).getByRole('button', { name: 'Next page' });
 const prev = (page: import('@playwright/test').Page) => pager(page).getByRole('button', { name: 'Previous page' });
 
 // The page size follows the window height, so tests read it from the screen. A short window gives
-// pages smaller than the 16 fixture songs, so the pager shows.
-const TOTAL = 16;
+// pages smaller than the 22 fixture songs, so the pager shows.
+const TOTAL = 22;
 test.beforeEach(async ({ page }) => {
   const width = page.viewportSize()?.width ?? 1280;
   await page.setViewportSize({ width, height: 640 });
