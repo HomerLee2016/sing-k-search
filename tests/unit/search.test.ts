@@ -161,7 +161,7 @@ describe('two stages of keys', () => {
   });
 
   it('extendIndex can stop after stage one, or in the middle of stage two', () => {
-    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [] }));
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
     const lazy = createIndex(many);
     expect(extendIndex(lazy, Infinity, undefined, 'text')).toBe(true);
     expect(lazy.deep).toBe(0);
@@ -175,7 +175,7 @@ describe('two stages of keys', () => {
   });
 
   it('stops when a budget ends in the middle of stage one', () => {
-    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [] }));
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
     const lazy = createIndex(many);
     let clock = 0;
     expect(extendIndex(lazy, 1, () => (clock += 5), 'text')).toBe(false);
