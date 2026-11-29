@@ -4,7 +4,7 @@
 
 Find Korean karaoke song numbers fast on your phone. Type a few letters, read the big number, punch it into the TJ (태진) or KY (금영) remote.
 
-- **Search any way:** English title, Korean, half-typed Hangul (`기ㅊ`), first consonants only (초성, `ㄱㅊ`), romanized Korean (`gicha`), or a song number.
+- **Search any way:** English title, Korean, half-typed Hangul (`기ㅊ`), first consonants only (초성, `ㄱㅊ`), romanized Korean (`gicha`, any usual spelling: `bingsu` = `bingsoo`), first letters in Latin (`bn` for 봄날), Japanese kana as romaji (`sakura`), Chinese characters by pinyin or Cantonese (`cyx`, `chanyikseon`), Traditional or Simplified, a small typo, or a song number.
 - **TJ / KY switch** at the top: every number on screen follows it, and it is remembered.
 - **Tap a song** to see its number as large keys, readable across a dark room.
 - **Bottom tabs:** Search, Artists (every artist with a song count; tap to see their songs), Top (the songs you open most, ranked), Saved (☆ songs).
@@ -90,3 +90,7 @@ npx playwright test                       # browser tests on a phone and a deskt
 One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub Actions**. The app is then at https://homerlee2016.github.io/sing-k-search/. On a phone, open it and use "Add to Home Screen".
 
 `npm run build` writes a static site to `dist/` with relative paths, so any other static host works too.
+
+## Chinese character readings
+
+Searching Chinese characters by sound uses `data/hanzi-readings.tsv`, made from the Unicode Unihan database (Unicode License v3, text in `data/hanzi-readings.LICENSE.txt`). The build keeps only the characters your songs use. To rebuild the table after a new Unicode release, download Unihan.zip from unicode.org, unzip it, and run `node scripts/update-readings.mjs <folder>`.

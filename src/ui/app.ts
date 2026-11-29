@@ -5,7 +5,7 @@
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
 import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
-import { compareSongs, listSongs } from '../core/search';
+import { compareSongs, listSongs } from '../core/songlist';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { icon, type IconName } from './icons';
 import { createPager } from './pager';

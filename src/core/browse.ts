@@ -1,7 +1,7 @@
 // Other ways to find a song than typing: group by artist, and rank by what you open most.
 
 import { isChosungOnly, romanize, toChosung, toJamo } from './hangul';
-import { compareSongs, normalize } from './search';
+import { compareSongs, normalize } from './songlist';
 import type { Machine, Song } from './songs';
 
 /** How many songs the Top tab shows. */

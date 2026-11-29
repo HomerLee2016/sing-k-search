@@ -1,6 +1,5 @@
 // Asks the search worker for results, and searches on the page itself if workers are not available.
 
-import { createSearcher } from '../core/search';
 import type { Song } from '../core/songs';
 
 export interface SearchAnswer {
@@ -16,13 +15,18 @@ export interface SearchClient {
 
 /** Searches on the page itself, one task later so the page can draw first. */
 export function pageSearch(songs: Song[]): SearchClient {
-  const searcher = createSearcher(songs);
+  // The search code and the Chinese readings load only when the page has to search by itself (no worker).
+  const searcher = Promise.all([import('../core/search'), import('virtual:song-readings')]).then(([search, readings]) =>
+    search.createSearcher(songs, readings.default),
+  );
   return {
     search: (query, limit) =>
       new Promise((resolve) => {
         setTimeout(() => {
-          const { positions, total } = searcher.search(query, limit);
-          resolve({ positions, total });
+          void searcher.then((ready) => {
+            const { positions, total } = ready.search(query, limit);
+            resolve({ positions, total });
+          });
         }, 0);
       }),
   };
