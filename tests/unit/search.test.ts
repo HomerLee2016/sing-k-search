@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndex, compareSongs, createIndex, extendIndex, isIndexComplete, normalize, search, searchTop, smallest } from '../../src/core/search';
+import { buildIndex, compareSongs, createIndex, createSearcher, listSongs, extendIndex, isIndexComplete, normalize, search, searchTop, smallest } from '../../src/core/search';
 import { parseSongs } from '../../src/core/songs';
 
 const list = parseSongs(`title,artist,tj,ky,aliases
@@ -164,5 +164,27 @@ describe('typing on (narrowing)', () => {
     const fresh = createIndex(list.songs);
     search(fresh, 'ㅂ');
     expect(search(fresh, 'ㅂㅗ').length).toBe(search(createIndex(list.songs), 'ㅂㅗ').length);
+  });
+});
+
+describe('positions and Searcher', () => {
+  it('gives the place of each song in the list, for any query', () => {
+    for (const query of ['', '날', 'ㅇㅇ', 'dyn']) {
+      const { songs, positions } = searchTop(createIndex(list.songs), query, 10);
+      expect(positions.map((at) => list.songs[at])).toEqual(songs);
+    }
+  });
+
+  it('lists songs A-Z without any search keys', () => {
+    const result = listSongs(list.songs, 2);
+    expect(result.songs.map((song) => song.title)).toEqual(['날씨', '밤편지']);
+    expect(result.total).toBe(list.songs.length);
+  });
+
+  it('warms up and then answers like searchTop', () => {
+    const searcher = createSearcher(list.songs);
+    expect(searcher.warm(1000)).toBe(true);
+    expect(searcher.search('봄날', 5).songs.map((song) => song.title)).toEqual(['봄날']);
+    expect(searcher.search('', 1).songs).toHaveLength(1);
   });
 });

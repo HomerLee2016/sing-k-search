@@ -3,6 +3,7 @@ import { loadSongs } from './core/songs';
 import './styles.css';
 import { startApp } from './ui/app';
 import { showLoadError } from './ui/boot';
+import { createSearchClient } from './ui/search-client';
 
 const root = document.getElementById('app') as HTMLElement;
 
@@ -20,7 +21,9 @@ async function start(): Promise<void> {
     const response = await fetch(songsUrl);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     keepOffline(response.clone());
-    startApp(root, loadSongs(await response.text()));
+    const text = await response.text();
+    const list = loadSongs(text);
+    startApp(root, list, createSearchClient(text, list.songs));
   } catch {
     showLoadError(root, () => void start());
   }

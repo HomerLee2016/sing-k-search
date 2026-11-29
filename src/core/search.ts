@@ -23,6 +23,8 @@ export function normalize(text: string): string {
 
 interface Keys {
   song: Song;
+  /** Place of the song in the list. */
+  at: number;
   /** Normalized title, artist and aliases. */
   text: string[];
   jamo: string[];
@@ -42,6 +44,8 @@ export interface SearchIndex {
 export interface SearchResult {
   /** The best `limit` songs, best first. */
   songs: Song[];
+  /** Where each of those songs sits in the song list. Lets another thread (the search worker) answer with numbers only. */
+  positions: number[];
   /** How many songs match in all. */
   total: number;
 }
@@ -59,10 +63,11 @@ const SCORE = {
 };
 const TITLE_BONUS = 1.2;
 
-function makeKeys(song: Song): Keys {
+function makeKeys(song: Song, at: number): Keys {
   const fields = [song.title, song.artist, ...song.aliases].map(normalize);
   return {
     song,
+    at,
     text: fields,
     jamo: fields.map(toJamo),
     chosung: fields.map(toChosung),
@@ -84,7 +89,7 @@ export function extendIndex(index: SearchIndex, budgetMs = Infinity, now: () => 
   const stop = now() + budgetMs;
   while (index.keys.length < index.songs.length) {
     for (let n = 0; n < 200 && index.keys.length < index.songs.length; n += 1) {
-      index.keys.push(makeKeys(index.songs[index.keys.length]));
+      index.keys.push(makeKeys(index.songs[index.keys.length], index.keys.length));
     }
     if (now() >= stop) break;
   }
@@ -151,18 +156,28 @@ export function smallest<T>(items: T[], limit: number, compare: (a: T, b: T) => 
   return top;
 }
 
+/** The first `limit` songs A-Z. Needs no search keys, so it is ready as soon as the list is. */
+export function listSongs(songs: Song[], limit: number): SearchResult {
+  const places = smallest(
+    songs.map((_, at) => at),
+    limit,
+    (a, b) => compareSongs(songs[a], songs[b]),
+  );
+  return { songs: places.map((at) => songs[at]), positions: places, total: songs.length };
+}
+
 /** The best `limit` songs matching every word of the query, best first, and how many match in all.
  * An empty query matches every song, A-Z. Only the songs that will be shown are ranked. */
 export function searchTop(index: SearchIndex, query: string, limit: number): SearchResult {
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
-  if (words.length === 0) return { songs: smallest(index.songs, limit, compareSongs), total: index.songs.length };
+  if (words.length === 0) return listSongs(index.songs, limit);
   extendIndex(index);
   // Every song that matches a longer word also matched its beginning, so typing on (사 -> 사랑) only rescans the earlier matches.
   const before = index.last;
   const narrowed = words.length === 1 && before !== undefined && words[0].startsWith(before.word) && isChosungOnly(words[0]) === isChosungOnly(before.word);
   const candidates = narrowed ? (before as NonNullable<typeof before>).keys : index.keys;
   const matched: Keys[] = [];
-  const hits: { song: Song; score: number }[] = [];
+  const hits: { song: Song; at: number; score: number }[] = [];
   for (const keys of candidates) {
     let total = 0;
     for (const word of words) {
@@ -174,16 +189,31 @@ export function searchTop(index: SearchIndex, query: string, limit: number): Sea
       total += score;
     }
     if (total > 0) {
-      hits.push({ song: keys.song, score: total });
+      hits.push({ song: keys.song, at: keys.at, score: total });
       matched.push(keys);
     }
   }
   index.last = words.length === 1 ? { word: words[0], keys: matched } : undefined;
   const best = smallest(hits, limit, (a, b) => b.score - a.score || compareSongs(a.song, b.song));
-  return { songs: best.map((hit) => hit.song), total: hits.length };
+  return { songs: best.map((hit) => hit.song), positions: best.map((hit) => hit.at), total: hits.length };
 }
 
 /** Every song matching the query, best first. */
 export function search(index: SearchIndex, query: string): Song[] {
   return searchTop(index, query, Infinity).songs;
+}
+
+/** Searches one song list. The app runs it in a worker (see src/worker/search.worker.ts) and falls back to the page itself. */
+export interface Searcher {
+  /** Makes search keys for some more songs within `budgetMs`. True when all are ready. */
+  warm(budgetMs: number): boolean;
+  search(query: string, limit: number): SearchResult;
+}
+
+export function createSearcher(songs: Song[]): Searcher {
+  const index = createIndex(songs);
+  return {
+    warm: (budgetMs) => extendIndex(index, budgetMs),
+    search: (query, limit) => searchTop(index, query, limit),
+  };
 }
