@@ -1,11 +1,12 @@
 # KY songs not yet in the list
 
-Total: 2876 not matched, 42 conflicts.
+Total: 2876 not matched (2,821 of them now appended as KY-only rows), 42 conflicts.
 
-Not part of the app (nothing here is shipped). This file only keeps a record, so we can come back and decide later.
+**Update 2026-11-29:** at Homer's request, the songs below were **appended to `data/songs.csv` as new rows with only a KY number** (no TJ number). If one turns out to be the same song as an existing row, merge the two rows by hand: put the KY number on the row that has the TJ number and delete the KY-only row.
 
-Source: Namu Wiki, "금영엔터테인먼트/노래방 수록 목록" (CC BY-NC-SA 2.0 KR). On 2026-11-29 each KY song was matched to an existing row of `data/songs.csv` by title + artist (ignoring spaces, case and punctuation), and only the `ky` number was filled in.
-The songs below did **not** match any row, so they were left out. Nothing here was checked online.
+Source: Namu Wiki, "금영엔터테인먼트/노래방 수록 목록" (CC BY-NC-SA 2.0 KR). On 2026-11-29 each KY song was matched to an existing row of `data/songs.csv` by title + artist (ignoring spaces, case and punctuation); a match only got its `ky` number filled in. The songs below matched nothing, so they were appended as new rows. Nothing here was checked online.
+
+Not appended (55): 29 placeholder slots (`-` / `-`), 7 "Medley Intro" slots, and 19 songs whose title + artist is already on another row, so a second row would be a duplicate. Those 19 are KY songs listed twice under different KY numbers, e.g. five 자장가 (가곡), and KY 8960 Silly Love Songs, 8961 Simple Man, 8962 Simply Irresistible (the same songs are already in as KY 8660 to 8662 on the first page of the list; the second KY number is not stored).
 
 - "Same title in list" shows an existing row with the same title but a different artist spelling. It is probably the same song, so adding it as a new row would make a duplicate.
 - Conflicts are KY songs that were not filled in on purpose: a KY number the source lists twice, a row that would get a second KY number, or a KY song that matches more than one row.
