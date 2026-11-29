@@ -188,3 +188,60 @@ describe('positions and Searcher', () => {
     expect(searcher.search('', 1).songs).toHaveLength(1);
   });
 });
+
+describe('search by sound', () => {
+  const sound = buildIndex(
+    parseSongs(`title,artist,tj,ky,aliases
+팥빙수,Somebody,50001,,
+Bingsoo,Someone Else,50002,,
+Gangnam Style,PSY,50003,,
+말하는대로,이적,50004,,
+보고싶다,김범수,50005,,
+신라의 달밤,박일준,50006,,
+Boys Like Girls,Pop Band,50007,,`).songs,
+  );
+  const found = (query: string) => search(sound, query).map((song) => song.title);
+
+  it('finds old and new spellings of the same word', () => {
+    expect(found('bingsu')).toEqual(expect.arrayContaining(['Bingsoo', '팥빙수']));
+    expect(found('pingsoo')).toEqual(expect.arrayContaining(['Bingsoo', '팥빙수']));
+    expect(found('kangnam')).toEqual(['Gangnam Style']);
+  });
+
+  it('finds Hangul as it sounds', () => {
+    expect(found('silla')).toEqual(['신라의 달밤']);
+    expect(found('sinra')).toEqual(['신라의 달밤']);
+  });
+
+  it('finds a person by any usual spelling of the surname', () => {
+    expect(found('leejeok')).toEqual(['말하는대로']);
+    expect(found('yijeok')).toEqual(['말하는대로']);
+    expect(found('parkiljun')).toEqual(['신라의 달밤']);
+    expect(found('gimbeomsu')).toEqual(['보고싶다']);
+  });
+
+  it('finds by the first letters of a title', () => {
+    expect(found('blg')).toEqual(['Boys Like Girls']);
+    expect(found('mhndr')).toEqual(['말하는대로']);
+    expect(found('sl')).toContain('신라의 달밤');
+  });
+
+  it('ranks the real text above a sound-alike', () => {
+    expect(found('bingsoo')[0]).toBe('Bingsoo');
+  });
+
+  it('finds nothing for letters that are not a spelling', () => {
+    expect(found('zzzz')).toEqual([]);
+  });
+
+  it('gives the same answer when typed one letter at a time as when typed at once', () => {
+    for (const word of ['bingsoo', 'kangnam', 'gimbeomsu', 'blg']) {
+      const fresh = buildIndex(sound.songs);
+      for (let i = 1; i <= word.length; i += 1) {
+        const typed = search(sound, word.slice(0, i)).map((song) => song.id);
+        expect(typed).toEqual(search(fresh, word.slice(0, i)).map((song) => song.id));
+        fresh.last = undefined;
+      }
+    }
+  });
+});
