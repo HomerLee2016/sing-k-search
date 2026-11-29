@@ -1,5 +1,6 @@
 // Asks the search worker for results, and searches on the page itself if workers are not available.
 
+import type { Aliases } from '../core/aliases';
 import type { Song } from '../core/songs';
 
 export interface SearchAnswer {
@@ -14,10 +15,10 @@ export interface SearchClient {
 }
 
 /** Searches on the page itself, one task later so the page can draw first. */
-export function pageSearch(songs: Song[]): SearchClient {
+export function pageSearch(songs: Song[], aliases?: Aliases): SearchClient {
   // The search code and the Chinese readings load only when the page has to search by itself (no worker).
   const searcher = Promise.all([import('../core/search'), import('virtual:song-readings')]).then(([search, readings]) =>
-    search.createSearcher(songs, readings.default),
+    search.createSearcher(songs, readings.default, aliases),
   );
   return {
     search: (query, limit) =>
@@ -32,13 +33,13 @@ export function pageSearch(songs: Song[]): SearchClient {
   };
 }
 
-export function createSearchClient(text: string, songs: Song[]): SearchClient {
-  if (typeof Worker === 'undefined') return pageSearch(songs);
+export function createSearchClient(text: string, songs: Song[], aliasText: string, aliases: Aliases): SearchClient {
+  if (typeof Worker === 'undefined') return pageSearch(songs, aliases);
   let worker: Worker;
   try {
     worker = new Worker(new URL('../worker/search.worker.ts', import.meta.url), { type: 'module' });
   } catch {
-    return pageSearch(songs);
+    return pageSearch(songs, aliases);
   }
   let fallback: SearchClient | undefined;
   let nextId = 0;
@@ -51,11 +52,11 @@ export function createSearchClient(text: string, songs: Song[]): SearchClient {
   };
   // If the worker cannot start (blocked, or an old browser), search on the page instead, including what was already asked.
   worker.onerror = () => {
-    fallback = pageSearch(songs);
+    fallback = pageSearch(songs, aliases);
     for (const request of waiting.values()) void fallback.search(request.query, request.limit).then(request.resolve);
     waiting.clear();
   };
-  worker.postMessage({ type: 'init', text });
+  worker.postMessage({ type: 'init', text, aliases: aliasText });
 
   return {
     search: (query, limit) => {

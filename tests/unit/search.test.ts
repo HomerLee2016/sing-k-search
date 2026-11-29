@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildIndex, compareSongs, createIndex, createSearcher, listSongs, extendIndex, isIndexComplete, normalize, search, searchTop, smallest } from '../../src/core/search';
+import { parseAliases } from '../../src/core/aliases';
 import { parseSongs } from '../../src/core/songs';
 
 const list = parseSongs(`title,artist,tj,ky,aliases
@@ -415,5 +416,46 @@ fghij6 yyy,B,70014,,`).songs,
 
   it('does not fix a search that already finds songs', () => {
     expect(found('butterfly')).toEqual(['Butterfly Garden']);
+  });
+});
+
+describe('artist aliases', () => {
+  const songs = parseSongs(`title,artist,tj,ky,aliases
+You,비스트,1,,
+Fiction,BEAST,2,,
+Solo Song,윤두준,3,,
+Mix,비스트 B2ST,6,,
+Ocean,Someone Else,4,,
+좋은 날,에일리,5,,`).songs;
+  const aliases = parseAliases('names,related\n비스트;B2ST;BEAST,윤두준\n에일리;Ailee').aliases;
+  const withAliases = createSearcher(songs, undefined, aliases);
+  const titles = (query: string) => withAliases.search(query, 10).songs.map((song) => song.title);
+
+  it('finds every name of the artist from any one of them', () => {
+    expect(titles('B2ST').sort()).toEqual(['Fiction', 'Mix', 'Solo Song', 'You']);
+    expect(titles('비스트').sort()).toEqual(['Fiction', 'Mix', 'Solo Song', 'You']);
+    expect(titles('Ailee')).toEqual(['좋은 날']);
+  });
+
+  it('ranks the group before its members and counts every song once', () => {
+    expect(titles('BEAST')).toEqual(['Fiction', 'You', 'Mix', 'Solo Song']);
+    expect(withAliases.search('BEAST', 10).total).toBe(4);
+    expect(withAliases.search('BEAST', 1).positions).toEqual([1]);
+  });
+
+  it('finds a member by name only in the artist, not in titles', () => {
+    expect(titles('윤두준')).toEqual(['Solo Song']);
+  });
+
+  it('works inside a longer query and keeps typing one letter at a time working', () => {
+    expect(titles('b2st you')).toEqual(['You']);
+    expect(titles('b2s')).toEqual(['Mix']);
+    expect(titles('b2st')).toHaveLength(4);
+  });
+
+  it('is the same as before without aliases, and with a query that is no alias', () => {
+    expect(createSearcher(songs).search('B2ST', 10).total).toBe(1);
+    expect(titles('ocean')).toEqual(['Ocean']);
+    expect(createSearcher(songs, undefined, new Map()).search('B2ST', 10).total).toBe(1);
   });
 });

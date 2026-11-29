@@ -108,3 +108,15 @@ test('the artist modal filters its songs and sorts them', async ({ page }) => {
   await sheet.locator('[data-sort-id="title"]').click();
   await expect(sheet.locator('[data-sort-id="title"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Artists finds an artist by another of its names', async ({ page }) => {
+  await page.goto('./#/artists');
+  const box = page.getByRole('searchbox', { name: 'Search artists' });
+  await box.fill('방탄소년단');
+  await expect(page.locator('[data-artist]')).toHaveCount(1);
+  await expect(page.locator('[data-artist]')).toContainText('BTS');
+  await box.fill('Unknown Band');
+  await expect(page.locator('[data-artist]')).toHaveCount(2); // the band, and its related artist 아이유 (IU)
+  await box.fill('bangtan boys');
+  await expect(page.getByRole('button', { name: /^BTS, \d+ songs$/ })).toBeVisible();
+});

@@ -12,7 +12,7 @@ export function shellHtml(app: App, filterSets: string): string {
     <div class="shell">
       <header class="top">
         <div class="bar">
-          <a class="brand" href="#/" aria-label="Sing-K home"><span class="brand-mark">${icon('mic')}</span>Sing-K</a>
+          <a class="brand" href="#/" aria-label="Sing-K home"><img class="brand-mark" src="./icon.svg" alt="" width="32" height="32" />Sing-K</a>
           <div class="segments" role="group" aria-label="Karaoke machine" data-machine-switch>
             ${MACHINES.map((machine) => `<button type="button" data-machine="${machine}" aria-label="${MACHINE_NAME[machine]}">${MACHINE_LABEL[machine]}</button>`).join('')}
           </div>

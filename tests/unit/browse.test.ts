@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseAliases } from '../../src/core/aliases';
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, TOP_SIZE, withNumber, recentSongs } from '../../src/core/browse';
 import { parseSongs, songId } from '../../src/core/songs';
 
@@ -40,6 +41,17 @@ describe('recentSongs', () => {
     const opens = Object.fromEntries(songs.map((song) => [song.id, 1]));
     expect(recentSongs(songs, opens, [], 2)).toHaveLength(2);
     expect(recentSongs(songs, opens, [])).toHaveLength(songs.length);
+  });
+});
+
+describe('filterArtists with aliases', () => {
+  const aliases = parseAliases('names,related\nIU;아이유,aespa').aliases;
+  const groups = [{ artist: '아이유', count: 1 }, { artist: 'aespa', count: 2 }, { artist: '소녀시대', count: 3 }];
+
+  it('finds an artist by another of its names and its members', () => {
+    expect(filterArtists(groups, 'IU', aliases).map((g) => g.artist)).toEqual(['아이유', 'aespa']);
+    expect(filterArtists(groups, '소녀시', aliases).map((g) => g.artist)).toEqual(['소녀시대']);
+    expect(filterArtists(groups, '  ', aliases)).toBe(groups);
   });
 });
 

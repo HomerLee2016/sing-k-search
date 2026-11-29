@@ -15,6 +15,7 @@ export default defineConfig({
   resolve: {
     alias: [
       ...(process.env.SONGS_CSV ? [{ find: /^.*data\/songs\.csv\?url$/, replacement: `${resolve(process.env.SONGS_CSV)}?url` }] : []),
+      ...(process.env.ALIASES_CSV ? [{ find: /^.*data\/aliases\.csv\?url$/, replacement: `${resolve(process.env.ALIASES_CSV)}?url` }] : []),
       ...(process.env.ARTISTS_CSV ? [{ find: /^.*data\/artists\.csv\?url$/, replacement: `${resolve(process.env.ARTISTS_CSV)}?url` }] : []),
     ],
   },
