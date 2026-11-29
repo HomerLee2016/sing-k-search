@@ -228,6 +228,9 @@ html:has(dialog[open]) { overflow: hidden; }
   .toast { animation: fade-in 0.2s ease-out; }
   @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
   @keyframes fade-in { from { opacity: 0; } }
+  /* An artist tap goes back to Search: the page slides in from the left. Short and small, so it never widens the page. */
+  .content.slide-back { animation: slide-back 0.22s ease-out; }
+  @keyframes slide-back { from { transform: translateX(-32px); opacity: 0; } }
 }
 
 /* Shown while the song list loads. */

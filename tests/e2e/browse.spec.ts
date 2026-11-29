@@ -69,3 +69,21 @@ test('Artists can be searched and sorted by name or song count', async ({ page }
   await press(sort.getByRole('button', { name: 'A–Z' }));
   expect(await names()).toEqual(all);
 });
+
+test('tapping an artist slides Search back in from the left, and taps still work', async ({ page }) => {
+  await page.goto('./#/artists');
+  await page.locator('[data-artist]').first().click();
+  await expect(page).not.toHaveURL(/artists/);
+  await expect(page.locator('#content')).toHaveClass(/slide-back/);
+  await expect(page.locator('#content')).not.toHaveClass(/slide-back/); // the class is removed when the animation ends
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  expect(overflow).toBe(false);
+});
+
+test('with reduced motion there is no slide', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/artists');
+  await page.locator('[data-artist]').first().click();
+  const name = await page.locator('#content').evaluate((el) => getComputedStyle(el).animationName);
+  expect(name).toBe('none');
+});
