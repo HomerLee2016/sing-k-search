@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { artistGroups, TOP_SIZE, topSongs } from '../../src/core/browse';
+import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, TOP_SIZE, withNumber, topSongs } from '../../src/core/browse';
 import { parseSongs, songId } from '../../src/core/songs';
 
 const { songs } = parseSongs(`title,artist,tj,ky,aliases
@@ -31,5 +31,56 @@ describe('topSongs', () => {
     const opens = Object.fromEntries(songs.map((song) => [song.id, 1]));
     expect(topSongs(songs, opens, 2)).toHaveLength(2);
     expect(topSongs(songs, opens)).toHaveLength(songs.length);
+  });
+});
+
+describe('filterArtists', () => {
+  const groups = artistGroups(songs);
+
+  it('keeps everyone for an empty query', () => {
+    expect(filterArtists(groups, '  ')).toBe(groups);
+  });
+
+  it('matches letters, case-insensitively', () => {
+    expect(filterArtists(groups, 'IU').map((g) => g.artist)).toEqual(['IU']);
+    expect(filterArtists(groups, 'aes').map((g) => g.artist)).toEqual(['aespa']);
+  });
+
+  it('matches half-typed Hangul, 초성 and romanization', () => {
+    expect(filterArtists(groups, '소녀시').map((g) => g.artist)).toEqual(['소녀시대']);
+    expect(filterArtists(groups, 'ㅅㄴㅅㄷ').map((g) => g.artist)).toEqual(['소녀시대']);
+    expect(filterArtists(groups, 'sonyeo').map((g) => g.artist)).toEqual(['소녀시대']);
+  });
+
+  it('needs every word, and can find nobody', () => {
+    expect(filterArtists(groups, 'iu aespa')).toEqual([]);
+    expect(filterArtists(groups, 'zzz')).toEqual([]);
+  });
+});
+
+describe('sort orders', () => {
+  const groups = artistGroups(songs);
+  const titles = (list: typeof songs) => list.map((song) => song.title);
+
+  it('sorts artists by name, or by song count with ties by name', () => {
+    expect([...groups].sort(byArtistName).map((g) => g.artist)).toEqual(['소녀시대', 'aespa', 'IU']);
+    expect([...groups].sort(byArtistSongs).map((g) => g.artist)).toEqual(['IU', '소녀시대', 'aespa']);
+  });
+
+  it('sorts songs by artist, then title', () => {
+    expect(titles([...songs].sort(bySongArtist))).toEqual(['Gee', 'Next', 'A song', 'B song', 'Other']);
+  });
+
+  it('sorts songs by number, lowest first, no number last, ties by title', () => {
+    expect(titles([...songs].sort(bySongNumber('tj')))).toEqual(['B song', 'A song', 'Gee', 'Next', 'Other']);
+    expect(titles([...songs].sort(bySongNumber('ky')))).toEqual(['A song', 'B song', 'Gee', 'Next', 'Other']);
+  });
+});
+
+describe('withNumber', () => {
+  it('keeps only songs that have a number on that machine', () => {
+    expect(withNumber(songs, 'tj')).toHaveLength(songs.length);
+    expect(withNumber(songs, 'ky')).toEqual([]);
+    expect(withNumber(songs.map((song, i) => ({ ...song, ky: i === 0 ? '9' : '' })), 'ky')).toHaveLength(1);
   });
 });

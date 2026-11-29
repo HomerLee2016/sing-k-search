@@ -45,3 +45,27 @@ test('Top ranks the songs opened most on this phone', async ({ page }) => {
   await press(row(page, 'Flower').getByRole('button', { name: 'Save Flower' }));
   await expect(page.locator('[data-saved-count]')).toHaveText('1');
 });
+
+test('Artists can be searched and sorted by name or song count', async ({ page }) => {
+  await page.goto('./#/artists');
+  const names = () => page.locator('[data-artists] .row-title').allTextContents();
+  const box = page.getByRole('searchbox', { name: 'Search artists' });
+  const all = await names();
+  expect(all.length).toBeGreaterThan(1);
+
+  await box.fill('ㅇㅇㅇ');
+  await expect(box).toBeFocused();
+  await expect.poll(names).toEqual(['아이유 (IU)']);
+  await box.fill('zzzqq');
+  await expect(page.locator('[data-no-artists]')).toBeVisible();
+  await box.fill('');
+  await expect.poll(names).toEqual(all);
+
+  const sort = page.getByRole('group', { name: 'Sort by' });
+  await press(sort.getByRole('button', { name: 'Songs' }));
+  await expect(sort.getByRole('button', { name: 'Songs' })).toHaveAttribute('aria-pressed', 'true');
+  const counts = (await page.locator('[data-artists] .count').allTextContents()).map(Number);
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  await press(sort.getByRole('button', { name: 'A–Z' }));
+  expect(await names()).toEqual(all);
+});

@@ -75,6 +75,9 @@ When a PR merges, change its tag to **[main]**.
 - **Text size** [PR #6]: Small / Medium / Large as icon + text radio cards, the same style as Appearance (owner's request). Default Medium.
   - Scales every text size together (Small x0.9, Large x1.2) through one `--scale` variable. The keypad digits keep their size. Applied before first paint. Changing it re-fits the rows per page.
   - **Lesson:** a test checks that Large text does not overflow the width and the bottom nav stays visible. Large text is where layouts break first.
+- **Sheets open from the bottom** [main]. Settings and the song sheet are bottom sheets on phones and centred cards on desktop (`ui-principles.md`, Controls), so one thumb reaches the close button and the choices.
+  - **Owner feedback:** "Settings is the gear at the top, so why does the sheet come from the bottom?" Kept as is: both sheets share one behaviour, and the bottom is where a thumb is. It is listed under open questions if the owner wants the Settings sheet to drop from the top instead.
+  - **Owner feedback:** "why is this modal so transparent?" It was not: the screenshot was taken during the 0.25 s fade-in. Screenshots must wait for the animation (about 0.8 s) before capture. Checked at 360x640 with Large text, light and dark: the settings sheet is fully opaque.
 - **Disclaimer** [main]: the last thing in Settings, and the first thing in the README under the title. Short, plain text, no links. It says the app is unofficial, numbers come from community sources (Namu Wiki, CC BY-NC-SA 2.0 KR) and may be wrong, and how to ask for a correction.
   - **Why there:** it is needed but not needed on every visit. The README is where a reader or rights holder looks first; Settings is where an app user expects "about" text. It never sits on the search screen.
 
@@ -111,10 +114,12 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 7. **Waiting and errors:** is there a visible state for slow and failed? Is the previous content kept while loading?
 8. **No dead ends:** you can reach Search from every screen and sheet; no external links.
 9. **Reusable:** does it use the shared pager, tokens and prefs instead of a copy?
-10. **Tests:** a Playwright test for every new screen, sheet or way to do a job, on phone and desktop.
+10. **Screenshots:** wait for animations and transitions to finish before capturing (sheets fade in), or the shot shows a half-transparent screen that is not a bug.
+11. **Tests:** a Playwright test for every new screen, sheet or way to do a job, on phone and desktop.
 
 ## 11. Open questions
 
 - More filters than "has a number on this machine"?
 - Whether the sort row should move into a menu if a smaller phone starts to scroll (first raised in PR #6; the owner has not asked for it).
+- Should Settings open from the top, near the gear, instead of as a bottom sheet? (First raised in PR #6. Today both sheets are bottom sheets, a rule in `ui-principles.md`.)
 - Real-phone speed test after the search work, to decide on the Web Worker, split data or an index.

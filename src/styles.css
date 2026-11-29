@@ -21,10 +21,12 @@
   --inverse-ink: #ffffff;
   --shadow: #1d17301f;
   --backdrop: #120e1f80;
-  --text-s: 12px;
-  --text-m: 14px;
-  --text-l: 18px;
-  --text-xl: 22px;
+  --scale: 1; /* Small 0.9, Medium 1, Large 1.2: see data-text below */
+  --text-s: calc(12px * var(--scale));
+  --text-m: calc(14px * var(--scale));
+  --text-l: calc(18px * var(--scale));
+  --text-xl: calc(22px * var(--scale));
+  --text-row: calc(15px * var(--scale));
   --radius: 14px;
   --nav-h: 64px;
   color-scheme: light;
@@ -54,6 +56,8 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+html[data-text='small'] { --scale: 0.9; }
+html[data-text='large'] { --scale: 1.2; }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -87,6 +91,13 @@ h1, h2, p { margin: 0; }
 .icon-button:hover { background: var(--soft); }
 
 .search { position: relative; margin-top: 10px; }
+/* Filter button left of the search box, in the same column as the sort icon below it. */
+.search-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.search-row[hidden] { display: none; }
+.search-row .search { flex: 1; min-width: 0; margin-top: 0; }
+/* No frame, like the sort icon below it; the active filter is shown by colour. */
+.filter { color: var(--muted); }
+.filter[aria-pressed='true'] { color: var(--accent); background: var(--soft); }
 .search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input {
   display: block; width: 100%; min-height: 50px; padding: 0 48px 0 44px;
@@ -116,7 +127,7 @@ h1, h2, p { margin: 0; }
 .row-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 4px 6px 14px; border: 0; background: none; text-align: left; min-height: 52px; }
 .row-open:hover { background: var(--soft); }
 .row-main { flex: 1; min-width: 0; }
-.row-title { display: block; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-title { display: block; font-weight: 600; font-size: var(--text-row); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-sub { display: block; font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
 .code { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .code { font-size: var(--text-xl); font-weight: 700; letter-spacing: 0.5px; color: var(--accent); }
@@ -128,7 +139,24 @@ h1, h2, p { margin: 0; }
 .row:nth-child(-n + 3) .rank { color: var(--star); }
 .count.big { font-size: var(--text-m); line-height: 26px; min-width: 30px; border-radius: 13px; padding: 0 9px; font-weight: 600; }
 [data-artists] .row-open { padding-right: 14px; }
-.more { display: block; width: 100%; margin: 10px 0 0; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--accent); font-weight: 600; }
+/* Artists tab: its own search box, with the A-Z / Songs switch beside it. */
+.artist-tools { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; }
+.artist-tools .search { flex: 1; min-width: 0; margin-top: 0; }
+.sorts-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; color: var(--muted); }
+.sorts-row .lead { display: grid; place-items: center; width: 40px; flex: none; }
+.sorts { flex: 1; min-width: 0; }
+.sorts button { flex: 1; min-width: 0; padding: 0 6px; }
+.artist-tools .sorts-row { margin: 0; flex: none; }
+.artist-tools .sorts { flex: none; }
+.artist-tools .sorts button { flex: none; min-width: 52px; }
+.artist-tools .search input { min-height: 46px; }
+
+/* Pager: previous, "2 / 12", next. Sits right under the list, so ten rows and the pager fit one phone screen. */
+/* Sticky: on a short window the pager stays just above the bottom nav instead of sliding under it. */
+.pager { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 0; background: var(--bg); }
+.pager-button { display: grid; place-items: center; flex: 1; max-width: 120px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--accent); }
+.pager-button:disabled { color: var(--muted); opacity: 0.45; }
+.pager-at { flex: none; min-width: 72px; text-align: center; font-size: var(--text-m); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .empty { text-align: center; padding: 28px 16px; color: var(--muted); }
 .empty .icon { width: 36px; height: 36px; color: var(--accent); margin-bottom: 8px; }
@@ -194,6 +222,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--inverse-bg); color: var(--inverse-ink); font-size: var(--text-m); box-shadow: 0 4px 20px var(--shadow); }
 
 @media (pointer: coarse) {
+  .sorts-row .lead { width: 44px; }
   .segments button { min-height: 40px; }
   .icon-button { width: 44px; height: 44px; }
   .text-button { min-height: 44px; }

@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the song sheet shows the number as big keys plus the other machine', async ({ page }) => {
+  await typeSearch(page, 'Take the train');
   await press(row(page, 'Take the train').locator('[data-open]'));
   const sheet = songSheet(page);
   await expect(sheet).toBeVisible();
