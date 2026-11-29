@@ -2,11 +2,13 @@
 // the result list, the Saved tab, and two bottom sheets (song, settings).
 // Every long list (search, Saved, Top, Artists) is shown one page at a time by the shared pager.
 
-import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
+import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, type ArtistGroup } from '../core/browse';
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
 import { COUNTRY_CHOICES, COUNTRY_NAME, choiceOf, onlyCountry, type CountryChoice } from '../core/countries';
+import { filterSongs, isFiltering, rememberedFilter, type SongFilter } from '../core/filters';
 import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
 import { buildIndex, search as searchSongs } from '../core/search';
+import { createSearchSession } from '../core/search-session';
 import { compareSongs, listSongs, normalize } from '../core/songlist';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { flag } from './flags';
@@ -61,12 +63,6 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   // The page refers to a song by its place in the list; ids hold characters HTML cannot keep.
   const place = new Map(songs.map((song, i) => [song, String(i)]));
   const fromPlace = (value: string | undefined) => songs[Number(value ?? -1)];
-  // Searching happens in a worker. `shown` is the last answer; it stays on screen until the next one arrives.
-  // It holds the best songs asked for so far (as many as the pages reached), or every match when a sort or filter needs them all.
-  let shown: { query: string; songs: Song[]; total: number } | undefined;
-  let inFlight = false;
-  let wanted: { query: string; limit: number } | undefined;
-  let busyTimer = 0;
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let artistQuery = '';
@@ -211,21 +207,25 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return notice + errors;
   }
 
-  /** The filter button: leave out songs without a number on the selected machine. Remembered, so a redraw does not filter (and sort) again. */
-  let matchMemo: { from: Song[]; machine: Machine; country: CountryChoice; numbered: boolean; out: Song[] } | undefined;
-  function matching(found: Song[]): Song[] {
-    if (!onlyNumbered && prefs.country === 'all') return found;
-    if (matchMemo && matchMemo.from === found && matchMemo.machine === prefs.machine && matchMemo.country === prefs.country && matchMemo.numbered === onlyNumbered) return matchMemo.out;
-    const inCountry = onlyCountry(found, prefs.country);
-    matchMemo = { from: found, machine: prefs.machine, country: prefs.country, numbered: onlyNumbered, out: onlyNumbered ? withNumber(inCountry, prefs.machine) : inCountry };
-    return matchMemo.out;
-  }
+  /** The funnel and the country button. Remembered, so a redraw does not filter (and sort) again. */
+  const searchFilter = (): SongFilter => ({ machine: prefs.machine, country: prefs.country, onlyNumbered });
+  const remembered = rememberedFilter();
+  const matching = (found: Song[]) => remembered(found, searchFilter());
 
   /** The best-match order needs only the songs up to the page reached. A sort or the filter needs every match. */
-  const everything = () => onlyNumbered || prefs.country !== 'all' || !['', 'first'].includes(pagers.search.sort());
+  const everything = () => isFiltering(searchFilter()) || !['', 'first'].includes(pagers.search.sort());
   const wantLimit = () => (everything() ? Infinity : Math.max(pagers.search.want(), rowsPerPage()));
+  // Searching happens in a worker (src/core/search-session.ts). The last answer stays on screen until the next one arrives.
+  // It holds the best songs asked for so far (as many as the pages reached), or every match when a sort or filter needs them all.
+  const session = createSearchSession({
+    items: songs,
+    search: (text, limit) => searcher.search(text, limit),
+    busy: (on) => (busy.hidden = !on),
+    changed: () => render(),
+    busyAfterMs: BUSY_AFTER_MS,
+  });
   /** True when the answer on hand holds what the page needs. Until then the list stays as it was. */
-  const ready = () => !shown || (shown.query === query && shown.songs.length >= Math.min(wantLimit(), shown.total));
+  const ready = () => session.ready(query, wantLimit());
 
   function allSongsView(): string {
     const label = `All songs (${songs.length})`;
@@ -242,11 +242,12 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       return notices() + recent + allSongsView();
     }
     // While the next answer is on its way, the last one stays on screen.
+    const shown = session.shown();
     if (!shown) return allSongsView();
     if (shown.total === 0) {
       return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
     }
-    const found = matching(shown.songs);
+    const found = matching(shown.items);
     const count = everything() ? found.length : shown.total;
     if (count === 0) return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
     return songList(found, `search:${onlyNumbered}:${prefs.country}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
@@ -325,10 +326,10 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     const waiting = current === 'search' && query.trim() !== '' && !ready();
     if (waiting) {
       // The page asked for songs the last answer does not hold (the next page, or a sort): ask, and keep the list as it is meanwhile.
-      if (!inFlight && !wanted) requestSearch();
+      if (session.idle()) requestSearch();
     } else {
       content.innerHTML = VIEWS[current]();
-      content.dataset.query = query.trim() === '' ? query : (shown?.query ?? ''); // the query the list on screen answers; lets tests wait for the search
+      content.dataset.query = query.trim() === '' ? query : (session.shown()?.query ?? ''); // the query the list on screen answers; lets tests wait for the search
     }
     root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
       if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
@@ -343,36 +344,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   // One question to the worker at a time. If more keys are typed meanwhile, only the newest is asked next.
-  function ask(): void {
-    if (inFlight || !wanted) return;
-    const { query: asked, limit: askedLimit } = wanted;
-    wanted = undefined;
-    inFlight = true;
-    void searcher.search(asked, askedLimit).then((answer) => {
-      inFlight = false;
-      shown = { query: asked, songs: answer.positions.map((at) => songs[at]), total: answer.total };
-      if (wanted) ask();
-      else {
-        window.clearTimeout(busyTimer);
-        busy.hidden = true;
-      }
-      render();
-    });
-  }
-
-  function requestSearch(): void {
-    if (query.trim() === '') {
-      wanted = undefined;
-      window.clearTimeout(busyTimer);
-      busy.hidden = true;
-      render();
-      return;
-    }
-    wanted = { query, limit: wantLimit() };
-    window.clearTimeout(busyTimer);
-    busyTimer = window.setTimeout(() => (busy.hidden = false), BUSY_AFTER_MS);
-    ask();
-  }
+  const requestSearch = () => session.request(query, wantLimit());
 
   function setQuery(text: string): void {
     query = text;
@@ -391,7 +363,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   // Artist modal: tap an artist, then pick several songs without leaving the Artists tab.
   function artistSheetList(): string {
     const all = sheetQuery.trim() ? searchSongs(sheetArtist!.index, sheetQuery) : sheetArtist!.songs;
-    const items = sheetOnlyNumbered ? withNumber(all, prefs.machine) : all;
+    const items = filterSongs(all, { machine: prefs.machine, country: 'all', onlyNumbered: sheetOnlyNumbered });
     const page = sheetPager.show(`${sheetArtist!.name}:${sheetQuery}:${sheetOnlyNumbered}:${prefs.machine}`, items, songSorts('A–Z'));
     const rows = page.items.map((song) => row(song, 0)).join('');
     const body = items.length ? `<ul class="list" data-sheet-results aria-label="${escape(sheetArtist!.name)} songs (${items.length})">${rows}</ul>` : `<div class="empty"><h2>No song</h2></div>`;
