@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { press, rows, titles, typeSearch } from './helpers';
 
-// The fixture has 22 songs, so the default page of 10 gives 2 pages.
+// The fixture has 24 songs, so the default page of 10 gives 2 pages.
 const pager = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Pages' });
 const next = (page: import('@playwright/test').Page) => pager(page).getByRole('button', { name: 'Next page' });
 const prev = (page: import('@playwright/test').Page) => pager(page).getByRole('button', { name: 'Previous page' });
 
 // The page size follows the window height, so tests read it from the screen. A short window gives
-// pages smaller than the 22 fixture songs, so the pager shows.
-const TOTAL = 22;
+// pages smaller than the 24 fixture songs, so the pager shows.
+const TOTAL = 24;
 test.beforeEach(async ({ page }) => {
   const width = page.viewportSize()?.width ?? 1280;
   await page.setViewportSize({ width, height: 640 });
@@ -96,7 +96,9 @@ test('search can be sorted by title, artist or number, and a sort starts at page
   expect(list).toEqual([...list].sort((a, b) => a.localeCompare(b, ['ko', 'en'], { numeric: true })));
 
   await press(sort.getByRole('button', { name: 'Artist' }));
-  await expect(page.locator('[data-results] .row-sub').first()).toHaveText('아이유 (IU)');
+  await expect(sort.getByRole('button', { name: 'Artist' })).toHaveAttribute('aria-pressed', 'true');
+  const artists = await page.locator('[data-results] .row-sub').allTextContents();
+  expect(artists).toEqual([...artists].sort((a, b) => a.localeCompare(b, ['ko', 'en'], { numeric: true })));
 
   await press(sort.getByRole('button', { name: 'No.' }));
   const codes = (await page.locator('[data-results] .code').allTextContents()).map((text) => Number(text) || Infinity);

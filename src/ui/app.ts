@@ -6,7 +6,8 @@ import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, 
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
 import { COUNTRY_CHOICES, COUNTRY_NAME, choiceOf, onlyCountry, type CountryChoice } from '../core/countries';
 import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
-import { buildIndex, compareSongs, listSongs, normalize, search as searchSongs } from '../core/search';
+import { buildIndex, search as searchSongs } from '../core/search';
+import { compareSongs, listSongs, normalize } from '../core/songlist';
 import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
 import { flag } from './flags';
 import { icon, type IconName } from './icons';

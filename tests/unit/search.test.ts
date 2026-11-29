@@ -120,7 +120,66 @@ describe('searchTop', () => {
     searchTop(lazy, '', 3);
     expect(lazy.keys).toHaveLength(0);
     expect(searchTop(lazy, '봄날', 5).songs[0].title).toBe('봄날');
+    expect(lazy.keys).toHaveLength(list.songs.length);
+    expect(searchTop(lazy, 'bomnal', 5).songs[0].title).toBe('봄날');
     expect(isIndexComplete(lazy)).toBe(true);
+  });
+});
+
+describe('two stages of keys', () => {
+  const songs = list.songs;
+
+  it('a search without English letters makes stage one only, and an English-letter search makes both', () => {
+    for (const query of ['봄날', 'ㅂㄴ', '11111', '봄 11111']) {
+      const staged = createIndex(songs);
+      searchTop(staged, query, 5);
+      expect(staged.keys).toHaveLength(songs.length);
+      expect(staged.deep).toBe(0);
+      expect(isIndexComplete(staged)).toBe(false);
+    }
+    const both = createIndex(songs);
+    searchTop(both, 'bomnal', 5);
+    expect(both.deep).toBe(songs.length);
+    expect(isIndexComplete(both)).toBe(true);
+    const mixed = createIndex(songs);
+    searchTop(mixed, '봄날 spring', 5);
+    expect(isIndexComplete(mixed)).toBe(true);
+  });
+
+  it('finds the same songs whether stage two was made before, after or not at all', () => {
+    const queries = ['봄날', 'ㅂㄴ', '봄나', '아이유', '11111', 'dynamite', 'bomnal', 'bn', 'spring day', '봄날 spring', '31111'];
+    const full = buildIndex(songs);
+    for (const query of queries) {
+      const expected = search(full, query).map((song) => song.id);
+      const staged = createIndex(songs);
+      expect(search(staged, query).map((song) => song.id)).toEqual(expected);
+      // Stage one only first, then the rest: the answer is the same.
+      const later = createIndex(songs);
+      extendIndex(later, Infinity, undefined, 'text');
+      expect(search(later, query).map((song) => song.id)).toEqual(expected);
+    }
+  });
+
+  it('extendIndex can stop after stage one, or in the middle of stage two', () => {
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
+    const lazy = createIndex(many);
+    expect(extendIndex(lazy, Infinity, undefined, 'text')).toBe(true);
+    expect(lazy.deep).toBe(0);
+    let clock = 0;
+    const tick = () => (clock += 5);
+    expect(extendIndex(lazy, 8, tick)).toBe(false);
+    expect(lazy.deep).toBeGreaterThan(0);
+    expect(lazy.deep).toBeLessThan(450);
+    expect(extendIndex(lazy)).toBe(true);
+    expect(lazy.deep).toBe(450);
+  });
+
+  it('stops when a budget ends in the middle of stage one', () => {
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
+    const lazy = createIndex(many);
+    let clock = 0;
+    expect(extendIndex(lazy, 1, () => (clock += 5), 'text')).toBe(false);
+    expect(lazy.keys.length).toBeLessThan(450);
   });
 });
 
@@ -243,5 +302,118 @@ Boys Like Girls,Pop Band,50007,,`).songs,
         fresh.last = undefined;
       }
     }
+  });
+});
+
+describe('search in Japanese and Chinese', () => {
+  const readings = {
+    陳: ['chen', 'can', '진', '陈', ''],
+    奕: ['yi', 'jik', '혁', '', ''],
+    迅: ['xun', 'seon', '신', '', ''],
+    愛: ['ai', 'oi', '애', '爱', ''],
+    情: ['qing', 'cing', '정', '', ''],
+    十: ['shi', 'sap', '십', '', ''],
+    年: ['nian', 'nin', '년', '', ''],
+  } as const;
+  const asia = buildIndex(
+    parseSongs(`title,artist,tj,ky,aliases
+十年,陳奕迅,60001,,
+愛情,Someone,60002,,
+さくら,森山直太朗,60003,,
+サクラ ガール,Band,60004,,
+きって,Kana Singer,60005,,
+テーマ,高梨康治,60006,,
+ありがとう,五木ひろし,60007,,
+Plain Title,Plain Artist,60008,,`).songs,
+    readings,
+  );
+  const found = (query: string) => search(asia, query).map((song) => song.title);
+
+  it('finds Chinese characters by Mandarin pinyin, Cantonese, Korean reading and first letters', () => {
+    expect(found('chenyixun')).toEqual(['十年']);
+    expect(found('shinian')).toEqual(['十年']);
+    expect(found('cyx')).toEqual(['十年']);
+    expect(found('yik')).toEqual(['十年']);
+    expect(found('chanyikseon')).toEqual(['十年']);
+    expect(found('cys')).toEqual(['十年']);
+    expect(found('진혁신')).toEqual(['十年']);
+    expect(found('ㅈㅎㅅ')).toEqual(['十年']);
+    expect(found('십년')).toEqual(['十年']);
+  });
+
+  it('finds the Simplified and the Traditional form', () => {
+    expect(found('陈奕迅')).toEqual(['十年']);
+    expect(found('爱情')).toEqual(['愛情']);
+    expect(found('愛情')).toEqual(['愛情']);
+    expect(found('qing')).toEqual(['愛情']);
+  });
+
+  it('finds kana by romaji in both spellings, and either kana script by the other', () => {
+    expect(found('sakura')).toContain('さくら');
+    expect(found('sakura')).toContain('サクラ ガール');
+    expect(found('sakuragaru')).toEqual(['サクラ ガール']); // a long vowel counts once
+    expect(found('kitte')).toEqual(['きって']);
+    expect(found('sakura gaaru')).toEqual(['サクラ ガール']);
+    expect(found('さくら')).toEqual(expect.arrayContaining(['さくら', 'サクラ ガール']));
+    expect(found('サクラ')).toEqual(expect.arrayContaining(['さくら', 'サクラ ガール']));
+    expect(found('skr')).toContain('さくら');
+  });
+
+  it('finds a Japanese surname by romaji and by its other spelling', () => {
+    expect(found('takanashi')).toEqual(['テーマ']);
+    expect(found('小鳥遊')).toEqual(['テーマ']);
+    expect(found('itsukihiroshi')).toEqual(['ありがとう']);
+  });
+
+  it('does not change songs without such characters', () => {
+    expect(found('plain')).toEqual(['Plain Title']);
+  });
+
+  it('works without a readings table', () => {
+    const plain = buildIndex(parseSongs('title,artist,tj,ky,aliases\n十年,陳奕迅,60001,,\n').songs);
+    expect(search(plain, 'chenyixun')).toEqual([]);
+    expect(search(plain, '十年')).toHaveLength(1);
+  });
+});
+
+describe('search with a slip', () => {
+  const slips = buildIndex(
+    parseSongs(`title,artist,tj,ky,aliases
+사랑해요,Someone,70001,,
+Butterfly Garden,Someone,70002,,
+abcde1 zzz,A,70003,,
+abcde2 zzz,A,70004,,
+abcde3 zzz,A,70005,,
+abcde4 zzz,A,70006,,
+abcde5 zzz,A,70007,,
+abcde6 zzz,A,70008,,
+fghij1 yyy,B,70009,,
+fghij2 yyy,B,70010,,
+fghij3 yyy,B,70011,,
+fghij4 yyy,B,70012,,
+fghij5 yyy,B,70013,,
+fghij6 yyy,B,70014,,`).songs,
+  );
+  const found = (query: string) => search(slips, query).map((song) => song.title);
+
+  it('finds a song when one letter of a word is wrong', () => {
+    expect(found('sarangheyo')).toEqual(['사랑해요']);
+    expect(found('butterfy')).toEqual(['Butterfly Garden']);
+    expect(found('사랑해오')).toEqual(['사랑해요']);
+    expect(found('buterflyy garden')).toEqual(['Butterfly Garden']);
+    expect(found('garden butterfy')).toEqual(['Butterfly Garden']);
+  });
+
+  it('does not guess for short words or when nothing is close', () => {
+    expect(found('buty')).toEqual([]);
+    expect(found('qwertyuiop')).toEqual([]);
+  });
+
+  it('stops after a few tries', () => {
+    expect(found('abcdex fghijx')).toEqual([]);
+  });
+
+  it('does not fix a search that already finds songs', () => {
+    expect(found('butterfly')).toEqual(['Butterfly Garden']);
   });
 });
