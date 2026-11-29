@@ -9,6 +9,7 @@ Every item says where it lives, so this file never claims more than the code doe
 - **[main]**: merged.
 - **[PR #6]**: open, paging, sorting, filter, text size.
 - **[PR #8]**: open, faster first load, loading and error screens.
+- **[PR saved-transfer]**: open, Export / Import on the Saved tab.
 - **[search WIP]**: agreed with the owner, being built in the search thread. Not a promise of final behaviour. Update this file when it merges.
 
 When a PR merges, change its tag to **[main]**.
@@ -86,6 +87,22 @@ When a PR merges, change its tag to **[main]**.
   - **Owner feedback:** "why is this modal so transparent?" It was not: the screenshot was taken during the 0.25 s fade-in. Screenshots must wait for the animation (about 0.8 s) before capture. Checked at 360x640 with Large text, light and dark: the settings sheet is fully opaque.
 - **Disclaimer** [main]: the last thing in Settings, and the first thing in the README under the title. Short, plain text, no links. It says the app is unofficial, numbers come from community sources (Namu Wiki, CC BY-NC-SA 2.0 KR) and may be wrong, and how to ask for a correction.
   - **Why there:** it is needed but not needed on every visit. The README is where a reader or rights holder looks first; Settings is where an app user expects "about" text. It never sits on the search screen.
+
+## 7b. Saved: Export and Import [PR saved-transfer]
+
+- **Kebab menu on the Saved tab.** A three-dot button at the end of the sort row opens a small dropdown with **Export** and **Import** (owner's spec). On an empty Saved tab the button sits alone at the right, because Import must work with nothing saved. It is a real menu: `aria-haspopup`, `aria-expanded`, arrow keys, Home / End, Escape and a tap elsewhere close it, focus goes to the first item on open and back to the button on close.
+  - **Why a menu, not two buttons:** the one-screen rule. Two rare actions should not cost a row. The sort row took the button by giving its buttons less side padding and tucking the kebab 4px closer; it still fits 360px at Large text (a test measures it).
+- **One sheet for both jobs** (`#transfer-sheet`), same bottom-sheet / centred-card behaviour as Settings: X, Escape or backdrop close, focus returns to the kebab, a tab change closes it.
+  - Two segmented controls (fixed choices, so no dropdowns): **TJ / KY** (starts on the machine in the header) and **File / Numbers** for Export, **File / Paste** for Import.
+  - **Export, File:** Save file downloads `sing-k-saved-tj.json`. **Export, Numbers:** a read-only box with one number per line and **Copy numbers**. If the clipboard is blocked the text is selected and the sheet says to copy by hand.
+  - **Songs with no number on the chosen machine are left out**, and the note says how many ("3 songs. 1 left out: no KY number."). We never invent a number.
+  - **Import, Paste:** numbers split by spaces, new lines, commas or semicolons. **Import, File:** choose a file the export made.
+  - **Result:** three counts, **Added / Already saved / Not found**, plus the unknown numbers (first 6, then "and N more") and how many entries were not numbers. It shows in the sheet, so the person sees it before closing; the Saved list behind has already updated.
+- **File format** (version 1): `{ "app": "sing-k", "version": 1, "machine": "tj", "songs": [ { "number": "38767", "title": "Flower", "artist": "아이유 (IU)" } ] }`. Title and artist are for people reading the file; import ignores them. A later change to the format raises `version`, and an older app refuses a newer file with a plain message instead of guessing.
+- **Import matches by number on one machine** against the song list. A file names its machine, so a KY file is matched as KY even if TJ is picked (the picker then switches). Import only adds: new songs go to the front in file order, nothing already saved is removed or reordered, and saved songs the list no longer has are kept. No confirmation is needed because nothing can be lost.
+- **Files are untrusted.** Over about 2 MB or 20,000 entries is refused before it is parsed; bad JSON, a different app, a newer version, or no machine each give one short message; entries that are not 1 to 7 digits are counted, never used. Only numbers from a file are used, and every piece of text drawn is escaped, so a file cannot add markup. Tests cover this.
+- **Offline, no links.** The download is a Blob made on the phone; nothing is fetched and there is no visible file link. The saved list in `localStorage` keeps its format (`sing-k:v1`, ids by title + artist).
+- **Lesson:** a result that can be missed (a toast) is wrong for an import, because a dialog covers toasts. The status lives inside the sheet.
 
 ## 8. Loading and error screens [PR #8]
 

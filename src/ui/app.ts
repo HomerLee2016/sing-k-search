@@ -11,6 +11,7 @@ import { icon, type IconName } from './icons';
 import { createPager } from './pager';
 import type { SearchClient } from './search-client';
 import { applyTextSize, applyTheme, followDevice } from './theme';
+import { createTransfer, savedMenuHtml } from './transfer';
 
 /** A search that takes longer than this shows a spinner in the search box (the list stays as it was). */
 export const BUSY_AFTER_MS = 300;
@@ -110,6 +111,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     </nav>
     <dialog class="sheet" id="song-sheet" aria-labelledby="song-sheet-title"></dialog>
     <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title"></dialog>
+    <dialog class="sheet" id="transfer-sheet" aria-labelledby="transfer-title"></dialog>
     <div class="toast" role="status" aria-live="polite" hidden></div>`;
 
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
@@ -122,6 +124,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const content = $<HTMLElement>('#content');
   const songSheet = $<HTMLDialogElement>('#song-sheet');
   const settingsSheet = $<HTMLDialogElement>('#settings-sheet');
+  const transferSheet = $<HTMLDialogElement>('#transfer-sheet');
   const toast = $<HTMLElement>('.toast');
 
   const route = (): Route => ROUTES.find((name) => location.hash === `#/${name}`) ?? 'search';
@@ -162,12 +165,12 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   /** One page of songs. `key` names the list, so a new query, tab, sort or machine starts at page 1.
    * `total` is for a list loaded only as far as the reader has gone (the best matches in order). */
-  function songList(items: Song[], key: string, label: string, first: string, ranked = false, total = items.length): string {
+  function songList(items: Song[], key: string, label: string, first: string, ranked = false, total = items.length, after = ''): string {
     const own = pager();
     const page = own.show(`${key}:${prefs.machine}`, items, songSorts(first), total);
     const rank = new Map(items.map((song, i) => [song, i + 1]));
     const rows = page.items.map((song) => row(song, (ranked ? rank.get(song) : 0) as number, ranked)).join('');
-    return `${own.tools()}<ul class="list" data-results aria-label="${label}">${rows}</ul>${own.bar(page)}`;
+    return `${own.tools(after)}<ul class="list" data-results aria-label="${label}">${rows}</ul>${own.bar(page)}`;
   }
 
   function notices(): string {
@@ -218,12 +221,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return songList(found, `search:${onlyNumbered}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
   }
 
+  const savedSongs = () => prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
+
   function savedView(): string {
-    const items = prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
+    const items = savedSongs();
     if (items.length === 0) {
-      return `<div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
+      // Import must work with nothing saved, so the menu gets a row of its own here.
+      return `<div class="sorts-row menu-only">${savedMenuHtml()}</div><div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
     }
-    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved');
+    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved', false, items.length, savedMenuHtml());
   }
 
   // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
@@ -416,12 +422,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   // Sheets close by the X, Escape (built in) or a tap on the dimmed backdrop.
-  for (const sheet of [songSheet, settingsSheet]) {
+  for (const sheet of [songSheet, settingsSheet, transferSheet]) {
     sheet.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
       if (target === sheet || target.closest('[data-close]')) sheet.close();
     });
   }
+
+  // Saved tab: the kebab menu with Export and Import (src/ui/transfer.ts).
+  const transfer = createTransfer({ content, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
 
   songSheet.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
@@ -510,6 +519,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   content.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
+    if (transfer.handle(target)) return;
     const songEl = target.closest<HTMLElement>('[data-song]');
     const song = songEl ? fromPlace(songEl.dataset.song) : undefined;
     if (song && target.closest('[data-star]')) {
@@ -536,6 +546,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   window.addEventListener('hashchange', () => {
     songSheet.close();
     settingsSheet.close();
+    transferSheet.close();
     render();
     window.scrollTo({ top: 0 });
     if (slideBack) {
