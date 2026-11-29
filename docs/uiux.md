@@ -18,7 +18,7 @@ When a PR merges, change its tag to **[main]**.
 | **Mobile first** [main]. Designed at 390px, then checked on desktop. | It is used at a karaoke table, one-handed, in a dim room, often on weak signal. | Design the phone first; desktop is a check, not a second design. |
 | **Little text, one screen** [main]. The number you need is the biggest thing. No section headings over lists. | The owner's rule. Reading is slow in a bar. | Before adding a label, ask whether the screen already says it. |
 | **No external links** [main]. No `target="_blank"`, no raw file links. The issues address in the disclaimer is plain text. | A link can take someone out of the app with no way back. | Keep it plain text and check the "No dead ends" list in `ui-principles.md`. |
-| **Nothing leaves the phone** [main]. Saved songs, Top counts, recent searches and settings are in `localStorage`. | No account, no server, works offline. | Any new setting goes through `src/core/prefs.ts` and gets a test. |
+| **Nothing leaves the phone** [main]. Saved songs, open counts, recent searches and settings are in `localStorage`. | No account, no server, works offline. | Any new setting goes through `src/core/prefs.ts` and gets a test. |
 | **Colours and sizes from tokens** [main]. Only the variables in `src/styles/01-tokens.css`. | One place to change; both themes stay in step. | No raw colours in rules or markup. |
 
 ## 2. Song number display [main]
@@ -62,7 +62,7 @@ When a PR merges, change its tag to **[main]**.
 
 ## 5. Sort, filter and their alignment [main]
 
-- **Sort** applies to every list (Search, Saved, Top, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Top keeps each song's real rank when sorted. Each tab remembers its sort.
+- **Sort** applies to every list (Search, Saved, Recent, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Recent keeps each song's real rank when sorted. Each tab remembers its sort.
 - **Sort icon.** The owner asked for an icon so people know the row is for sorting.
 - **Funnel filter** left of the search box: only songs that have a number on the selected machine. A toast says what it did.
   - **Decision to revisit:** the first filter is ours, picked because the owner did not name one. Other filters (Korean only, etc.) are not built.
@@ -137,18 +137,41 @@ The owner calls "the app must not feel laggy" a **MUST**.
 - **One list, a country per song.** The country is data, never a guess in the app. `data/artists.csv` (`artist,country`) sets it for every song of an artist; the optional `country` column in `songs.csv` overrides it for one song. Empty = unknown.
   - **Why not one file per country:** the search Worker already holds the whole list, so filtering is as fast as loading a smaller file; split files make hand edits, the duplicate check and offline caching harder. Owner agreed (the thread's proposal).
   - **Why an artist list:** about 19k artists against 60k songs, and fixing one artist is one line. The first draft of it was filled from my own knowledge of the biggest Latin and Han names plus script rules (kana = JP, Hangul = KR); roughly 4,000 small artists are still unknown. The owner reviews and edits it.
-- **Button:** a flag only, at the right of the search box on the Search tab and on the Artists tab (same row, same 40px column). Tap opens a list of `flag + name`: All countries (globe, no filter, the default), Korea, Japan, China, Hong Kong, Taiwan, Other. Owner decision: the globe means no filter. Remembered in `sing-k:v1`.
+- **Button:** a flag only, at the right of the search box on every tab (same row, same 40px column). Tap opens a list of `flag + name`: All countries (globe, no filter, the default), Korea, Japan, China, Hong Kong, Taiwan, Other. Owner decision: the globe means no filter. Remembered in `sing-k:v1`.
   - **Other** holds every code without its own entry (Philippines, Indonesia, US, UK...) and has its own grey tag, so it is never mistaken for the globe.
   - **Songs with no known country** show only under All countries.
-  - **Saved and Top** are not filtered: they have no button, so a hidden setting would look like missing songs. They show flags like the mixed Search list.
+  - **Saved and Recent** have the button too and follow the same choice (PR recent-align); before, they were unfiltered because they had no button. Flags show whenever the list mixes countries (All countries).
 - **Flags are small SVGs drawn in the app** (`src/ui/flags.ts`), not emoji: Windows Chrome and some iPhones do not draw flag emoji. Owner asked for Hong Kong and Taiwan as their own flags and suggested a Samoa fallback for phones that cannot draw the Taiwan emoji; drawn flags make a fallback unnecessary, and Samoa's flag would be wrong for Taiwanese songs.
-- **Rows:** a 17px flag before the artist, only for a known country other than Korea, and only while the list mixes countries (All countries, Saved, Top). Korean rows stay as they were, so the phone rows keep their width.
+- **Rows:** a 17px flag before the artist, only for a known country other than Korea, and only while the list mixes countries (All countries). Korean rows stay as they were, so the phone rows keep their width.
 - **List:** a floating menu under the button, closes on a pick, a tap outside or Escape; arrow keys and Enter work. It is a menu because the owner asked for a dropdown; the earlier rule "no dropdowns for fixed choices" is for two or three choices.
 - **Cost:** with a country chosen the search asks the Worker for every match, as the "has a number" filter already does, and filters on the page. A list per country for Artists is made the first time it is needed.
 - **Not done:** the dropdown does not open by itself on first launch (the proposal said it would). It would sit over every first screen and every existing test; the default is All countries, so nothing is hidden. Say if you want it.
 - **Lesson:** `#` starts a comment in the CSV files, so an artist whose name starts with `#` cannot be listed (three were left unknown).
 
-## 10b. App icon [this PR]
+## 10b. Recent tab and the filter set [PR recent-align]
+
+- **One search engine for every box [PR recent-align]:** owner asked whether Artists really used the Search module. It did not: it had its own simpler matcher (no sound-alike spellings, no typo fallback). Now the Artists box asks the same Worker engine, over one entry per artist (`artistEntries`), so initials, sound-alike spellings, readings, typos and aliases all work the same. Saved and Recent already use the shared engine (`narrowSongs`). A late answer to an older question is dropped.
+
+- **Top is now Recent** (clock icon). Owner: "Top tab - change icon and text to Recent". Owner: "Recent default rank by the latest view". The default order is **last opened first** (`recentSongs` in `core/browse.ts`); the rank numbers are gone, since the order is time, not rank. The sort switch stays: Recent / Title / Artist / No.
+  - **Stored data:** a new `viewed` list (song ids, newest first, at most 200) in `localStorage`; the old open counts are still kept. Older saved data has no `viewed`, so those songs follow the newly opened ones, most opened first, then A-Z, and move up as they are opened again. Nothing is lost or migrated.
+  - Shows the last 20 opened songs.
+- **Filter set on every tab** (owner: "filter icon left of the search input on all tabs, and a search input for Recent; make the filter icon, search input and country picker a set, so we can add it easily as a module"). One component, `src/ui/components/filter-set.ts`, draws the funnel, the search box (with clear button) and the country button; each tab gives its own `FilterSet` entry (route, id, label, placeholder). The header holds one row per tab and shows the open tab's. New tab: add an entry, call `mountQueryBox`.
+  - The funnel and the country button are one setting for the whole app (`app.state.onlyNumbered`, `prefs.country`); the search box is per tab and remembers its text.
+  - Search: all songs. Artists: artist names, counting only songs that pass the funnel and country. Recent: songs opened here. Saved: saved songs, so one can be found and un-starred. Recent and Saved keep their own order while filtered (`narrowSongs` in `core/filters.ts`).
+  - The artist modal keeps its own funnel and has no country button.
+- **Alignment audit** (measured with `getBoundingClientRect` at 390x844, 360x640 and desktop, three text sizes; test: `tests/e2e/align.spec.ts`):
+
+| Was off | Now |
+| --- | --- |
+| Artists drew its search row in the scrolling page: 10px lower than Search, scrolled away, 2px gap to the sort row (Search: 14px). | Every tab's row is in the sticky header, so box, country button, sort row and list start in the same places. |
+| Artists used its own spacer for the funnel column. | The funnel is on every tab; one rule. |
+| Saved: the menu button stuck out 6px past the content edge (negative margin) and the sort row squeezed the four sort words. | The menu sits inside the edge, under the gear's right edge. On that row only, the sort icon column is 28px and button padding 0, so the four words fit at 360px with Large text (CI fonts are wider than a dev machine's). |
+| Sheets (settings, song, Export/Import) used a 20px side gutter, the artist modal and the page 16px. | One 16px gutter. |
+
+- **Left as is:** the artist modal's search box is wider than Search's because it has no country button.
+- **Lesson:** a control that is the same on two tabs should be drawn in one place, not once per tab.
+
+## 10c. App icon [main]
 
 - **One logo everywhere.** Purple tile, white mic tilted about 32°, purple K on the head, cone handle, S-shaped wire. Only purple and white. The owner picked it from three ideas and tuned the length and the wire.
 - `public/icon.svg` is the source. The favicon, manifest, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and the header logo all come from it; the PNGs use a square tile.

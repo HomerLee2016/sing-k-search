@@ -17,14 +17,15 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - **Rows:** title (bold) and artist (grey) on the left, the number on the right in the largest row text, ☆ at the far right. One machine at a time: the switch decides which number shows. No per-row labels.
 - **No section headings** over lists. Counts go in `aria-label` for screen readers, not on screen.
 - **Song sheet:** title, artist, Korean/English alias, the number as one key per digit (like the remote's number pad), the other machine's number in one line, then Save and Same artist side by side.
-- **Bottom nav:** Search, Artists, Top, Saved, always visible. Saved shows a count badge. Four tabs at most; a fifth way to browse goes inside a tab, not in the nav.
+- **Bottom nav:** Search, Artists, Recent, Saved, always visible. Saved shows a count badge. Four tabs at most; a fifth way to browse goes inside a tab, not in the nav.
 - **Saved menu:** a kebab (⋮) at the end of the sort row opens Export and Import; both open one sheet (TJ / KY, then File or Numbers / Paste). Import only adds songs.
 - **Artists** (grouping): one row per artist with a song-count pill; a tap searches that artist on the Search tab.
-- **Top** (ranking): songs ranked by how often you opened them on this phone; rank number on the left, top 3 in the star colour. Same row as everywhere else.
+- **Recent** (clock icon): the songs you opened on this phone, last opened first, with no rank numbers. Same row as everywhere else.
 
 ## Controls
 - **Long lists are paged, as many rows as fit the window** (5 to 20, measured on open and on resize, never while typing; the first row you were looking at stays on screen when the size changes) (`src/core/paging.ts`, `src/ui/pager.ts`): ‹ 2 / 12 › under the list, hidden when everything fits. Every new list uses `createPager()`; a new query or tab starts at page 1, a star tap keeps the page. The same pager draws the sort switch (`SortOption` in `paging.ts`): song lists sort by their own order, Title, Artist or No.; Artists by A–Z or Songs; each tab remembers its sort, and changing it returns to page 1. Artists also has its own search box on top.
-- **Country:** a flag-only button at the right of the search box (Search and Artists) opens a list of flag + name; the globe is All countries (no filter). Flags are SVG (`src/ui/flags.ts`), never emoji. Rows show a flag only for a known non-Korean country while the list mixes countries.
+- **Filter set:** every tab opens with the same three controls in the sticky header, drawn by `src/ui/components/filter-set.ts`: the funnel (only songs with a number) at the left, the search box, the country button at the right. Add a tab by giving it a `FilterSet`; never draw these controls by hand.
+- **Country:** a flag-only button at the right of the search box (every tab) opens a list of flag + name; the globe is All countries (no filter). Flags are SVG (`src/ui/flags.ts`), never emoji. Rows show a flag only for a known non-Korean country while the list mixes countries.
 - **Two fixed choices = segmented control** (TJ / KY). **Three = icon tiles** (Light / Dark / Device). No dropdowns for these.
 - **Sheets** (song, settings) are bottom sheets on phones and centred cards on desktop. Close with X, Escape or a tap outside. They never reload the page behind them.
 - **Search is live.** The keyboard's Search key only hides the keyboard. Touching the list also hides it, so more rows fit.

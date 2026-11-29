@@ -18,14 +18,11 @@
 .row:nth-child(-n + 3) .rank { color: var(--star); }
 .count.big { font-size: var(--text-m); line-height: 26px; min-width: 30px; border-radius: 13px; padding: 0 9px; font-weight: 600; }
 [data-artists] .row-open { padding-right: 14px; }
-/* Artists tab: same rows as Search: search box, then the sort row, both starting at one edge. */
-.artist-search { margin: 8px 0 0; }
-.artist-search .lead { width: 40px; flex: none; }
 .sorts-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; color: var(--muted); }
 .sorts-row .lead { display: grid; place-items: center; width: 40px; flex: none; }
 .sorts { flex: 1; min-width: 0; }
 .sorts button { flex: 1; min-width: 0; padding: 0 3px; }
-.sorts-row .menu-wrap { margin: 0 -6px 0 -4px; }
-/* With the menu button in the row, the sort icon takes less room so the four sort buttons keep their words whole in any font. */
+/* With the menu button in the row, the sort icon column and the button padding take less room so the four sort words stay whole in any font (CI fonts are wider than a dev machine's). */
 .sorts-row:has(.menu-wrap) { gap: 4px; }
 .sorts-row:has(.menu-wrap) .lead { width: 28px; }
+.sorts-row:has(.menu-wrap) .sorts button { padding: 0; }

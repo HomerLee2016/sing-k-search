@@ -16,9 +16,9 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 
 | Folder | What it holds | May use |
 |---|---|---|
-| `src/core/` | Pure logic: CSV, songs, countries, Hangul, kana, Chinese readings, sound folding, search, typo fallback, browse (artists, Top, sorts), filters, paging, prefs, import/export, the search session. No DOM, no `window`, no `localStorage`. | Only `core/` |
+| `src/core/` | Pure logic: CSV, songs, countries, Hangul, kana, Chinese readings, sound folding, search, typo fallback, browse (artists, Recent, sorts), filters, paging, prefs, import/export, the search session. No DOM, no `window`, no `localStorage`. | Only `core/` |
 | `src/worker/` | The search worker: builds the index and answers queries off the page. | Only `core/` |
-| `src/ui/components/` | Pieces several screens draw: song rows and lists, the search row, sheet head, country button and list, the Saved menu, empty state, toast, menu keys. | `core/`, `ui/icons`, `ui/flags`, `ui/html`, `ui/pager`, `ui/context` (types), other components |
+| `src/ui/components/` | Pieces several screens draw: song rows and lists, the filter set (funnel, search box, country button), sheet head, country button and list, the Saved menu, empty state, toast, menu keys. | `core/`, `ui/icons`, `ui/flags`, `ui/html`, `ui/pager`, `ui/context` (types), other components |
 | `src/ui/tabs/` | One file per tab (`search`, `artists`, `top`, `saved`), each with its own pager, view and taps. `tab.ts` is the shape app.ts expects. | components and the above; never another tab or a sheet |
 | `src/ui/sheets/` | One file per sheet (`song`, `settings`, `artist`, `transfer`). | components and the above; never a tab or another sheet |
 | `src/ui/` (top level) | `app.ts` (wiring), `context.ts` (the shared `App` object), `shell.ts` (header, nav, dialogs), `fit.ts` (rows per page), `pager.ts`, `search-client.ts`, `theme.ts`, `icons.ts`, `flags.ts`, `html.ts`, `boot.ts`. | Only `app.ts` imports tabs and sheets |
@@ -35,7 +35,7 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
   to the tab first, then to the shared row handling (star, open), then to the tab's pager.
 - **The search** goes through `SearchClient` (`src/ui/search-client.ts`): query and how many results in, places and
   a match count out, from the worker or the page. `src/core/search-session.ts` asks one question at a time and keeps
-  the last answer on screen. The UI never calls the search index directly, except the artist modal, which
+  the last answer on screen. Artists asks the same worker (`target: 'artists'`, one entry per artist). The UI never calls the search index directly, except the artist modal, which
   searches one artist's songs on the page.
 - **Lists** use `createPager()` and `songList()` (`src/ui/components/song-list.ts`), so every list pages, sorts
   and draws rows the same way. Filters (country, has a number) come from `src/core/filters.ts`.

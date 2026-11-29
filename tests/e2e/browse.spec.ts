@@ -15,9 +15,9 @@ test('Artists groups songs by artist, and a tap opens that artist\'s songs in a 
   expect(await page.getByRole('dialog').locator('[data-sheet-results] .row').count()).toBeGreaterThan(2);
 });
 
-test('Top ranks the songs opened most on this phone', async ({ page }) => {
+test('Recent lists the songs opened on this phone, last opened first', async ({ page }) => {
   await page.goto('./#/top');
-  await expect(page.locator('[data-top-empty]')).toContainText('No top songs yet');
+  await expect(page.locator('[data-top-empty]')).toContainText('No recent songs yet');
 
   await press(page.getByRole('link', { name: 'Search' }));
   for (const title of ['Flower', 'Rapids', 'Rapids']) {
@@ -27,20 +27,18 @@ test('Top ranks the songs opened most on this phone', async ({ page }) => {
     await press(songSheet(page).getByRole('button', { name: 'Close' }));
   }
 
-  await press(page.getByRole('link', { name: 'Top' }));
-  await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']);
-  await expect(page.locator('[data-results] .rank')).toHaveText(['1', '2']);
+  await press(page.getByRole('link', { name: 'Recent' }));
+  await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']); // Rapids was opened last
+  await expect(page.locator('[data-results] .rank')).toHaveCount(0);
 
   await page.reload();
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']);
 
-  // Opening from Top counts too, and the star works here like everywhere else.
-  for (let i = 0; i < 2; i += 1) {
-    await press(row(page, 'Flower').locator('[data-open]'));
-    await press(songSheet(page).getByRole('button', { name: 'Close' }));
-  }
+  // Opening from Recent counts too (the song moves to the top), and the star works here like everywhere else.
+  await press(row(page, 'Flower').locator('[data-open]'));
+  await press(songSheet(page).getByRole('button', { name: 'Close' }));
   await press(page.getByRole('link', { name: 'Artists' }));
-  await press(page.getByRole('link', { name: 'Top' }));
+  await press(page.getByRole('link', { name: 'Recent' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Flower', 'Rapids']);
   await press(row(page, 'Flower').getByRole('button', { name: 'Save Flower' }));
   await expect(page.locator('[data-saved-count]')).toHaveText('1');
@@ -121,4 +119,15 @@ test('Artists finds an artist by another of its names', async ({ page }) => {
   await expect(page.locator('[data-artist]')).toHaveCount(2); // the band, and its related artist 아이유 (IU)
   await box.fill('bangtan boys');
   await expect(page.getByRole('button', { name: /^BTS, \d+ songs$/ })).toBeVisible();
+});
+
+test('Artists search is the same smart search as songs: initials, sound-alike spellings, a typo', async ({ page }) => {
+  await page.goto('./#/artists');
+  const box = page.getByRole('searchbox', { name: 'Search artists' });
+  await box.fill('ㅇㅇㅇ'); // 초성, as in Search
+  await expect(page.locator('[data-artist]')).toHaveText(/아이유/);
+  await box.fill('aiyu'); // a sound-alike spelling
+  await expect(page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ })).toBeVisible();
+  await box.fill('아이우'); // one letter off
+  await expect(page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ })).toBeVisible();
 });

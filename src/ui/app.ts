@@ -3,9 +3,10 @@
 // file plus a line here, not edits inside another part.
 
 import type { Aliases } from '../core/aliases';
-import { addOpen, toggleSaved } from '../core/prefs';
+import { addOpen, addViewed, toggleSaved } from '../core/prefs';
 import type { SongList } from '../core/songs';
 import { mountCountry } from './components/country';
+import { filterSetHtml, mountFunnel, syncFilterSets } from './components/filter-set';
 import { handleRowClick } from './components/song-list';
 import { createToast } from './components/toast';
 import { createApp, type Route } from './context';
@@ -16,11 +17,11 @@ import { createSettingsSheet } from './sheets/settings';
 import { createSongSheet } from './sheets/song';
 import { createTransfer } from './sheets/transfer';
 import { mountMachineSwitch, shellHtml, syncShell } from './shell';
-import { createArtistsTab } from './tabs/artists';
-import { createSavedTab } from './tabs/saved';
-import { createSearchTab, searchHeader } from './tabs/search';
+import { ARTISTS_SET, createArtistsTab } from './tabs/artists';
+import { createSavedTab, SAVED_SET } from './tabs/saved';
+import { createSearchTab, SEARCH_SET } from './tabs/search';
 import type { Tab } from './tabs/tab';
-import { createTopTab } from './tabs/top';
+import { createTopTab, TOP_SET } from './tabs/top';
 import { applyTextSize, applyTheme, followDevice } from './theme';
 
 export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient, aliases?: Aliases): void {
@@ -32,7 +33,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   applyTextSize(prefs.textSize);
   followDevice(() => prefs.theme);
 
-  root.innerHTML = shellHtml(app, searchHeader(app));
+  root.innerHTML = shellHtml(app, [SEARCH_SET, ARTISTS_SET, TOP_SET, SAVED_SET].map((set) => filterSetHtml(app, set)).join(''));
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
   const content = $<HTMLElement>('#content');
   fit = createFit(root, content, () => app.render());
@@ -41,7 +42,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const transfer = createTransfer({ content, sheet: $<HTMLDialogElement>('#transfer-sheet'), prefs, songs: app.songs, savedSongs: app.savedSongs, changed: () => (app.persist(), app.render()) });
   const tabs: Record<Route, Tab> = {
     search,
-    artists: createArtistsTab(app, content),
+    artists: createArtistsTab(app, content, searcher),
     top: createTopTab(app),
     saved: createSavedTab(app, transfer),
   };
@@ -49,15 +50,17 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const songSheet = createSongSheet(app, $<HTMLDialogElement>('#song-sheet'));
   const artistSheet = createArtistSheet(app, $<HTMLDialogElement>('#artist-sheet'));
   const settingsSheet = createSettingsSheet(app, $<HTMLDialogElement>('#settings-sheet'));
+  // The funnel and the country button are one setting for every tab: each tab starts at page 1 and redraws.
+  const resetPages = () => Object.values(tabs).forEach((one) => one.pager.reset());
+  mountFunnel(app, () => (resetPages(), app.render()));
   const country = mountCountry(app, () => {
-    search.pager.reset();
-    tabs.artists.pager.reset();
+    resetPages();
     if (app.route() === 'search') search.refresh();
     app.render();
   });
 
   app.render = () => {
-    search.sync();
+    syncFilterSets(app);
     country.sync();
     const html = tab().view();
     if (html !== undefined) {
@@ -77,6 +80,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   app.openSong = (song) => {
     if (app.route() === 'search') search.remember();
     prefs.opens = addOpen(prefs.opens, song.id);
+    prefs.viewed = addViewed(prefs.viewed, song.id);
     app.persist();
     songSheet.open(song);
   };
@@ -101,7 +105,6 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       window.scrollTo({ top: 0 });
     }
   });
-  content.addEventListener('input', (event) => tab().input?.(event.target as HTMLElement));
   // The keyboard's Search key only hides the keyboard; results are already live.
   content.addEventListener('submit', (event) => {
     event.preventDefault();

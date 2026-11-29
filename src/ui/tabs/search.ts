@@ -6,10 +6,9 @@ import { isFiltering, rememberedFilter, type SongFilter } from '../../core/filte
 import { addRecent } from '../../core/prefs';
 import { createSearchSession } from '../../core/search-session';
 import { listSongs } from '../../core/songlist';
-import { MACHINE_LABEL, type Song } from '../../core/songs';
-import { countryButton } from '../components/country';
+import type { Song } from '../../core/songs';
 import { empty } from '../components/empty';
-import { filterButton, searchBox } from '../components/search-row';
+import { mountQueryBox, type FilterSet } from '../components/filter-set';
 import { songList } from '../components/song-list';
 import type { App } from '../context';
 import { escape } from '../html';
@@ -21,22 +20,15 @@ import type { Tab } from './tab';
 /** A search that takes longer than this shows a spinner in the search box (the list stays as it was). */
 export const BUSY_AFTER_MS = 300;
 
-/** The search row in the header, drawn once. */
-export function searchHeader(app: App): string {
-  return `<div class="search-row" data-search-row>
-        ${filterButton('data-filter', false)}
-        ${searchBox({
-          attr: 'data-search-form',
-          id: 'q',
-          label: 'Search songs',
-          placeholder: 'Title, artist, 초성 or number',
-          inside: `
-          <span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>
-          <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>`,
-        })}
-        ${countryButton(app.prefs.country)}
-        </div>`;
-}
+/** The Search tab's header row (the funnel and the country button come with every tab's row). */
+export const SEARCH_SET: FilterSet = {
+  route: 'search',
+  name: 'search',
+  id: 'q',
+  label: 'Search songs',
+  placeholder: 'Title, artist, 초성 or number',
+  inside: '<span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>',
+};
 
 const NO_MATCH = empty({ attr: 'data-no-results', title: 'No match', text: 'Try fewer letters, or 초성 like ㄱㅊ.' });
 
@@ -49,8 +41,6 @@ export interface SearchTab extends Tab {
   refresh(): void;
   /** The query the list on screen answers; lets tests wait for the search. */
   answered(): string;
-  /** Header bits that follow the state: shown only on this tab, funnel pressed, clear button. */
-  sync(): void;
   /** Remember the text as a recent search (a song was opened from it). */
   remember(): void;
 }
@@ -58,18 +48,12 @@ export interface SearchTab extends Tab {
 export function createSearchTab(app: App, searcher: SearchClient, content: HTMLElement): SearchTab {
   const { root, prefs, songs, list } = app;
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
-  const input = $<HTMLInputElement>('#q');
-  const form = $<HTMLFormElement>('[data-search-form]');
-  const row = $<HTMLElement>('[data-search-row]');
-  const funnel = $<HTMLButtonElement>('[data-filter]');
-  const clear = $<HTMLButtonElement>('[data-clear]');
   const busy = $<HTMLElement>('[data-busy]');
   const pager = createPager(app.rowsPerPage);
   let query = '';
-  let onlyNumbered = false;
 
   /** The funnel and the country button. Remembered, so a redraw does not filter (and sort) again. */
-  const filter = (): SongFilter => ({ machine: prefs.machine, country: prefs.country, onlyNumbered });
+  const filter = (): SongFilter => ({ machine: prefs.machine, country: prefs.country, onlyNumbered: app.state.onlyNumbered });
   const remembered = rememberedFilter();
   const matching = (found: Song[]) => remembered(found, filter());
 
@@ -100,7 +84,7 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
 
   function allSongs(): string {
     const label = `All songs (${songs.length})`;
-    const key = `search:${onlyNumbered}:${prefs.country}:`;
+    const key = `search:${app.state.onlyNumbered}:${prefs.country}:`;
     if (everything()) return songList(app, pager, { key, items: matching(songs), label, first: 'A–Z', flags: flags() });
     return songList(app, pager, { key, items: listSongs(songs, wantLimit()).songs, label, first: 'A–Z', total: songs.length, flags: flags() });
   }
@@ -124,42 +108,26 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
     const found = matching(shown.items);
     const count = everything() ? found.length : shown.total;
     if (count === 0) return NO_MATCH;
-    return songList(app, pager, { key: `search:${onlyNumbered}:${prefs.country}:${shown.query}`, items: found, label: `${count} ${count === 1 ? 'song' : 'songs'}`, first: 'Best', total: count, flags: flags() });
+    return songList(app, pager, { key: `search:${app.state.onlyNumbered}:${prefs.country}:${shown.query}`, items: found, label: `${count} ${count === 1 ? 'song' : 'songs'}`, first: 'Best', total: count, flags: flags() });
   }
 
-  function setQuery(text: string): void {
+  const box = mountQueryBox(app, SEARCH_SET, (text) => {
     query = text;
-    input.value = text;
-    clear.hidden = text === '';
+    pager.reset();
+    request();
+  });
+
+  function setQuery(text: string): void {
+    box.set(text);
+    query = text;
     pager.reset();
     request();
     window.scrollTo({ top: 0 });
   }
 
-  funnel.addEventListener('click', () => {
-    onlyNumbered = !onlyNumbered;
-    app.toast(onlyNumbered ? `Only songs with a ${MACHINE_LABEL[prefs.machine]} number` : 'All songs');
-    pager.reset();
-    app.render();
-  });
-  input.addEventListener('input', () => {
-    query = input.value;
-    clear.hidden = query === '';
-    pager.reset();
-    request();
-  });
-  // The keyboard's Search key only hides the keyboard; results are already live.
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    input.blur();
-  });
-  clear.addEventListener('click', () => {
-    setQuery('');
-    input.focus();
-  });
   // Scrolling the list on a phone hides the keyboard so more rows fit.
   content.addEventListener('touchstart', () => {
-    if (document.activeElement === input) input.blur();
+    if (document.activeElement === box.input) box.input.blur();
   }, { passive: true });
 
   return {
@@ -171,11 +139,6 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
     answered: () => (query.trim() === '' ? query : (session.shown()?.query ?? '')),
     remember() {
       if (query.trim()) prefs.recent = addRecent(prefs.recent, query);
-    },
-    sync() {
-      row.hidden = app.route() !== 'search';
-      funnel.setAttribute('aria-pressed', String(onlyNumbered));
-      clear.hidden = query === '';
     },
     click(target) {
       if (target.closest('[data-clear-recent]')) {

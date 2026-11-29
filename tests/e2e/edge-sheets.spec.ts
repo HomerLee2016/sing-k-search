@@ -122,7 +122,7 @@ test('a second tap on the flag closes the list; the other flag button opens it u
   await expect(countryButton(page)).toHaveAttribute('aria-expanded', 'false');
 
   await press(page.getByRole('link', { name: 'Artists' }));
-  const artistsFlag = page.locator('#content [data-country]');
+  const artistsFlag = page.locator('[data-artist-row] [data-country]');
   await press(artistsFlag);
   const flag = (await artistsFlag.boundingBox())!;
   const list = (await countryMenu(page).boundingBox())!;

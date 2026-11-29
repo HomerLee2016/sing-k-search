@@ -9,6 +9,4 @@ export interface Tab {
   pager: Pager;
   /** A tap inside the page area that the shared row and pager handling did not take. True when used. */
   click?(target: Element): boolean;
-  /** Typing in a box inside the page area. */
-  input?(target: Element): void;
 }
