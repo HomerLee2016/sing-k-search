@@ -64,7 +64,7 @@ When a PR merges, change its tag to **[main]**.
 
 - **Sort** applies to every list (Search, Saved, Recent, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Recent keeps each song's real rank when sorted. Each tab remembers its sort.
 - **Sort icon.** The owner asked for an icon so people know the row is for sorting.
-- **Funnel filter** left of the search box: only songs that have a number on the selected machine. A toast says what it did.
+- **Funnel icon [PR #26]** left of the search box: **a picture only, like the sort icon; it does nothing when tapped** (owner: "the filter icon is just display, similar to the sort icon"; it used to toggle "only songs with a number on this machine", which switched the list unexpectedly). Every list now shows all songs, with a dash where the machine has no number. The icon is a `<span>`, in the same column and width as the sort icon, on every tab and in the artist modal. The old toggle (`onlyNumbered`) is gone from the UI; the core filter keeps the option, unused. Lines below about the toggle describe the earlier behaviour.
   - **Decision to revisit:** the first filter is ours, picked because the owner did not name one. Other filters (Korean only, etc.) are not built.
 - **Alignment lessons (owner feedback):**
   1. "Those icons should align": the funnel button was wider than the sort icon. Both now share one column and one width, so the search box and the sort switch start at the same edge.

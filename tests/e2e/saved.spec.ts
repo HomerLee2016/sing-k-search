@@ -67,7 +67,7 @@ test('Saved can be searched, so a song is easy to find and remove', async ({ pag
   await expect.poll(() => titles(page)).toEqual(['Rapids']);
 });
 
-test('Saved and Recent have the funnel and the country button too, and Recent has a search box', async ({ page }) => {
+test('Saved and Recent have the funnel icon and the country button too, and Recent has a search box', async ({ page }) => {
   await page.goto('./');
   for (const title of ['Stray puppy', 'Spring day', 'Z Love song']) {
     await typeSearch(page, title);
@@ -75,19 +75,11 @@ test('Saved and Recent have the funnel and the country button too, and Recent ha
     await press(row(page, title).locator('[data-open]'));
     await press(songSheet(page).getByRole('button', { name: 'Close' }));
   }
-  const filter = page.getByRole('button', { name: 'Only songs with a number' });
   const country = page.locator('[data-country]:visible');
   for (const tab of [/Saved/, 'Recent']) {
     await press(page.getByRole('link', { name: tab }));
-    await expect(filter).toBeVisible();
+    await expect(page.locator('[data-set]:visible [data-filter]')).toBeVisible();
     await expect(country).toBeVisible();
-    expect(await titles(page)).toHaveLength(3);
-    // The funnel: Stray puppy and Z Love song have no KY number.
-    await press(page.getByRole('button', { name: 'KY' }));
-    await press(filter);
-    await expect.poll(() => titles(page)).toEqual(['Spring day']); // the Z song has no KY number either
-    await press(filter);
-    await press(page.getByRole('button', { name: 'TJ' }));
     expect(await titles(page)).toHaveLength(3);
     // The country button: Z Love song is a Hong Kong song.
     await press(country);
@@ -106,18 +98,4 @@ test('Saved and Recent have the funnel and the country button too, and Recent ha
   await press(page.locator('[data-recent-form] [data-clear]'));
   await expect(box).toHaveValue('');
   expect(await titles(page)).toHaveLength(3);
-});
-
-test('Artists has the funnel: only songs with a number on the machine count', async ({ page }) => {
-  await page.goto('./#/artists');
-  const filter = page.getByRole('button', { name: 'Only songs with a number' });
-  const iu = page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ });
-  const before = await iu.getAttribute('aria-label');
-  await press(page.getByRole('button', { name: 'KY' }));
-  await press(filter);
-  await expect(filter).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => iu.getAttribute('aria-label')).not.toBe(before);
-  await press(filter);
-  await press(page.getByRole('button', { name: 'TJ' }));
-  await expect.poll(() => iu.getAttribute('aria-label')).toBe(before);
 });

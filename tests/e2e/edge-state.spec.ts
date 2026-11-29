@@ -51,17 +51,6 @@ test('switching TJ / KY sorts by the new machine and keeps the search', async ({
   await expect.poll(sorted).toBe(true);
 });
 
-test('the funnel follows the machine: songs without a KY number drop out after the switch', async ({ page }) => {
-  await page.goto('./');
-  await press(page.getByRole('button', { name: 'Only songs with a number' }));
-  await typeSearch(page, 'Stray');
-  await expect(row(page, 'Stray puppy')).toHaveCount(1); // it has a TJ number
-  await press(page.getByRole('button', { name: 'KY 금영' }));
-  await expect(page.locator('[data-no-results]')).toBeVisible(); // no KY number
-  await press(page.getByRole('button', { name: 'Only songs with a number' }));
-  await expect(row(page, 'Stray puppy')).toHaveCount(1);
-});
-
 test('clearing the box while a search is on its way shows every song, not the late answer', async ({ page }) => {
   await page.goto('./');
   const all = await rows(page).count();

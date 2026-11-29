@@ -4,9 +4,8 @@
 .search-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .search-row[hidden] { display: none; }
 .search-row .search { flex: 1; min-width: 0; margin-top: 0; }
-/* No frame, like the sort icon below it; the active filter is shown by colour. */
-.filter { color: var(--muted); }
-.filter[aria-pressed='true'] { color: var(--accent); background: var(--soft); }
+/* Only a picture, like the sort icon below it: same column width, nothing happens on a tap. */
+.filter-icon { display: grid; place-items: center; width: 40px; flex: none; color: var(--muted); pointer-events: none; }
 .search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input {
   display: block; width: 100%; min-height: 50px; padding: 0 48px 0 44px;

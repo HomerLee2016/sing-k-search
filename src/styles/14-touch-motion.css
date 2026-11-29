@@ -1,6 +1,6 @@
 /* Bigger targets on touch screens, and motion only when the phone allows it. Last, so it can adjust the files above. */
 @media (pointer: coarse) {
-  .sorts-row .lead { width: 44px; }
+  .sorts-row .lead, .filter-icon { width: 44px; }
   .sorts-row:has(.menu-wrap) .lead { width: 28px; }
   .segments button { min-height: 40px; }
   .icon-button { width: 44px; height: 44px; }
