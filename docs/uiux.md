@@ -159,7 +159,7 @@ Owner: "Review all the UI, make sure things align. On Artists and Search, some d
 | --- | --- |
 | Artists put its search row in the scrolling content: 10px lower than Search, gone when scrolled, 2px gap to the sort row (Search: 14px). | Both tabs show their search row in the sticky header (`data-search-row`, `data-artist-row`), so box, country button, sort row and list start at the same y. |
 | Artists used a separate `.artist-search` rule and an empty 40px span with no height. | One `.search-row .lead` rule, same 40px (44px on touch) as the funnel. |
-| Saved: the kebab shrank the sort icon column to 28px and pushed the kebab 6px past the content edge (negative margins). | The lead column stays 40/44px and the kebab sits in the country-button column, right edge on the gear's edge. The sort switch then ends where the search box ends. |
+| Saved: the kebab shrank the sort icon column to 28px and pushed the kebab 6px past the content edge (negative margins). | The kebab sits in the country-button column, right edge on the gear's edge, and the sort switch ends within 4px of where the search box ends. The sort icon column stays narrow (28px) on this row so the four sort words fit at 360px with Large text (CI fonts are wider than a dev machine's). |
 | Sheets: settings, song and export sheets had 20px side padding, the artist modal and the page 16px. | One 16px gutter everywhere. |
 
 - **Left as is:** the artist modal's search box is wider than Search's because it has no country button. Saved and Recent have no search row, so their sort row starts right under the header bar.

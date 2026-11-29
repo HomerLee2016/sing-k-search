@@ -47,7 +47,7 @@ test('Search and Artists share one header: search row, country button, sort row 
   expect((await box(page, '[data-artist-form]')).y + search.box.height).toBeLessThanOrEqual(header.y + header.height);
 });
 
-test('Saved keeps the same edges: the menu button sits under the gear, the sort icon in the lead column', async ({ page }) => {
+test('Saved keeps the same edges: the menu button sits under the gear, the sort row ends one column before it', async ({ page }) => {
   await page.goto('./');
   const lead = await box(page, '.sorts-row .lead');
   const country = await box(page, '[data-search-row] [data-country]');
@@ -60,8 +60,9 @@ test('Saved keeps the same edges: the menu button sits under the gear, the sort 
   near(menu.x, country.x);
   near((await box(page, '.sorts-row .lead')).x, lead.x);
   const sorts = await box(page, '[data-sorts]');
-  near(sorts.x, searchBox.x);
-  near(sorts.x + sorts.width, searchBox.x + searchBox.width); // one column to the left of the menu, like the search box
+  expect(sorts.x + sorts.width).toBeLessThanOrEqual(menu.x); // ends before the menu column, never under it
+  expect(Math.abs(sorts.x + sorts.width - (searchBox.x + searchBox.width))).toBeLessThanOrEqual(5);
+  expect(sorts.x).toBeLessThan(searchBox.x + 1); // the narrower icon column gives the four sort words room
   const list = await box(page, '[data-results]');
   near(list.x, lead.x);
   near(list.x + list.width, gear.x + gear.width);

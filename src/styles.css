@@ -145,6 +145,10 @@ h1, h2, p { margin: 0; }
 .sorts-row .lead { display: grid; place-items: center; width: 40px; flex: none; }
 .sorts { flex: 1; min-width: 0; }
 .sorts button { flex: 1; min-width: 0; padding: 0 3px; }
+/* With the menu button in the row there is less room: a narrower sort icon column and tighter gaps keep the four sort words whole in any font. The right edge (the menu button) still lines up with the country button above. */
+.sorts-row:has(.menu-wrap) { gap: 4px; }
+.sorts-row:has(.menu-wrap) .lead { width: 28px; }
+.sorts-row:has(.menu-wrap) .sorts button { padding: 0; }
 
 /* Saved tab: kebab menu (Export, Import) at the end of the sort row; on an empty Saved it sits alone at the right. */
 .menu-wrap { position: relative; flex: none; }
@@ -251,6 +255,7 @@ html:has(dialog[open]) { overflow: hidden; }
 
 @media (pointer: coarse) {
   .sorts-row .lead, .search-row .lead { width: 44px; }
+  .sorts-row:has(.menu-wrap) .lead { width: 28px; }
   .search-row .lead { height: 44px; }
   .segments button { min-height: 40px; }
   .icon-button { width: 44px; height: 44px; }
