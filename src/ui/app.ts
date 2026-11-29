@@ -72,7 +72,14 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
   const pager = () => pagers[route()];
   // The artist modal: one artist's songs, with its own filter box, sort and page. Stays open while you save songs.
-  const sheetPager = createPager(5);
+  // Rows per page follow the modal's height: what fits under its head, filter row and sort row, above the pager.
+  const sheetRows = () => {
+    const head = artistSheet.querySelector<HTMLElement>('.sheet-head');
+    const row = artistSheet.querySelector<HTMLElement>('.row');
+    const above = (head?.offsetHeight ?? 52) + 60 + 54 + 60; // head, filter row, sort row, pager and padding
+    return fitPageSize(artistSheet.clientHeight - above, row ? row.offsetHeight + 1 : ROW_HEIGHT);
+  };
+  const sheetPager = createPager(sheetRows);
   let sheetArtist: { name: string; songs: Song[]; index: ReturnType<typeof buildIndex> } | undefined;
   let sheetQuery = '';
   let sheetOnlyNumbered = false;
@@ -389,6 +396,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     sheetPager.reset();
     fillArtistSheet();
     artistSheet.showModal();
+    fillArtistSheet(); // again, now that the modal has a height to fit rows to
   }
 
   const redrawArtistSheet = () => {
