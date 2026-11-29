@@ -6,7 +6,7 @@
 # Project at a glance
 
 - Static, mobile-first TypeScript app to look up Korean karaoke (TJ / KY) song numbers. Vite, no framework, no server.
-- `data/songs.csv`: the song list, edited by hand by Homer. Format in `README.md`. Keep it simple; never add required columns without asking.
+- `data/songs.csv`: the song list, edited by hand by Homer. Format in `README.md`. Keep it simple; never add required columns without asking. Before adding or merging songs, artists or countries, read `docs/data-principles.md` (identity, artist mapping, how not to duplicate, what to do on conflicts).
 - `src/core/`: pure logic (CSV, song checks, Hangul, search, filters, paging, prefs). `src/ui/`: DOM, split into `tabs/`, `sheets/`, `components/`; `app.ts` only wires them. `src/styles/`: one CSS file per part. `public/`: icons, manifest, service worker, `theme.js`.
 - Read `docs/architecture.md` before adding a file: it says where a change goes. Its rules are tests (`tests/unit/architecture.test.ts`, `tests/unit/styles.test.ts`).
 - CI: `.github/workflows/tests.yml` runs on every PR and push to `main`.

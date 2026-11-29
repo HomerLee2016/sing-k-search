@@ -1,0 +1,134 @@
+# Data principles
+
+Rules for `data/songs.csv`, `data/artists.csv` and `data/aliases.csv`, so any thread or person edits the song list the
+same way. The file formats are in `README.md`; this page is the *why* and the *how*. Based on PRs 20, 22, 23 and 26,
+issue 27 and `docs/ky-outstanding.md`.
+
+**Golden rules:** never invent a number; never guess when unsure (list it for Homer); never add a second row for a song
+that is already there.
+
+## 1. Sources and ownership
+
+- Song numbers come from Namu Wiki pages (CC BY-NC-SA 2.0 KR) that Homer saves as HTML and uploads. Cloud tools are
+  blocked by the site's bot check, so do not try to fetch them. Which TJ and KY ranges are in is listed in `README.md`
+  ("Song list sources"); Homer says which pages are still to come.
+- `data/songs.csv` is Homer's file. Do not add required columns without asking.
+- TJ and KY are different catalogues. A TJ page gives TJ-numbered rows; a KY page only *fills* the `ky` of a row that
+  already exists. A KY song with no match is **appended as a KY-only row** (no TJ number). Homer merges those
+  duplicates later by hand (put the KY number on the TJ row, delete the KY-only row). Titles on TJ pages have no spaces.
+- Each KY batch gets a section in `docs/ky-outstanding.md`: the page, what did not match, what clashed.
+
+## 2. Song identity
+
+- A song's id is its TJ number, else its KY number: `TJ007000`, `KY012345` (six digits; longer is kept whole).
+  Tidying a title or an artist never changes an id. Saves and open counts live in `localStorage` (`sing-k:v1`) by id.
+- Adding a TJ number to a KY-only row changes its id. `createIdResolver` (`src/core/song-ids.ts`) rewrites the old
+  KY id on load. Old saves stored by title + artist are moved once on load (title first, then the artist as it was
+  before the tidy). An id that matches nothing is kept, not dropped.
+- Export / import use **numbers** per machine, never ids, so files survive any data change.
+- Same title + artist twice, or the same number twice on one machine, fails `data/songs.csv has no mistakes`.
+
+## 3. Artist rules
+
+**Names (`songs.csv`)**
+- One main display name per artist. `(Feat. X)`, `(Duet With X)`, `(With X)` leave the artist and go to the song's
+  `aliases` column (still searchable).
+- Variants that differ only by case, spacing or punctuation use the most common spelling in the file.
+- `한글(English)` becomes the Hangul name when that artist exists alone.
+- A member shown with a group (`이기광(비스트)`) is left alone.
+- If the tidy would make a song repeat, keep the old artist.
+
+**Countries (`artists.csv`, `artist,country`)**
+- The country is data, never a guess in the app. A song's own `country` column overrides its artist.
+- A credit with several artists (`A,B`, `A & B`, `A feat. B`): if all known members share a country, use it; if they
+  differ, **KR > JP > HK > TW > CN > Global** (first listed among globals). The code does this (`creditCountry`).
+- Blank = unknown = Global, shown only under All countries. Fill a country only when you are about 90% sure.
+- TJ writes Chinese titles in Simplified, so the script alone cannot tell TW, HK and CN. Use the artist, not the script.
+- Rows under a comment header in `artists.csv` were inferred from TJ number ranges and may be a few percent wrong.
+
+**Aliases (`aliases.csv`, `names,related`)**
+- `names`: every spelling of one artist (Hangul, English, old and new names, Traditional/Simplified). A name sits on
+  one line only. `related`: members or units; the group lists their songs, not the other way round.
+- Add a line when you meet an artist written two ways. The test checks the file and names the line.
+
+## 4. How not to duplicate when adding songs
+
+Do this for every new song, in order. Matching is by **title + mapped artist**, never by number alone.
+
+1. **Normalise the title**: ignore case, spaces, punctuation and brackets (`Hello (Remix)` ~ `HELLO REMIX`). Keep
+   version markers like `PART2`, `1998`, `Remix` in mind: they may be a different song.
+2. **Map the artist to an existing artist first** (compare artists as a sorted *set*, with spaces removed). Look in `aliases.csv` and `artists.csv`, then try: reordered duos
+   (`임철우,김학래` = `김학래,임철우`), romanisation (`Park Hyo Shin` = `박효신`), Traditional vs Simplified, case and
+   width, `한글(English)`, feat/duet text, a group written with its member.
+3. **Search the song list** for the normalised title under that artist (and under its aliases). Also look at rows
+   with the same title and a *different* artist spelling: that is usually the same song.
+4. **One match:** fill only the missing `tj` or `ky` on that row. Never overwrite a number that is already there.
+5. **No match:** append a new row, using the existing artist's spelling (not the source page's). Leave unknown
+   numbers empty.
+6. **Anything unclear:** do not guess. Add it to a list for Homer (section 5).
+7. Run `npm run test:coverage` (the data tests catch repeated rows and numbers) and say how many rows were
+   filled, appended and listed.
+
+**What went wrong in PR 22 (learn from it).** The KY matching compared the artist as written, so a reordered duo
+did not match and got appended as a KY-only row. Seven such pairs are now in `songs.csv` (TJ row, then the KY-only twin):
+
+| Title | TJ row artist (TJ) | KY-only row artist (KY) |
+|---|---|---|
+| 내가 | 김학래,임철우 (229) | 임철우,김학래 (1146) |
+| 너만을느끼며 | 손지창,김민종 (1124) | 김민종,손지창 (1426) |
+| 사랑하는이에게 | 박은옥,정태춘 (1658) | 정태춘,박은옥 (1682) |
+| 사랑의대화 | 조갑경,이정석 (134) | 이정석,조갑경 (901) |
+| 비오는날의수채화 | 강인원,권인하,김현식 (212) | 강인원,김현식,권인하 (894) |
+| 난바람넌눈물 | 백미현,신현대 (575) | 신현대,백미현 (827) |
+| 보고픈 그대얼굴 | 백미현,신현대 (17949) | 신현대,백미현 (2009) |
+
+Fix: compare the **set** of artists (split on `,` `&` `/` `;`, sort, then compare), and normalise spaces inside names too.
+The same trap shows up inside TJ pages: `李玟` vs `李 玟`, `JK김동욱` vs `JK 김동욱`, `Groovy Room` vs `GroovyRoom`. Check these
+before appending anything from a new page (20001~30000 included). Homer merges the seven pairs above by hand, unless he asks otherwise.
+
+## 5. Conflicts and data issues
+
+Default for all of these: **do not auto-fill, list it, let Homer decide.** List them in a GitHub issue like
+[#27](https://github.com/HomerLee2016/sing-k-search/issues/27): a table of code, title, artist and the reason, with the
+same table in `docs/ky-outstanding.md`. Homer picks per line: put the code on a row, add a KY-only row, or drop it.
+
+| Situation | What to do |
+|---|---|
+| Same KY (or TJ) listed for two songs on the source page | Fill neither. List both lines. |
+| Row would get a second code on the same machine | Keep the existing code. List the new one. |
+| Source song matches several rows (same title, many artists, e.g. `가곡`) | Fill none. List it. |
+| Title + artist already on another row, so a new row would repeat | Do not add a row. Mention it in the doc. |
+| Typo or odd spelling on the source page | Do not "fix" silently. Keep the page's text or list it; never change a number. |
+| Placeholder rows (`-` title and artist) | Skip. Count them in the batch summary. |
+| `Medley Intro` slots | Skip. Count them in the batch summary. |
+| Unknown country | Leave blank. |
+
+## 6. Process principles
+
+- **One PR per batch** of changes (fewer reviews). List the issues it closes, one `Closes #N` per line.
+- **Wait for green CI** before calling a PR ready (PR 16 was merged before CI finished and broke `main`).
+- Run `typecheck`, `test:coverage`, `build`, `playwright` in that order, and report every result.
+- **UI changes:** screenshots at 390px (light and dark) plus desktop, shown in the chat, never committed. Keep
+  `docs/uiux.md` current in the same PR.
+- **No CI changes** for now (the repo may go private, with smaller free runners).
+- **Be honest about guesses.** Say "unverified" for anything from memory (countries, aliases) and ask Homer to skim.
+- Never invent song numbers. A bad row must fail `data/songs.csv has no mistakes` with its line number.
+
+## Known gaps
+
+Where these rules and the code or scripts differ today (nothing was changed to fix them):
+
+1. **No matching script is in the repo.** PR 22 did the KY matching with a throwaway script. `scripts/` has only the
+   readings tools, so section 4 is done by hand or by a new one-off script each time.
+2. **The duplicate test is narrower than step 1.** `parseSongs` only flags the same title + artist after NFKC and
+   lower-casing; it does not ignore spaces, punctuation or brackets, so `Hello (Remix)` and `HELLO REMIX` pass as two songs.
+3. **Nothing checks artist spelling.** A new artist variant (reordered duo, romanisation, Traditional/Simplified)
+   passes CI and creates a duplicate artist on the Artists tab. Only `aliases.csv` links names, by hand.
+4. **Blank country shows no flag, not a Global flag.** The rule is "blank = Global", but the app shows an empty slot
+   (`row-flag.ts`) and only lists these songs under All countries. `ZZ` rows in `artists.csv` fall under Other.
+5. **Credits ranking uses only listed artists.** A duo with one unlisted member takes the listed member's country,
+   which may be wrong. `artistMembers` also splits on `x` and `with`, which can split a real name.
+6. **KY-only rows are never auto-merged.** Until Homer merges them by hand, a song can appear twice (once with TJ,
+   once with KY). There is no list of likely pairs apart from the "Same title in list" column of `ky-outstanding.md`.
+7. **Remaining TJ pages** are not yet in; the README source list says which ranges are done.
+8. **`data/artists.csv` mixes hand-checked and inferred rows**, with no column saying which is which.
