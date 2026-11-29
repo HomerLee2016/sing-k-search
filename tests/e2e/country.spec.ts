@@ -74,6 +74,19 @@ test('every row shows a flag, Korea included, while the list is mixed; an unknow
   await expect(page.locator('[data-results] .row-flag')).toHaveCount(0); // the whole list is Japan
 });
 
+test('every country shows its own flag on its row, in every list that draws flags', async ({ page }) => {
+  await page.goto('./');
+  const cases: [string, string][] = [['Flower', 'Korea'], ['Z Idol', 'Japan'], ['Z Hello Beijing', 'China'], ['Z Love song', 'Hong Kong'], ['Z Sunny day', 'Taiwan'], ['Z Yesterday', 'Other']];
+  for (const [title, country] of cases) {
+    await typeSearch(page, title);
+    const flag = page.locator('[data-results] .row', { hasText: title }).locator('.row-flag');
+    await expect(flag).toHaveAccessibleName(country);
+    await expect(flag.locator('svg.flag')).toBeVisible();
+    const box = (await flag.boundingBox())!;
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([17, 12]); // the same size for every country
+  }
+});
+
 test('Artists rows have a flag in the same place, and the artist names line up', async ({ page }) => {
   await page.goto('./#/artists');
   const flags = page.locator('[data-artists] .row-flag');
