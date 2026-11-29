@@ -1,11 +1,14 @@
-// Export and import of Saved songs: the kebab menu on the Saved tab, and one sheet for both jobs.
+// Export and import of Saved songs: the kebab menu on the Saved tab (src/ui/tabs/saved.ts), and one sheet for both jobs.
 // The logic is in src/core/transfer.ts. This file reads the chosen file, draws the result and saves the download.
 // Everything a file or paste holds is treated as untrusted: only numbers are used, and all text drawn is escaped.
 
-import type { Prefs } from '../core/prefs';
-import { MACHINE_LABEL, MACHINES, type Machine, type Song } from '../core/songs';
-import { buildExport, exportFileName, importNumbers, MAX_IMPORT_CHARS, parseExportFile, parseNumberList, TOO_BIG, type ParsedImport } from '../core/transfer';
-import { icon } from './icons';
+import type { Prefs } from '../../core/prefs';
+import { MACHINE_LABEL, MACHINES, type Machine, type Song } from '../../core/songs';
+import { buildExport, exportFileName, importNumbers, MAX_IMPORT_CHARS, parseExportFile, parseNumberList, TOO_BIG, type ParsedImport } from '../../core/transfer';
+import { moveFocus } from '../components/popup';
+import { closeOnBackdrop, sheetHead } from '../components/sheet';
+import { escape as text } from '../html';
+import { icon } from '../icons';
 
 type Kind = 'export' | 'import';
 type Mode = 'file' | 'list';
@@ -33,22 +36,10 @@ export interface TransferDeps {
 /** How many unknown numbers an import result lists before "and N more". */
 const SHOW_UNKNOWN = 6;
 
-const text = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-
-/** The kebab button and its dropdown, to put at the end of a row on the Saved tab. */
-export function savedMenuHtml(): string {
-  return `<div class="menu-wrap" data-menu>
-    <button type="button" class="icon-button" data-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="saved-menu" aria-label="More actions">${icon('more')}</button>
-    <div class="menu" id="saved-menu" role="menu" aria-label="Saved actions" hidden>
-      <button type="button" role="menuitem" data-transfer="export">${icon('download')}<span>Export</span></button>
-      <button type="button" role="menuitem" data-transfer="import">${icon('upload')}<span>Import</span></button>
-    </div>
-  </div>`;
-}
-
 export function createTransfer(deps: TransferDeps): { handle(target: Element): boolean } {
   const { content, sheet, prefs } = deps;
   let state: State = { kind: 'export', machine: 'tj', mode: 'file', text: '' };
+  closeOnBackdrop(sheet);
 
   const menu = () => content.querySelector<HTMLElement>('[data-menu]');
   const menuButton = () => content.querySelector<HTMLButtonElement>('[data-menu-button]');
@@ -71,17 +62,13 @@ export function createTransfer(deps: TransferDeps): { handle(target: Element): b
   });
   document.addEventListener('keydown', (event) => {
     if (!isMenuOpen()) return;
-    const list = items();
-    const at = list.indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'Escape') {
       event.preventDefault();
       setMenu(false, 'button');
     } else if (event.key === 'Tab') {
       setMenu(false);
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+    } else if (moveFocus(items(), event.key, true)) {
       event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 : (at + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
-      list[next]?.focus();
     }
   });
 
@@ -104,10 +91,7 @@ export function createTransfer(deps: TransferDeps): { handle(target: Element): b
       segments('tm-mode', exporting ? 'Export as' : 'Import from', [{ id: 'file', label: 'File' }, { id: 'list', label: exporting ? 'Numbers' : 'Paste' }], state.mode),
     ].join('');
     sheet.innerHTML = `
-      <div class="sheet-head">
-        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
-        <h2 id="transfer-title">${exporting ? 'Export Saved' : 'Import to Saved'}</h2><span></span>
-      </div>
+      ${sheetHead(`<h2 id="transfer-title">${exporting ? 'Export Saved' : 'Import to Saved'}</h2><span></span>`)}
       <div class="sheet-body">
         <div class="picks">${picks}</div>
         ${exporting ? exportBody() : importBody()}

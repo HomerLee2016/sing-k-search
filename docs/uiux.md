@@ -6,12 +6,8 @@ The history of *why* the app looks and behaves as it does, so it can be reviewed
 
 Every item says where it lives, so this file never claims more than the code does.
 
-- **[main]**: merged.
-- **[PR #6]**: open, paging, sorting, filter, text size.
-- **[PR #8]**: open, faster first load, loading and error screens.
-- **[PR saved-transfer]**: open, Export / Import on the Saved tab.
-- **[PR country]**: open, country button, flags, `data/artists.csv`.
-- **[search WIP]**: agreed with the owner, being built in the search thread. Not a promise of final behaviour. Update this file when it merges.
+- **[main]**: merged. (Paging #6, first load #8, search #10 and #13, Export / Import #15, artist modal #14, country #16 and #17 are all on main.)
+- **[refactor PR]**: open, the code split described in [`docs/architecture.md`](architecture.md). No screen changes.
 
 When a PR merges, change its tag to **[main]**.
 
@@ -23,7 +19,7 @@ When a PR merges, change its tag to **[main]**.
 | **Little text, one screen** [main]. The number you need is the biggest thing. No section headings over lists. | The owner's rule. Reading is slow in a bar. | Before adding a label, ask whether the screen already says it. |
 | **No external links** [main]. No `target="_blank"`, no raw file links. The issues address in the disclaimer is plain text. | A link can take someone out of the app with no way back. | Keep it plain text and check the "No dead ends" list in `ui-principles.md`. |
 | **Nothing leaves the phone** [main]. Saved songs, Top counts, recent searches and settings are in `localStorage`. | No account, no server, works offline. | Any new setting goes through `src/core/prefs.ts` and gets a test. |
-| **Colours and sizes from tokens** [main]. Only the variables at the top of `src/styles.css`. | One place to change; both themes stay in step. | No raw colours in rules or markup. |
+| **Colours and sizes from tokens** [main]. Only the variables in `src/styles/01-tokens.css`. | One place to change; both themes stay in step. | No raw colours in rules or markup. |
 
 ## 2. Song number display [main]
 
@@ -38,10 +34,10 @@ When a PR merges, change its tag to **[main]**.
 - The search box sits under the header and stays on screen. Search is live; the keyboard's Search key only hides the keyboard, and touching the list hides it too, so more rows fit.
 - Query types supported today: English title, Korean title or alias, half-typed Hangul (`기ㅊ`), first consonants (초성, `ㄱㅊ`), romanized Korean (`gicha`), a song number, and several words in any order across title, artist and aliases. Substring matching works (`utterf` finds Butterfly).
 - Recent searches show as chips only when the box is empty.
-- **Sound-based search [PR search-sounds]:** a sound-alike spelling finds the same song (Bingsu = Bingsoo, Gangnam = Kangnam; Hangul is also read as it sounds, 신라 = silla). First letters in Latin work (`bn` for 봄날, `blg` for Boys Like Girls). Artists with a common surname are found by any usual spelling (Lee / Yi / Rhee, Park / Bak, Kim / Gim). Real text matches rank above sound-alike ones, so a looser match never beats an exact one. No screen changed: same search box, same list.
+- **Sound-based search [main]:** a sound-alike spelling finds the same song (Bingsu = Bingsoo, Gangnam = Kangnam; Hangul is also read as it sounds, 신라 = silla). First letters in Latin work (`bn` for 봄날, `blg` for Boys Like Girls). Artists with a common surname are found by any usual spelling (Lee / Yi / Rhee, Park / Bak, Kim / Gim). Real text matches rank above sound-alike ones, so a looser match never beats an exact one. No screen changed: same search box, same list.
   - **Why folded keys, not a variants list:** one key per field keeps the index small. Letters that people swap (g/k, b/p, d/t, r/l, u/o, c/j, h dropped, a doubled letter counts once) share one letter. Half a word still matches the start of the whole word, which keeps narrowing as you type correct.
   - **Honest cost:** building the search keys takes roughly 3x longer (measured 143 ms to 550 ms for 60,000 songs on a fast machine, so a few seconds on a slow phone, built in the background). The proper fix is to build the keys when the site is built. Not done yet.
-- **More ways to type [PR search-readings]:** no screen changed. Kana by romaji (`sakura` finds さくら and サクラ; both Hepburn `shi, tsu` and Kunrei `si, tu` spellings, and either kana script finds the other). Chinese characters by Mandarin pinyin (`chenyixun`, first letters `cyx`), Cantonese (Jyutping and a Yale-like spelling, so `chanyikseon` and `cys`), the Korean reading (진혁신, and 초성 of it), and the Simplified or Traditional form (爱 finds 愛 and the reverse). A short list of Japanese surnames finds 高梨 and 小鳥遊 by `takanashi` or by each other. When a search finds nothing, a word that is one slip from a word in the song list is tried (`saranng`, 사량해요), with no message on screen.
+- **More ways to type [main]:** no screen changed. Kana by romaji (`sakura` finds さくら and サクラ; both Hepburn `shi, tsu` and Kunrei `si, tu` spellings, and either kana script finds the other). Chinese characters by Mandarin pinyin (`chenyixun`, first letters `cyx`), Cantonese (Jyutping and a Yale-like spelling, so `chanyikseon` and `cys`), the Korean reading (진혁신, and 초성 of it), and the Simplified or Traditional form (爱 finds 愛 and the reverse). A short list of Japanese surnames finds 高梨 and 小鳥遊 by `takanashi` or by each other. When a search finds nothing, a word that is one slip from a word in the song list is tried (`saranng`, 사량해요), with no message on screen.
   - **Why build-time readings:** the per-character table is cut when the site is built to the 2,700 characters the songs use (76 KB, about 25 KB compressed, loaded with the search worker). The full table (18,000 characters, 324 KB) stays in the repo as `data/hanzi-readings.tsv` and is never downloaded by users.
   - **Why no kanji readings:** kanji readings depend on the name, not the character, so only the short surname list is used; add a line in `src/core/names.ts` for more.
   - **Honest limits:** a character with several readings uses the first one; a name can be read wrong. The `aliases` column fixes one song. The first typo fix after opening the app builds a word list, about 0.4 s here and likely a few seconds on a slow phone, in the worker, and only when a search finds nothing.
@@ -49,7 +45,7 @@ When a PR merges, change its tag to **[main]**.
   - **Not done, and why:** prebuilding the keys when the site is built. The prebuilt keys measured 1.1 to 1.5 MB compressed, as big as the song list, to save a few seconds of background work. **Idea parked:** answer English-letter searches from the plain text at once, then refresh when stage two is ready; try the app on a real phone first.
 - **Lesson:** the UI only talks to a `SearchClient` (query and how many results in, song places and a match count out) [main, #8]. Paging, sorting and the UI never need to change when the search algorithm is improved. Keep it that way.
 
-## 4. Paging [PR #6]
+## 4. Paging [main]
 
 - **Page size follows the window height.** Rows per page = what fits between the header and the pager, kept between 5 and 20, fallback 10. Measured values: 9 rows on a 390x844 phone and a 1280x800 desktop, 6 on a 360x640 phone.
   - **Why:** the owner's "one screen, no scrolling" rule, on every screen size. A fixed 10 would scroll on small phones and waste space on tall ones.
@@ -64,7 +60,7 @@ When a PR merges, change its tag to **[main]**.
 - **One screen.** The pager sticks just above the bottom nav.
   - **Owner feedback:** on a short desktop window the pager slid under the bottom nav ("Overflow here"). Fixed by making it sticky and adding a short-window test.
 
-## 5. Sort, filter and their alignment [PR #6]
+## 5. Sort, filter and their alignment [main]
 
 - **Sort** applies to every list (Search, Saved, Top, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Top keeps each song's real rank when sorted. Each tab remembers its sort.
 - **Sort icon.** The owner asked for an icon so people know the row is for sorting.
@@ -75,7 +71,7 @@ When a PR merges, change its tag to **[main]**.
   2. "No need for a frame, align with sort": the funnel is frameless like the sort icon. When active it turns the accent colour with a soft background.
   - **Lesson:** controls that belong together share a column, a width and a style. Add a test that measures alignment; the eye notices a few pixels.
 
-## 6. Artists tab [PR #6]
+## 6. Artists tab [main]
 
 - Its own search box on top (Hangul, half-typed, 초성 or romanized), with the sort row below it: **A-Z** or **Songs** (song count).
 - **Same structure as Search.** Search row, then sort row, with the sort icon's column left of the box (empty here, since artists have no funnel filter). Box and sort switch start at the same edge as on Search. Owner feedback: "sort and filter in 1 line, align with the Search tab". Covered by an alignment test.
@@ -86,10 +82,10 @@ When a PR merges, change its tag to **[main]**.
   - "Same artist" on the song sheet still goes to Search with that artist.
   - **Dropped:** the slide-back animation from PR #11's follow-up idea; the owner no longer wants it because there is no tab switch.
 
-## 7. Settings [main + PR #6]
+## 7. Settings [main]
 
 - **Appearance** [main]: Light / Dark / Device (default) as icon + text radio cards. Saved in `localStorage`; `public/theme.js` applies it before first paint so the page never flashes the wrong theme.
-- **Text size** [PR #6]: Small / Medium / Large as icon + text radio cards, the same style as Appearance (owner's request). Default Medium.
+- **Text size** [main]: Small / Medium / Large as icon + text radio cards, the same style as Appearance (owner's request). Default Medium.
   - Scales every text size together (Small x0.9, Large x1.2) through one `--scale` variable. The keypad digits keep their size. Applied before first paint. Changing it re-fits the rows per page.
   - **Lesson:** a test checks that Large text does not overflow the width and the bottom nav stays visible. Large text is where layouts break first.
 - **Sheets open from the bottom** [main]. Settings and the song sheet are bottom sheets on phones and centred cards on desktop (`ui-principles.md`, Controls), so one thumb reaches the close button and the choices.
@@ -98,7 +94,7 @@ When a PR merges, change its tag to **[main]**.
 - **Disclaimer** [main]: the last thing in Settings, and the first thing in the README under the title. Short, plain text, no links. It says the app is unofficial, numbers come from community sources (Namu Wiki, CC BY-NC-SA 2.0 KR) and may be wrong, and how to ask for a correction.
   - **Why there:** it is needed but not needed on every visit. The README is where a reader or rights holder looks first; Settings is where an app user expects "about" text. It never sits on the search screen.
 
-## 7b. Saved: Export and Import [PR saved-transfer]
+## 7b. Saved: Export and Import [main]
 
 - **Kebab menu on the Saved tab.** A three-dot button at the end of the sort row opens a small dropdown with **Export** and **Import** (owner's spec). On an empty Saved tab the button sits alone at the right, because Import must work with nothing saved. It is a real menu: `aria-haspopup`, `aria-expanded`, arrow keys, Home / End, Escape and a tap elsewhere close it, focus goes to the first item on open and back to the button on close.
   - **Why a menu, not two buttons:** the one-screen rule. Two rare actions should not cost a row. The sort row took the button by giving its buttons less side padding and tucking the kebab 4px closer; it still fits 360px at Large text (a test measures it).
@@ -114,7 +110,7 @@ When a PR merges, change its tag to **[main]**.
 - **Offline, no links.** The download is a Blob made on the phone; nothing is fetched and there is no visible file link. The saved list in `localStorage` keeps its format (`sing-k:v1`, ids by title + artist).
 - **Lesson:** a result that can be missed (a toast) is wrong for an import, because a dialog covers toasts. The status lives inside the sheet.
 
-## 8. Loading and error screens [PR #8]
+## 8. Loading and error screens [main]
 
 - The song list is its own file, fetched at startup and saved for offline use. While it loads, a centred spinner shows (it is in `index.html`, so it appears before any JS runs).
 - If the list cannot load: "Can't load songs" and a **Try again** button. No technical text.
@@ -125,17 +121,18 @@ When a PR merges, change its tag to **[main]**.
 
 The owner calls "the app must not feel laggy" a **MUST**.
 
-- **[PR #8]** First list on screen about 2.8x faster on a 60k list (Pixel 7 emulation, 4x CPU: 3.6 s to 1.3 s). App JS is 22 KB instead of 2.4 MB. Search ranks only the rows shown, typing narrows earlier matches, and a pause of 120 ms is used only once a search takes over 40 ms.
+- **[main]** First list on screen about 2.8x faster on a 60k list (Pixel 7 emulation, 4x CPU: 3.6 s to 1.3 s). App JS is 22 KB instead of 2.4 MB. Search ranks only the rows shown, typing narrows earlier matches, and a pause of 120 ms is used only once a search takes over 40 ms.
   - **Honest limit:** typing at once right after load is slower than before until the search keys finish building. A list of 8 MB (about 200k songs) is **not solved**; the real fix is a Web Worker or splitting the data.
   - **Lesson from the PR:** earlier keystroke numbers were wrong because they did not wait for the results. Measure the time until the list shows the new results.
-- **[search WIP]** Agreed rules:
+- **[main]** Agreed rules:
   - Search runs off the main thread (a Web Worker) so typing never freezes.
   - If results are slow, show a **rotating refresh icon at the right end inside the search bar**, not over the song list, so the previous results stay visible. Stale answers are dropped, so the list always matches the last thing typed.
   - A prebuilt n-gram index (about 2.3 MB extra download) is skipped for now; the delay of plain searching is acceptable to the owner.
+- **Known cost [main]:** the artist modal searches one artist's songs on the page, so the page bundle includes the search code again (page JS 63.8 KB, 24.8 KB compressed; the build warns about it). Loading it only when the modal opens would win that back; not done in the refactor PR because it changes timing.
 - **Rule for all future UI work:** a slow operation must never blank or block the screen. Keep the old content, show a small indicator, then swap.
 
 
-## 10. Country button and flags [PR country]
+## 10. Country button and flags [main]
 
 - **One list, a country per song.** The country is data, never a guess in the app. `data/artists.csv` (`artist,country`) sets it for every song of an artist; the optional `country` column in `songs.csv` overrides it for one song. Empty = unknown.
   - **Why not one file per country:** the search Worker already holds the whole list, so filtering is as fast as loading a smaller file; split files make hand edits, the duplicate check and offline caching harder. Owner agreed (the thread's proposal).
@@ -151,7 +148,12 @@ The owner calls "the app must not feel laggy" a **MUST**.
 - **Not done:** the dropdown does not open by itself on first launch (the proposal said it would). It would sit over every first screen and every existing test; the default is All countries, so nothing is hidden. Say if you want it.
 - **Lesson:** `#` starts a comment in the CSV files, so an artist whose name starts with `#` cannot be listed (three were left unknown).
 
-## 11. Review checklist for any UI change
+## 11. Code layout [refactor PR]
+
+- **One file per tab, sheet and shared piece; one CSS file per part.** `src/ui/app.ts` had grown to 758 lines in one function, and every feature PR (artist modal, country button) edited it in many places, so parallel work kept conflicting. The country PR's `.menu` class clashed with the Saved menu's (#17). The split and its rules are in [`docs/architecture.md`](architecture.md). No screen changed.
+- **Lesson:** a shared component (song list, search row, sheet head) is cheaper than a third copy. Name CSS classes after their component; a unit test now fails on a class styled from two files.
+
+## 12. Review checklist for any UI change
 
 Run through this before opening the PR, and put the screenshots in the thread (never commit them).
 
@@ -163,11 +165,11 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 6. **Accessibility:** touch targets at least 40px (44px on touch screens), labels on icon-only buttons, focus kept after an action, `aria-live` for toasts, reduced motion respected.
 7. **Waiting and errors:** is there a visible state for slow and failed? Is the previous content kept while loading?
 8. **No dead ends:** you can reach Search from every screen and sheet; no external links.
-9. **Reusable:** does it use the shared pager, tokens and prefs instead of a copy?
+9. **Reusable:** does it use the shared pager, components (`src/ui/components/`), tokens and prefs instead of a copy?
 10. **Screenshots:** wait for animations and transitions to finish before capturing (sheets fade in), or the shot shows a half-transparent screen that is not a bug.
 11. **Tests:** a Playwright test for every new screen, sheet or way to do a job, on phone and desktop.
 
-## 12. Open questions
+## 13. Open questions
 
 - More filters than "has a number on this machine"?
 - Whether the sort row should move into a menu if a smaller phone starts to scroll (first raised in PR #6; the owner has not asked for it).

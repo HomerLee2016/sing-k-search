@@ -1,0 +1,13 @@
+/* Bigger targets on touch screens, and motion only when the phone allows it. Last, so it can adjust the files above. */
+@media (pointer: coarse) {
+  .sorts-row .lead, .artist-search .lead { width: 44px; }
+  .segments button { min-height: 40px; }
+  .icon-button { width: 44px; height: 44px; }
+  .text-button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sheet[open] { animation: sheet-in 0.25s ease-out; }
+  .toast { animation: fade-in 0.2s ease-out; }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+  @keyframes fade-in { from { opacity: 0; } }
+}
