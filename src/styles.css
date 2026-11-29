@@ -283,11 +283,11 @@ html:has(dialog[open]) { overflow: hidden; }
 .flag { width: 26px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); flex: none; }
 .row-flag { display: inline-block; vertical-align: -2px; margin-right: 5px; line-height: 0; }
 .row-flag .flag { width: 17px; height: 12px; border-radius: 2px; }
-.menu {
+.country-menu {
   position: fixed; z-index: 30; margin: 0; padding: 6px; list-style: none; min-width: 200px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 8px 28px var(--shadow);
 }
-.menu[hidden] { display: none; }
-.menu li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: var(--text-m); cursor: pointer; }
-.menu li:hover, .menu li:focus-visible { background: var(--soft); outline: none; }
-.menu li[aria-selected='true'] { color: var(--accent); font-weight: 600; }
+.country-menu[hidden] { display: none; }
+.country-menu li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: var(--text-m); cursor: pointer; }
+.country-menu li:hover, .country-menu li:focus-visible { background: var(--soft); outline: none; }
+.country-menu li[aria-selected='true'] { color: var(--accent); font-weight: 600; }

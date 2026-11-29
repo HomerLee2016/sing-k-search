@@ -132,7 +132,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     <dialog class="sheet artist-sheet" id="artist-sheet" aria-labelledby="artist-sheet-title"></dialog>
     <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title"></dialog>
     <dialog class="sheet" id="transfer-sheet" aria-labelledby="transfer-title"></dialog>
-    <ul class="menu" role="listbox" aria-label="Country" data-country-menu hidden>
+    <ul class="country-menu" role="listbox" aria-label="Country" data-country-menu hidden>
       ${COUNTRY_CHOICES.map((choice) => `<li role="option" tabindex="-1" data-country-choice="${choice}" aria-selected="${prefs.country === choice}">${flag(choice)}<span>${COUNTRY_NAME[choice]}</span></li>`).join('')}
     </ul>
     <div class="toast" role="status" aria-live="polite" hidden></div>`;
