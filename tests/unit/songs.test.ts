@@ -11,8 +11,8 @@ describe('parseSongs', () => {
     expect(list.errors).toEqual([]);
     expect(list.notice).toBe('Sample numbers');
     expect(list.songs).toEqual([
-      { id: songId('봄날', 'BTS'), title: '봄날', artist: 'BTS', tj: '12345', ky: '54321', aliases: ['Spring Day', 'bom nal'] },
-      { id: songId('Gee', '소녀시대'), title: 'Gee', artist: '소녀시대', tj: '', ky: '4321', aliases: [] },
+      { id: songId('봄날', 'BTS'), title: '봄날', artist: 'BTS', tj: '12345', ky: '54321', aliases: ['Spring Day', 'bom nal'], country: '' },
+      { id: songId('Gee', '소녀시대'), title: 'Gee', artist: '소녀시대', tj: '', ky: '4321', aliases: [], country: '' },
     ]);
   });
 
@@ -21,7 +21,7 @@ describe('parseSongs', () => {
   });
 
   it('needs the header row first', () => {
-    expect(parseSongs('').errors).toEqual([`The first row must be the header: ${HEADER}`]);
+    expect(parseSongs('').errors).toEqual([`The first row must be the header: ${HEADER} (and optionally ,country)`]);
     expect(parseSongs('name,singer\nA,B').errors).toHaveLength(1);
     expect(parseSongs('Title,Artist,TJ,KY,Aliases\nA,B,1,,').songs).toHaveLength(1);
   });
@@ -55,12 +55,34 @@ describe('parseSongs', () => {
       'Line 8: "Good" by One is already on line 2.',
       'Line 9: tj 100 is already used on line 2.',
       'Line 10: ky 200 is already used on line 2.',
-      'Line 11: has 6 fields, expected 5. Put a title with a comma in "double quotes".',
+      'Line 11: country "b" must be two capital letters, like KR or JP.',
     ]);
   });
 
   it('treats the same title and artist as a twin regardless of case or width', () => {
     expect(songId('Gee', 'SNSD')).toBe(songId('ＧＥＥ', 'snsd'));
+  });
+});
+
+describe('the optional country column', () => {
+  it('reads a country, with or without the header column', () => {
+    const list = parseSongs(`${HEADER},country\nA,B,1,,,JP\nC,D,2,,,`);
+    expect(list.errors).toEqual([]);
+    expect(list.songs.map((song) => song.country)).toEqual(['JP', '']);
+    expect(parseSongs(`${HEADER}\nA,B,1,,`).songs[0].country).toBe('');
+    expect(loadSongs(`${HEADER},country\nA,B,1,,,TW\n`).songs[0].country).toBe('TW');
+  });
+
+  it('names the line of a bad country code', () => {
+    const list = parseSongs(`${HEADER},country\nA,B,1,,,jp\nC,D,2,,,Japan`);
+    expect(list.errors).toEqual([
+      'Line 2: country "jp" must be two capital letters, like KR or JP.',
+      'Line 3: country "Japan" must be two capital letters, like KR or JP.',
+    ]);
+  });
+
+  it('allows seven fields at most', () => {
+    expect(parseSongs(`${HEADER},country\nA,B,1,,,JP,x`).errors[0]).toContain('expected at most 6');
   });
 });
 

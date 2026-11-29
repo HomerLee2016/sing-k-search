@@ -1,6 +1,7 @@
 // What the app remembers on this phone: machine, theme, text size, saved songs and recent searches.
 // Stored in localStorage; every read and write survives a blocked or full storage.
 
+import { COUNTRY_CHOICES, type CountryChoice } from './countries';
 import type { Machine } from './songs';
 
 export type Theme = 'light' | 'dark' | 'device';
@@ -18,6 +19,8 @@ export interface Prefs {
   machine: Machine;
   theme: Theme;
   textSize: TextSize;
+  /** The country button: `all` shows every country. */
+  country: CountryChoice;
   /** Song ids, newest saved first. */
   saved: string[];
   recent: string[];
@@ -25,7 +28,7 @@ export interface Prefs {
   opens: Record<string, number>;
 }
 
-export const DEFAULT_PREFS: Prefs = { machine: 'tj', theme: 'device', textSize: 'medium', saved: [], recent: [], opens: {} };
+export const DEFAULT_PREFS: Prefs = { machine: 'tj', theme: 'device', textSize: 'medium', country: 'all', saved: [], recent: [], opens: {} };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -50,6 +53,7 @@ export function loadPrefs(storage: StorageLike | undefined): Prefs {
       machine: raw.machine === 'ky' ? 'ky' : 'tj',
       theme: THEMES.includes(raw.theme as Theme) ? (raw.theme as Theme) : DEFAULT_PREFS.theme,
       textSize: TEXT_SIZES.includes(raw.textSize as TextSize) ? (raw.textSize as TextSize) : DEFAULT_PREFS.textSize,
+      country: COUNTRY_CHOICES.includes(raw.country as CountryChoice) ? (raw.country as CountryChoice) : DEFAULT_PREFS.country,
       saved: strings(raw.saved),
       recent: strings(raw.recent).slice(0, MAX_RECENT),
       opens: counts(raw.opens),

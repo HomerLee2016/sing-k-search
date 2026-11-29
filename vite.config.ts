@@ -12,9 +12,12 @@ export default defineConfig({
   // assetsInlineLimit 0: data/songs.csv always stays its own file (never a data: URL inside the code), even when it is small.
   build: { target: 'es2022', assetsInlineLimit: 0 },
   // Browser tests build with a small fixed song list (SONGS_CSV), so they do not change when data/songs.csv grows.
-  resolve: process.env.SONGS_CSV
-    ? { alias: [{ find: /^.*data\/songs\.csv\?url$/, replacement: `${resolve(process.env.SONGS_CSV)}?url` }] }
-    : {},
+  resolve: {
+    alias: [
+      ...(process.env.SONGS_CSV ? [{ find: /^.*data\/songs\.csv\?url$/, replacement: `${resolve(process.env.SONGS_CSV)}?url` }] : []),
+      ...(process.env.ARTISTS_CSV ? [{ find: /^.*data\/artists\.csv\?url$/, replacement: `${resolve(process.env.ARTISTS_CSV)}?url` }] : []),
+    ],
+  },
   test: {
     include: ['tests/unit/**/*.test.ts'],
     coverage: {

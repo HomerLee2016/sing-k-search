@@ -40,6 +40,15 @@ Rules:
 - A comment `# notice: your text` shows that text in a small box at the top of the app. Delete the line to hide it.
 - Same title + artist twice, or the same number twice on one machine, is an error.
 
+### Countries
+
+The flag button filters by country. Two places set it:
+
+- [`data/artists.csv`](data/artists.csv): `artist,country`, one line per artist, e.g. `YOASOBI,JP`. The artist must be written exactly as in `songs.csv` (case and width are ignored). Use a two-letter code: `KR`, `JP`, `CN`, `HK`, `TW`; any other code (`US`, `GB`, `PH`...) shows under Other.
+- An optional sixth column `country` in `songs.csv` (header `title,artist,tj,ky,aliases,country`) for one song that differs from its artist, e.g. a Korean artist's Japanese-language song.
+
+Leave it empty when you do not know: those songs show under All countries only. A bad code or a repeated artist fails the test `data/artists.csv has no mistakes` with its line number.
+
 If a row is wrong, the unit test `data/songs.csv has no mistakes` fails and names the line, for example `Line 12: tj "3l874" must be digits only (up to 7).`
 
 ## Song list sources

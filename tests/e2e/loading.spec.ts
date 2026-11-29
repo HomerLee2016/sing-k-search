@@ -10,7 +10,7 @@ test('the song list is its own file, not part of the app code', async ({ page })
   });
   await page.goto('./');
   await expect(rows(page).first()).toBeVisible();
-  const songs = files.find((file) => file.url.endsWith('.csv'));
+  const songs = files.find((file) => file.url.endsWith('.csv') && file.body.includes('Take the train'));
   const code = files.find((file) => file.url.endsWith('.js'));
   expect(songs?.body).toContain('Take the train');
   expect(code?.body).not.toContain('Take the train');

@@ -1,0 +1,80 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { artistKey, assignCountries, choiceOf, COUNTRY_CHOICES, COUNTRY_NAME, inCountry, onlyCountry, parseArtists } from '../../src/core/countries';
+import { parseSongs, type Song } from '../../src/core/songs';
+
+const song = (artist: string, country = ''): Song => ({ id: artist, title: 'T', artist, tj: '1', ky: '', aliases: [], country });
+
+describe('parseArtists', () => {
+  it('reads artist and country, ignoring comments', () => {
+    const list = parseArtists('# note\nartist,country\nIU,KR\n"Hello, World",JP\n');
+    expect(list.errors).toEqual([]);
+    expect(list.countries.get(artistKey('iu'))).toBe('KR');
+    expect(list.countries.get(artistKey('Hello, World'))).toBe('JP');
+  });
+
+  it('needs the header first', () => {
+    expect(parseArtists('').errors).toEqual(['The first row must be the header: artist,country']);
+    expect(parseArtists('name,country\nIU,KR').errors).toHaveLength(1);
+  });
+
+  it('reports a broken quote', () => {
+    expect(parseArtists('artist,country\n"IU,KR').errors).toEqual(['Line 2: a quote (") is opened but never closed']);
+  });
+
+  it('lists every mistake with its line and leaves the row out', () => {
+    const list = parseArtists('artist,country\nGood,KR\n,KR\nBad,Korea\ngood,JP\nToo,many,KR\nMissing');
+    expect(list.errors).toEqual([
+      'Line 3: artist is empty.',
+      'Line 4: country "Korea" must be two capital letters, like KR or JP.',
+      'Line 5: good is already on line 2.',
+      'Line 6: has 3 fields, expected 2. Put an artist with a comma in "double quotes".',
+      'Line 7: has 1 fields, expected 2. Put an artist with a comma in "double quotes".',
+    ]);
+    expect([...list.countries.keys()]).toEqual(['good']);
+  });
+});
+
+describe('assignCountries', () => {
+  it('uses the song own country first, then the artist, else empty', () => {
+    const songs = [song('IU'), song('IU', 'JP'), song('Nobody')];
+    assignCountries(songs, parseArtists('artist,country\nＩＵ,KR').countries);
+    expect(songs.map((item) => item.country)).toEqual(['KR', 'JP', '']);
+  });
+});
+
+describe('choices', () => {
+  it('puts the five named countries under their own entry and the rest under other', () => {
+    expect(choiceOf('HK')).toBe('HK');
+    expect(choiceOf('US')).toBe('other');
+    expect(choiceOf('')).toBe('');
+  });
+
+  it('keeps every song for all, and only matching songs for a country', () => {
+    const songs = [song('a', 'KR'), song('b', 'TW'), song('c', 'US'), song('d')];
+    expect(onlyCountry(songs, 'all')).toBe(songs);
+    expect(onlyCountry(songs, 'TW').map((item) => item.artist)).toEqual(['b']);
+    expect(onlyCountry(songs, 'other').map((item) => item.artist)).toEqual(['c']);
+    expect(inCountry(songs[3], 'all')).toBe(true);
+    expect(inCountry(songs[3], 'KR')).toBe(false);
+  });
+
+  it('names every choice', () => {
+    for (const choice of COUNTRY_CHOICES) expect(COUNTRY_NAME[choice]).toBeTruthy();
+  });
+});
+
+describe('data/artists.csv', () => {
+  // Fails CI when a hand edit breaks the artist list. The message names the line to fix.
+  it('has no mistakes', () => {
+    const list = parseArtists(readFileSync('data/artists.csv', 'utf8'));
+    expect(list.errors).toEqual([]);
+    expect(list.countries.size).toBeGreaterThan(0);
+  });
+
+  it('only names artists that have songs', () => {
+    const artists = new Set(parseSongs(readFileSync('data/songs.csv', 'utf8')).songs.map((item) => artistKey(item.artist)));
+    const unused = [...parseArtists(readFileSync('data/artists.csv', 'utf8')).countries.keys()].filter((key) => !artists.has(key));
+    expect(unused.slice(0, 5)).toEqual([]);
+  });
+});

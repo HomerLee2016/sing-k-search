@@ -24,7 +24,7 @@ export default defineConfig({
     // Tests run against a production build of the app with a small fixed song list (tests/fixtures/songs.csv),
     // so the tests do not change when data/songs.csv grows.
     command: 'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
-    env: { SONGS_CSV: 'tests/fixtures/songs.csv' },
+    env: { SONGS_CSV: 'tests/fixtures/songs.csv', ARTISTS_CSV: 'tests/fixtures/artists.csv' },
     port: PORT,
     reuseExistingServer: false,
   },

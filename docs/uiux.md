@@ -10,6 +10,7 @@ Every item says where it lives, so this file never claims more than the code doe
 - **[PR #6]**: open, paging, sorting, filter, text size.
 - **[PR #8]**: open, faster first load, loading and error screens.
 - **[PR saved-transfer]**: open, Export / Import on the Saved tab.
+- **[PR country]**: open, country button, flags, `data/artists.csv`.
 - **[search WIP]**: agreed with the owner, being built in the search thread. Not a promise of final behaviour. Update this file when it merges.
 
 When a PR merges, change its tag to **[main]**.
@@ -133,7 +134,24 @@ The owner calls "the app must not feel laggy" a **MUST**.
   - A prebuilt n-gram index (about 2.3 MB extra download) is skipped for now; the delay of plain searching is acceptable to the owner.
 - **Rule for all future UI work:** a slow operation must never blank or block the screen. Keep the old content, show a small indicator, then swap.
 
-## 10. Review checklist for any UI change
+
+## 10. Country button and flags [PR country]
+
+- **One list, a country per song.** The country is data, never a guess in the app. `data/artists.csv` (`artist,country`) sets it for every song of an artist; the optional `country` column in `songs.csv` overrides it for one song. Empty = unknown.
+  - **Why not one file per country:** the search Worker already holds the whole list, so filtering is as fast as loading a smaller file; split files make hand edits, the duplicate check and offline caching harder. Owner agreed (the thread's proposal).
+  - **Why an artist list:** about 19k artists against 60k songs, and fixing one artist is one line. The first draft of it was filled from my own knowledge of the biggest Latin and Han names plus script rules (kana = JP, Hangul = KR); roughly 4,000 small artists are still unknown. The owner reviews and edits it.
+- **Button:** a flag only, at the right of the search box on the Search tab and on the Artists tab (same row, same 40px column). Tap opens a list of `flag + name`: All countries (globe, no filter, the default), Korea, Japan, China, Hong Kong, Taiwan, Other. Owner decision: the globe means no filter. Remembered in `sing-k:v1`.
+  - **Other** holds every code without its own entry (Philippines, Indonesia, US, UK...) and has its own grey tag, so it is never mistaken for the globe.
+  - **Songs with no known country** show only under All countries.
+  - **Saved and Top** are not filtered: they have no button, so a hidden setting would look like missing songs. They show flags like the mixed Search list.
+- **Flags are small SVGs drawn in the app** (`src/ui/flags.ts`), not emoji: Windows Chrome and some iPhones do not draw flag emoji. Owner asked for Hong Kong and Taiwan as their own flags and suggested a Samoa fallback for phones that cannot draw the Taiwan emoji; drawn flags make a fallback unnecessary, and Samoa's flag would be wrong for Taiwanese songs.
+- **Rows:** a 17px flag before the artist, only for a known country other than Korea, and only while the list mixes countries (All countries, Saved, Top). Korean rows stay as they were, so the phone rows keep their width.
+- **List:** a floating menu under the button, closes on a pick, a tap outside or Escape; arrow keys and Enter work. It is a menu because the owner asked for a dropdown; the earlier rule "no dropdowns for fixed choices" is for two or three choices.
+- **Cost:** with a country chosen the search asks the Worker for every match, as the "has a number" filter already does, and filters on the page. A list per country for Artists is made the first time it is needed.
+- **Not done:** the dropdown does not open by itself on first launch (the proposal said it would). It would sit over every first screen and every existing test; the default is All countries, so nothing is hidden. Say if you want it.
+- **Lesson:** `#` starts a comment in the CSV files, so an artist whose name starts with `#` cannot be listed (three were left unknown).
+
+## 11. Review checklist for any UI change
 
 Run through this before opening the PR, and put the screenshots in the thread (never commit them).
 
@@ -149,9 +167,10 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 10. **Screenshots:** wait for animations and transitions to finish before capturing (sheets fade in), or the shot shows a half-transparent screen that is not a bug.
 11. **Tests:** a Playwright test for every new screen, sheet or way to do a job, on phone and desktop.
 
-## 11. Open questions
+## 12. Open questions
 
 - More filters than "has a number on this machine"?
 - Whether the sort row should move into a menu if a smaller phone starts to scroll (first raised in PR #6; the owner has not asked for it).
 - Should Settings open from the top, near the gear, instead of as a bottom sheet? (First raised in PR #6. Today both sheets are bottom sheets, a rule in `ui-principles.md`.)
+- Should Western pop (US, GB) get its own entry in the country list, instead of sitting under Other?
 - Real-phone speed test after the search work, to decide on the Web Worker, split data or an index.
