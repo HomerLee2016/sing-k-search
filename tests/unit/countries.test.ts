@@ -58,10 +58,19 @@ describe('credits with several artists', () => {
     expect(creditCountry('IU & 아이유', countries)).toBe('KR');
     expect(creditCountry('周杰伦,陈奕迅', new Map([['周杰伦', 'TW'], ['陈奕迅', 'TW']]))).toBe('TW');
   });
-  it('keeps the artist\'s own entry first, and leaves different countries or unknown artists empty', () => {
+  it('keeps the artist\'s own entry first and leaves unknown artists empty', () => {
     expect(creditCountry('周杰伦', countries)).toBe('TW');
-    expect(creditCountry('周杰伦,陈奕迅', countries)).toBe('');
     expect(creditCountry('Nobody,Else', countries)).toBe('');
+  });
+  it('ranks different countries KR, JP, HK, TW, CN, then global (first listed)', () => {
+    const all = new Map([['a', 'KR'], ['b', 'JP'], ['c', 'HK'], ['d', 'TW'], ['e', 'CN'], ['f', 'US'], ['g', 'GB']]);
+    expect(creditCountry('b,a', all)).toBe('KR');
+    expect(creditCountry('d,b', all)).toBe('JP');
+    expect(creditCountry('d,c', all)).toBe('HK');
+    expect(creditCountry('e,d', all)).toBe('TW');
+    expect(creditCountry('f,e', all)).toBe('CN');
+    expect(creditCountry('f,g', all)).toBe('US');
+    expect(creditCountry('g,f', all)).toBe('GB');
   });
 });
 
