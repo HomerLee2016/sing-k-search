@@ -21,8 +21,10 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
   ],
   webServer: {
-    // Tests run against the production build, the same files that get deployed. CI builds in an earlier step.
-    command: process.env.CI ? 'npm run preview' : 'npm run build && npm run preview',
+    // Tests run against a production build of the app with a small fixed song list (tests/fixtures/songs.csv),
+    // so the tests do not change when data/songs.csv grows.
+    command: 'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
+    env: { SONGS_CSV: 'tests/fixtures/songs.csv' },
     port: PORT,
     reuseExistingServer: false,
   },

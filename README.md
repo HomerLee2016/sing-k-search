@@ -40,6 +40,10 @@ Rules:
 
 If a row is wrong, the unit test `data/songs.csv has no mistakes` fails and names the line, for example `Line 12: tj "3l874" must be digits only (up to 7).`
 
+## Song list sources
+
+Songs 1 to 9999 on TJ come from the Namu Wiki page "TJ미디어/노래방 수록 목록" (https://namu.wiki/w/TJ미디어/노래방 수록 목록), licensed CC BY-NC-SA 2.0 KR. Those rows have a TJ number and no KY number. Titles are written as on that page (no spaces).
+
 ## Run it locally
 
 Needs Node 22.
@@ -69,7 +73,7 @@ npx playwright test                       # browser tests on a phone and a deskt
 - `src/core/`: CSV reader, song checks, Hangul helpers, search, saved settings. No DOM; fully unit tested.
 - `src/ui/`: the screens (search, saved, song sheet, settings) in plain TypeScript.
 - `public/`: icons, web manifest, offline service worker, `theme.js` (sets light/dark before first paint).
-- `tests/unit/`: Vitest. `tests/e2e/`: Playwright.
+- `tests/unit/`: Vitest. `tests/e2e/`: Playwright. `tests/fixtures/songs.csv`: the small fixed song list the Playwright tests build with, so they do not change when `data/songs.csv` grows.
 - `docs/ui/`: UI rules for this app.
 
 ## Hosting (GitHub Pages, free)
