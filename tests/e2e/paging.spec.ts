@@ -128,3 +128,37 @@ test('the pager stays above the bottom nav on a short window', async ({ page }) 
   expect(bar!.y + bar!.height).toBeLessThanOrEqual(nav!.y + 1);
   await expect(next(page)).toBeInViewport();
 });
+
+test('Large text re-fits the page: fewer rows, and the pager still sits above the nav', async ({ page }) => {
+  // Tall enough that Medium is well above the smallest page (5 rows).
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 900 });
+  await page.goto('./');
+  const medium = await rows(page).count();
+  await press(page.getByRole('button', { name: 'Settings' }));
+  await press(page.locator('#settings-sheet').getByRole('radio', { name: 'Large' }));
+  await expect.poll(() => rows(page).count()).toBeLessThan(medium);
+  await press(page.locator('#settings-sheet').getByRole('button', { name: 'Close' }));
+  const nav = await page.locator('.nav').boundingBox();
+  const list = await page.locator('[data-results]').boundingBox();
+  const bar = await pager(page).boundingBox();
+  expect(list!.y + list!.height).toBeLessThanOrEqual(bar!.y + 1);
+  expect(bar!.y + bar!.height).toBeLessThanOrEqual(nav!.y + 1);
+});
+
+test('a search with many matches pages through the worker answer, and a sort covers every match', async ({ page }) => {
+  await page.goto('./');
+  await typeSearch(page, '아이유');
+  const size = await rows(page).count();
+  const first = await titles(page);
+  await press(next(page));
+  await expect.poll(async () => (await titles(page))[0]).not.toBe(first[0]);
+  expect((await titles(page)).length).toBeGreaterThan(0);
+
+  const sort = page.getByRole('group', { name: 'Sort by' });
+  await press(sort.getByRole('button', { name: 'Title' }));
+  await expect(sort.getByRole('button', { name: 'Title' })).toHaveAttribute('aria-pressed', 'true');
+  const sorted = await titles(page);
+  expect(sorted).toHaveLength(size);
+  expect(sorted).toEqual([...sorted].sort((a, b) => a.localeCompare(b, ['ko', 'en'], { numeric: true })));
+  await expect(prev(page)).toBeDisabled();
+});

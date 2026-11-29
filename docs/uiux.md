@@ -37,7 +37,7 @@ When a PR merges, change its tag to **[main]**.
 - Query types supported today: English title, Korean title or alias, half-typed Hangul (`기ㅊ`), first consonants (초성, `ㄱㅊ`), romanized Korean (`gicha`), a song number, and several words in any order across title, artist and aliases. Substring matching works (`utterf` finds Butterfly).
 - Recent searches show as chips only when the box is empty.
 - **Planned [search WIP]:** sounds-alike romanization (Bingsu = Bingsoo), Latin first letters (`bn` for 봄날), a small surname table (Lee / Yi / Rhee, Park / Bak), narrowing earlier results as you type. Later PRs: kana, typo fallback, Chinese readings, Traditional / Simplified, a short Japanese surname list. Details and measurements: the search proposal in the project files (not in the repo).
-- **Lesson:** the search is a swappable `SongSearch` (query in, ranked songs out) [PR #6], so paging, sorting and the UI never need to change when the search is improved. Keep it that way.
+- **Lesson:** the UI only talks to a `SearchClient` (query and how many results in, song places and a match count out) [main, #8]. Paging, sorting and the UI never need to change when the search algorithm is improved. Keep it that way.
 
 ## 4. Paging [PR #6]
 
@@ -45,7 +45,9 @@ When a PR merges, change its tag to **[main]**.
   - **Why:** the owner's "one screen, no scrolling" rule, on every screen size. A fixed 10 would scroll on small phones and waste space on tall ones.
 - **Keeps position on resize.** The first row you were looking at stays on the page after a resize or rotation (row 21 on page 3 of 10 becomes page 5 when pages shrink to 5 rows).
 - **No re-measure when the keyboard opens.** The phone keyboard shrinks the window, which would change the page size under the user's fingers. Rotation (a width change) does re-measure.
-  - **Known limit:** the header height is measured once, so a system text-size change mid-session is picked up on the next resize.
+  - **Measured, not assumed:** the row, sort row, pager and header heights are read from the screen on open, on every resize and after a Text size change (they grow with Large text), then it measures once more because the redraw can change them.
+  - **Owner feedback:** "after changing font size, you should recalculate the songs per page". The first version used fixed heights, so Large text left too many rows. Fixed by measuring, with a test that Large text gives fewer rows and the pager stays above the nav.
+- **With the search worker.** The best-match order asks the worker only for the songs up to the page reached; the next page asks for more while the list stays as it is. A sort or the filter needs every match, so it asks for all of them and sorts on the page (remembered, so a redraw does not sort again). Sorting 60,000 songs by title the first time is the slowest case.
 - **Prev / next, not "Show more".** The page stays the same size however far you go and shows where you are ("2 / 12"). The old "Show more" kept growing the DOM. Cost per render is now fixed.
 - **Where you land.** A new query, tab, sort, filter or machine goes to page 1. A star tap keeps the page. A shrinking list lands on the last page.
 - **Accessible.** Labelled region, "Page 2 of 12", disabled ends, focus stays on the control just used.
