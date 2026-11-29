@@ -72,7 +72,7 @@ describe('countries edge cases', () => {
 
 describe('browse edge cases', () => {
   it('groups artists that differ only in case, and keeps the first spelling', () => {
-    expect(artistGroups(songs).find((group) => group.count === 2)).toEqual({ artist: 'BTS', count: 2 });
+    expect(artistGroups(songs).find((group) => group.count === 2)).toEqual({ artist: 'BTS', count: 2, country: expect.any(String) });
   });
   it('Recent ignores opens of songs that are no longer in the list', () => {
     expect(recentSongs(songs, { gone: 99, [songs[0].id]: 1 }, ['gone', songs[0].id]).map((song) => song.title)).toEqual(['Spring day']);

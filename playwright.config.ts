@@ -14,6 +14,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // Each test starts clean; the offline test turns service workers back on.
     serviceWorkers: 'block',
+    // Sheets slide in and out; most tests do not wait for that, so they run without motion. The sheet
+    // animation tests turn motion back on themselves (tests/e2e/browse.spec.ts).
+    reducedMotion: 'reduce',
   },
   projects: [
     // Phone first: the app is built for one hand at a karaoke table.

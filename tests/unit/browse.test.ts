@@ -14,11 +14,15 @@ Other,iu,5,,`);
 describe('artistGroups', () => {
   it('counts songs per artist, ignoring case, Hangul first then A-Z', () => {
     expect(artistGroups(songs)).toEqual([
-      { artist: '소녀시대', count: 1 },
-      { artist: 'aespa', count: 1 },
-      { artist: 'IU', count: 3 },
+      { artist: '소녀시대', count: 1, country: '' },
+      { artist: 'aespa', count: 1, country: '' },
+      { artist: 'IU', count: 3, country: '' },
     ]);
     expect(artistGroups([])).toEqual([]);
+  });
+  it('takes the country from the first song that has one', () => {
+    const mixed = parseSongs('title,artist,tj,ky,aliases,country\nA,Mix,1,,,\nB,Mix,2,,,JP\nC,Mix,3,,,KR').songs;
+    expect(artistGroups(mixed)).toEqual([{ artist: 'Mix', count: 3, country: 'JP' }]);
   });
 });
 
@@ -48,7 +52,7 @@ describe('recentSongs', () => {
 
 describe('artist search uses the song search engine', () => {
   const aliases = parseAliases('names,related\nIU;아이유,aespa').aliases;
-  const groups = [{ artist: '아이유', count: 1 }, { artist: 'aespa', count: 2 }, { artist: '소녀시대', count: 3 }, { artist: 'IU', count: 1 }];
+  const groups = [{ artist: '아이유', count: 1, country: '' }, { artist: 'aespa', count: 2, country: '' }, { artist: '소녀시대', count: 3, country: '' }, { artist: 'IU', count: 1, country: '' }];
   const find = (query: string) => createSearcher(artistEntries(groups), undefined, aliases).search(query, Infinity).positions.map((at) => groups[at].artist);
 
   it('makes one entry per artist', () => {

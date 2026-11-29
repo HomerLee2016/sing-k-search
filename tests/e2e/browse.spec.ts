@@ -131,3 +131,32 @@ test('Artists search is the same smart search as songs: initials, sound-alike sp
   await box.fill('아이우'); // one letter off
   await expect(page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ })).toBeVisible();
 });
+
+test('the artist modal slides down when closed and is only removed once the slide has finished', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./#/artists');
+  await press(page.locator('[data-artist]').first());
+  const sheet = page.locator('#artist-sheet');
+  await expect(sheet).toBeVisible();
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length)).toBe(0); // opening slide done
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toHaveClass(/closing/); // still on screen, sliding
+  await expect(sheet).toHaveJSProperty('open', true);
+  await expect(sheet).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await press(page.locator('[data-artist]').first()); // taps work again right after
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});
+
+test('with reduced motion the artist modal opens and closes without a slide', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/artists');
+  await press(page.locator('[data-artist]').first());
+  const sheet = page.locator('#artist-sheet');
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate((el) => el.getAnimations().length)).toBe(0);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+});

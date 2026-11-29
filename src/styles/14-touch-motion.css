@@ -7,8 +7,22 @@
   .text-button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  dialog.sheet[open] { animation: sheet-in 0.25s ease-out; }
+  /* Sheets slide up from the bottom and slide back down on close (closeSheet in components/sheet.ts adds .closing).
+     Transforms only: the page never widens and nothing under the sheet is reachable meanwhile. */
+  dialog.sheet[open] { animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  dialog.sheet[open]::backdrop { animation: fade-in 0.28s ease-out; }
+  dialog.sheet.closing[open] { animation: sheet-out 0.22s ease-in forwards; }
+  dialog.sheet.closing[open]::backdrop { animation: fade-out 0.22s ease-in forwards; }
   .toast { animation: fade-in 0.2s ease-out; }
-  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+  @keyframes sheet-in { from { transform: translateY(100%); } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
   @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  /* The centred card on wide screens fades and lifts a little instead of crossing the whole screen. */
+  @media (min-width: 700px) {
+    dialog.sheet[open] { animation-name: card-in; }
+    dialog.sheet.closing[open] { animation-name: card-out; }
+    @keyframes card-in { from { transform: translateY(24px); opacity: 0; } }
+    @keyframes card-out { to { transform: translateY(24px); opacity: 0; } }
+  }
 }
