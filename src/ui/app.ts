@@ -1,759 +1,121 @@
-// The whole UI: a sticky header (brand, TJ/KY switch, settings), the search box,
-// the result list, the Saved tab, and two bottom sheets (song, settings).
-// Every long list (search, Saved, Top, Artists) is shown one page at a time by the shared pager.
+// Puts the app together: the shell, the four tabs, the sheets, and the few actions that cross between them.
+// Each part lives in its own file (see docs/architecture.md). Adding a tab, sheet or control should mean a new
+// file plus a line here, not edits inside another part.
 
 import type { Aliases } from '../core/aliases';
-import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
-import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
-import { COUNTRY_CHOICES, COUNTRY_NAME, choiceOf, onlyCountry, type CountryChoice } from '../core/countries';
-import { addOpen, addRecent, loadPrefs, savePrefs, TEXT_SIZES, THEMES, toggleSaved, type Prefs, type TextSize, type Theme } from '../core/prefs';
-import { buildIndex, search as searchSongs } from '../core/search';
-import { compareSongs, listSongs, normalize } from '../core/songlist';
-import { MACHINE_LABEL, MACHINE_NAME, MACHINES, type Machine, type Song, type SongList } from '../core/songs';
-import { flag } from './flags';
-import { icon, type IconName } from './icons';
-import { createPager } from './pager';
+import { addOpen, toggleSaved } from '../core/prefs';
+import type { SongList } from '../core/songs';
+import { mountCountry } from './components/country';
+import { handleRowClick } from './components/song-list';
+import { createToast } from './components/toast';
+import { createApp, type Route } from './context';
+import { createFit, type Fit } from './fit';
 import type { SearchClient } from './search-client';
+import { createArtistSheet } from './sheets/artist';
+import { createSettingsSheet } from './sheets/settings';
+import { createSongSheet } from './sheets/song';
+import { createTransfer } from './sheets/transfer';
+import { mountMachineSwitch, shellHtml, syncShell } from './shell';
+import { createArtistsTab } from './tabs/artists';
+import { createSavedTab } from './tabs/saved';
+import { createSearchTab, searchHeader } from './tabs/search';
+import type { Tab } from './tabs/tab';
+import { createTopTab } from './tabs/top';
 import { applyTextSize, applyTheme, followDevice } from './theme';
-import { createTransfer, savedMenuHtml } from './transfer';
-
-/** A search that takes longer than this shows a spinner in the search box (the list stays as it was). */
-export const BUSY_AFTER_MS = 300;
-
-type Route = 'search' | 'artists' | 'top' | 'saved';
-const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
-
-const SIZE_TILE: Record<TextSize, { label: string; icon: IconName }> = {
-  small: { label: 'Small', icon: 'textSmall' },
-  medium: { label: 'Medium', icon: 'textMedium' },
-  large: { label: 'Large', icon: 'textLarge' },
-};
-
-const THEME_TILE: Record<Theme, { label: string; icon: IconName }> = {
-  light: { label: 'Light', icon: 'sun' },
-  dark: { label: 'Dark', icon: 'moon' },
-  device: { label: 'Device', icon: 'phone' },
-};
-
-function escape(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-}
-
-function storage(): Storage | undefined {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
-}
-
-// Rows per page follow the window height: whatever fits between the header and the pager. The row, sort row and
-// pager heights are measured from the screen (they grow with the text size); these are only the first guess.
-const ROW_HEIGHT = 53; // a row (52px) and its border
-const SORT_ROW = 54; // the sort switch and its margin
-const PAGER_ROW = 62; // the pager and its padding
-const LIST_GAP = 12;
-let fitRows = DEFAULT_PAGE_SIZE;
-const rowsPerPage = () => fitRows;
 
 export function startApp(root: HTMLElement, list: SongList, searcher: SearchClient, aliases?: Aliases): void {
-  const songs = list.songs;
-  const byId = new Map(songs.map((song) => [song.id, song]));
-  // The page refers to a song by its place in the list; ids hold characters HTML cannot keep.
-  const place = new Map(songs.map((song, i) => [song, String(i)]));
-  const fromPlace = (value: string | undefined) => songs[Number(value ?? -1)];
-  // Searching happens in a worker. `shown` is the last answer; it stays on screen until the next one arrives.
-  // It holds the best songs asked for so far (as many as the pages reached), or every match when a sort or filter needs them all.
-  let shown: { query: string; songs: Song[]; total: number } | undefined;
-  let inFlight = false;
-  let wanted: { query: string; limit: number } | undefined;
-  let busyTimer = 0;
-  const prefs: Prefs = loadPrefs(storage());
-  let query = '';
-  let artistQuery = '';
-  let onlyNumbered = false;
-  // One pager per tab, so each tab keeps its own page and sort while you look at another.
-  const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
-  const pager = () => pagers[route()];
-  // The artist modal: one artist's songs, with its own filter box, sort and page. Stays open while you save songs.
-  // Rows per page follow the modal's height: what fits under its head, filter row and sort row, above the pager.
-  const sheetRows = () => {
-    const head = artistSheet.querySelector<HTMLElement>('.sheet-head');
-    const row = artistSheet.querySelector<HTMLElement>('.row');
-    const above = (head?.offsetHeight ?? 52) + 60 + 54 + 60; // head, filter row, sort row, pager and padding
-    return fitPageSize(artistSheet.clientHeight - above, row ? row.offsetHeight + 1 : ROW_HEIGHT);
-  };
-  const sheetPager = createPager(sheetRows);
-  let sheetArtist: { name: string; songs: Song[]; index: ReturnType<typeof buildIndex> } | undefined;
-  let sheetQuery = '';
-  let sheetOnlyNumbered = false;
-  let toastTimer = 0;
-
-  /** The flag-only button at the right of a search box. It opens the country list (see the menu below). */
-  const countryButton = () =>
-    `<button type="button" class="icon-button country" data-country aria-haspopup="listbox" aria-expanded="false" aria-label="Country: ${COUNTRY_NAME[prefs.country]}">${flag(prefs.country)}</button>`;
+  let fit: Fit | undefined;
+  const app = createApp(root, list, () => fit!.rows(), aliases);
+  const { prefs } = app;
 
   applyTheme(prefs.theme);
   applyTextSize(prefs.textSize);
   followDevice(() => prefs.theme);
 
-  root.innerHTML = `
-    <div class="shell">
-      <header class="top">
-        <div class="bar">
-          <a class="brand" href="#/" aria-label="Sing-K home"><span class="brand-mark">${icon('mic')}</span>Sing-K</a>
-          <div class="segments" role="group" aria-label="Karaoke machine" data-machine-switch>
-            ${MACHINES.map((machine) => `<button type="button" data-machine="${machine}" aria-label="${MACHINE_NAME[machine]}">${MACHINE_LABEL[machine]}</button>`).join('')}
-          </div>
-          <button type="button" class="icon-button" data-open-settings aria-label="Settings">${icon('gear')}</button>
-        </div>
-        <div class="search-row" data-search-row>
-        <button type="button" class="icon-button filter" data-filter aria-pressed="false" aria-label="Only songs with a number">${icon('filter')}</button>
-        <form class="search" role="search" data-search-form>
-          ${icon('search')}
-          <label class="visually-hidden" for="q">Search songs</label>
-          <input id="q" type="search" placeholder="Title, artist, 초성 or number" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-          <span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>
-          <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>
-        </form>
-        ${countryButton()}
-        </div>
-      </header>
-      <main class="content" id="content" tabindex="-1"></main>
-    </div>
-    <nav class="nav" aria-label="Main">
-      <div class="nav-inner">
-        <a href="#/" data-nav="search">${icon('search')}<span class="nav-label">Search</span></a>
-        <a href="#/artists" data-nav="artists">${icon('users')}<span class="nav-label">Artists</span></a>
-        <a href="#/top" data-nav="top">${icon('trophy')}<span class="nav-label">Top</span></a>
-        <a href="#/saved" data-nav="saved">${icon('star')}<span class="nav-label">Saved <span class="count" data-saved-count></span></span></a>
-      </div>
-    </nav>
-    <dialog class="sheet" id="song-sheet" aria-labelledby="song-sheet-title"></dialog>
-    <dialog class="sheet artist-sheet" id="artist-sheet" aria-labelledby="artist-sheet-title"></dialog>
-    <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-title"></dialog>
-    <dialog class="sheet" id="transfer-sheet" aria-labelledby="transfer-title"></dialog>
-    <ul class="country-menu" role="listbox" aria-label="Country" data-country-menu hidden>
-      ${COUNTRY_CHOICES.map((choice) => `<li role="option" tabindex="-1" data-country-choice="${choice}" aria-selected="${prefs.country === choice}">${flag(choice)}<span>${COUNTRY_NAME[choice]}</span></li>`).join('')}
-    </ul>
-    <div class="toast" role="status" aria-live="polite" hidden></div>`;
-
+  root.innerHTML = shellHtml(app, searchHeader(app));
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
-  const input = $<HTMLInputElement>('#q');
-  const form = $<HTMLFormElement>('[data-search-form]');
-  const searchRow = $<HTMLElement>('[data-search-row]');
-  const filterButton = $<HTMLButtonElement>('[data-filter]');
-  const clear = $<HTMLButtonElement>('[data-clear]');
-  const busy = $<HTMLElement>('[data-busy]');
   const content = $<HTMLElement>('#content');
-  const songSheet = $<HTMLDialogElement>('#song-sheet');
-  const artistSheet = $<HTMLDialogElement>('#artist-sheet');
-  const settingsSheet = $<HTMLDialogElement>('#settings-sheet');
-  const transferSheet = $<HTMLDialogElement>('#transfer-sheet');
-  const toast = $<HTMLElement>('.toast');
+  fit = createFit(root, content, () => app.render());
 
-  const route = (): Route => ROUTES.find((name) => location.hash === `#/${name}`) ?? 'search';
-  const persist = () => savePrefs(storage(), prefs);
-
-  function showToast(text: string): void {
-    toast.textContent = text;
-    toast.hidden = false;
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => (toast.hidden = true), 1800);
-  }
-
-  function codeCell(song: Song): string {
-    const code = song[prefs.machine];
-    return code ? `<span class="code">${code}</span>` : `<span class="code none" title="No ${MACHINE_LABEL[prefs.machine]} number">—</span>`;
-  }
-
-  /** A small flag before the artist. Only when it tells you something: a known country other than Korea, while the list is not already one country. */
-  function songFlag(song: Song): string {
-    const mixed = prefs.country === 'all' || !['search', 'artists'].includes(route());
-    return mixed && song.country && song.country !== 'KR' ? `<span class="row-flag" role="img" aria-label="${COUNTRY_NAME[choiceOf(song.country) as CountryChoice]}">${flag(song.country)}</span>` : '';
-  }
-
-  function row(song: Song, n: number, ranked = false): string {
-    const saved = prefs.saved.includes(song.id);
-    const name = escape(song.title);
-    const rank = ranked ? `<span class="rank" aria-hidden="true">${n}</span>` : '';
-    return `<li class="row" data-song="${place.get(song)}">
-      <button type="button" class="row-open" data-open aria-label="${ranked ? `${n}. ` : ''}${name} by ${escape(song.artist)}, ${MACHINE_LABEL[prefs.machine]} ${song[prefs.machine] || 'no number'}">
-        ${rank}<span class="row-main"><span class="row-title">${name}</span><span class="row-sub">${songFlag(song)}${escape(song.artist)}</span></span>
-        ${codeCell(song)}
-      </button>
-      <button type="button" class="icon-button star" data-star aria-pressed="${saved}" aria-label="${saved ? 'Remove' : 'Save'} ${name}">${icon('star')}</button>
-    </li>`;
-  }
-
-  /** How song lists can be ordered. `first` is the tab's own order (best match, saved order, most opened). */
-  const songSorts = (first: string): SortOption<Song>[] => [
-    { id: 'first', label: first },
-    { id: 'title', label: 'Title', compare: compareSongs },
-    { id: 'artist', label: 'Artist', compare: bySongArtist },
-    { id: 'number', label: 'No.', compare: bySongNumber(prefs.machine) },
-  ];
-
-  /** One page of songs. `key` names the list, so a new query, tab, sort or machine starts at page 1.
-   * `total` is for a list loaded only as far as the reader has gone (the best matches in order). */
-  function songList(items: Song[], key: string, label: string, first: string, ranked = false, total = items.length, after = ''): string {
-    const own = pager();
-    const page = own.show(`${key}:${prefs.machine}`, items, songSorts(first), total);
-    const rank = new Map(items.map((song, i) => [song, i + 1]));
-    const rows = page.items.map((song) => row(song, (ranked ? rank.get(song) : 0) as number, ranked)).join('');
-    return `${own.tools(after)}<ul class="list" data-results aria-label="${label}">${rows}</ul>${own.bar(page)}`;
-  }
-
-  function notices(): string {
-    const notice = list.notice ? `<p class="notice" data-notice>${escape(list.notice)}</p>` : '';
-    const errors = list.errors.length
-      ? `<p class="notice error" data-data-errors>Song list has ${list.errors.length} problem(s): ${escape(list.errors.slice(0, 3).join(' '))}</p>`
-      : '';
-    return notice + errors;
-  }
-
-  /** The filter button: leave out songs without a number on the selected machine. Remembered, so a redraw does not filter (and sort) again. */
-  let matchMemo: { from: Song[]; machine: Machine; country: CountryChoice; numbered: boolean; out: Song[] } | undefined;
-  function matching(found: Song[]): Song[] {
-    if (!onlyNumbered && prefs.country === 'all') return found;
-    if (matchMemo && matchMemo.from === found && matchMemo.machine === prefs.machine && matchMemo.country === prefs.country && matchMemo.numbered === onlyNumbered) return matchMemo.out;
-    const inCountry = onlyCountry(found, prefs.country);
-    matchMemo = { from: found, machine: prefs.machine, country: prefs.country, numbered: onlyNumbered, out: onlyNumbered ? withNumber(inCountry, prefs.machine) : inCountry };
-    return matchMemo.out;
-  }
-
-  /** The best-match order needs only the songs up to the page reached. A sort or the filter needs every match. */
-  const everything = () => onlyNumbered || prefs.country !== 'all' || !['', 'first'].includes(pagers.search.sort());
-  const wantLimit = () => (everything() ? Infinity : Math.max(pagers.search.want(), rowsPerPage()));
-  /** True when the answer on hand holds what the page needs. Until then the list stays as it was. */
-  const ready = () => !shown || (shown.query === query && shown.songs.length >= Math.min(wantLimit(), shown.total));
-
-  function allSongsView(): string {
-    const label = `All songs (${songs.length})`;
-    const key = `search:${onlyNumbered}:${prefs.country}:`;
-    if (everything()) return songList(matching(songs), key, label, 'A–Z');
-    return songList(listSongs(songs, wantLimit()).songs, key, label, 'A–Z', false, songs.length);
-  }
-
-  function searchView(): string {
-    if (query.trim() === '') {
-      const recent = prefs.recent.length
-        ? `<div class="chips" aria-label="Recent searches">${prefs.recent.map((text) => `<button type="button" class="chip" data-recent="${escape(text)}">${escape(text)}</button>`).join('')}<button type="button" class="icon-button chip-clear" data-clear-recent aria-label="Clear recent searches">${icon('close')}</button></div>`
-        : '';
-      return notices() + recent + allSongsView();
-    }
-    // While the next answer is on its way, the last one stays on screen.
-    if (!shown) return allSongsView();
-    if (shown.total === 0) {
-      return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
-    }
-    const found = matching(shown.songs);
-    const count = everything() ? found.length : shown.total;
-    if (count === 0) return `<div class="empty" data-no-results><h2>No match</h2><p>Try fewer letters, or 초성 like ㄱㅊ.</p></div>`;
-    return songList(found, `search:${onlyNumbered}:${prefs.country}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
-  }
-
-  const savedSongs = () => prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
-
-  function savedView(): string {
-    const items = savedSongs();
-    if (items.length === 0) {
-      // Import must work with nothing saved, so the menu gets a row of its own here.
-      return `<div class="sorts-row menu-only">${savedMenuHtml()}</div><div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
-    }
-    return songList(items, 'saved', `Saved songs (${items.length})`, 'Saved', false, items.length, savedMenuHtml());
-  }
-
-  // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
-  // One list of artists per country choice, made the first time it is needed.
-  const artistsByCountry = new Map<CountryChoice, ArtistGroup[]>();
-  const allArtists = (): ArtistGroup[] => {
-    let groups = artistsByCountry.get(prefs.country);
-    if (!groups) artistsByCountry.set(prefs.country, (groups = artistGroups(onlyCountry(songs, prefs.country))));
-    return groups;
+  const search = createSearchTab(app, searcher, content);
+  const transfer = createTransfer({ content, sheet: $<HTMLDialogElement>('#transfer-sheet'), prefs, songs: app.songs, savedSongs: app.savedSongs, changed: () => (app.persist(), app.render()) });
+  const tabs: Record<Route, Tab> = {
+    search,
+    artists: createArtistsTab(app, content),
+    top: createTopTab(app),
+    saved: createSavedTab(app, transfer),
   };
-  const ARTIST_SORTS: SortOption<ArtistGroup>[] = [
-    { id: 'name', label: 'A–Z', compare: byArtistName },
-    { id: 'count', label: 'Songs', compare: byArtistSongs },
-  ];
+  const tab = () => tabs[app.route()];
+  const songSheet = createSongSheet(app, $<HTMLDialogElement>('#song-sheet'));
+  const artistSheet = createArtistSheet(app, $<HTMLDialogElement>('#artist-sheet'));
+  const settingsSheet = createSettingsSheet(app, $<HTMLDialogElement>('#settings-sheet'));
+  const country = mountCountry(app, () => {
+    search.pager.reset();
+    tabs.artists.pager.reset();
+    if (app.route() === 'search') search.refresh();
+    app.render();
+  });
 
-  function artistList(): string {
-    const groups = filterArtists(allArtists(), artistQuery, aliases);
-    const page = pagers.artists.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
-    if (groups.length === 0) return `<div class="empty" data-no-artists><h2>No artist</h2><p>Try fewer letters, or 초성 like ㅇㅇㅇ.</p></div>`;
-    return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
-      .map(
-        (group) => `<li class="row"><button type="button" class="row-open" data-artist="${escape(group.artist)}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
-          <span class="row-main"><span class="row-title">${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
-      )
-      .join('')}</ul>${pagers.artists.bar(page)}`;
-  }
-
-  function artistsView(): string {
-    const list = artistList();
-    // Same structure as the Search tab: a search row, then the sort row. The lead column keeps the box and the sort switch on one edge.
-    return `<div class="search-row artist-search"><span class="lead" aria-hidden="true"></span>
-      <form class="search" role="search" data-artist-form>
-        ${icon('search')}
-        <label class="visually-hidden" for="aq">Search artists</label>
-        <input id="aq" type="search" value="${escape(artistQuery)}" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-      </form>
-      ${countryButton()}
-    </div>
-    ${pagers.artists.tools()}
-    <div data-artist-list>${list}</div>`;
-  }
-
-  // Ranking: the songs you open most on this phone.
-  function topView(): string {
-    const items = topSongs(songs, prefs.opens);
-    if (items.length === 0) {
-      return `<div class="empty" data-top-empty>${icon('trophy')}<h2>No top songs yet</h2><p>Songs you open most rank here.</p></div>`;
+  app.render = () => {
+    search.sync();
+    country.sync();
+    const html = tab().view();
+    if (html !== undefined) {
+      content.innerHTML = html;
+      content.dataset.query = search.answered();
     }
-    return songList(items, 'top', `Top songs (${items.length})`, 'Top', true);
-  }
-
-  const VIEWS: Record<Route, () => string> = { search: searchView, artists: artistsView, top: topView, saved: savedView };
-
-  function render(): void {
-    const current = route();
-    searchRow.hidden = current !== 'search';
-    filterButton.setAttribute('aria-pressed', String(onlyNumbered));
-    root.querySelectorAll<HTMLElement>('[data-country-menu] [data-country-choice]').forEach((option) => {
-      option.setAttribute('aria-selected', String(option.dataset.countryChoice === prefs.country));
-    });
-    clear.hidden = query === '';
-    const waiting = current === 'search' && query.trim() !== '' && !ready();
-    if (waiting) {
-      // The page asked for songs the last answer does not hold (the next page, or a sort): ask, and keep the list as it is meanwhile.
-      if (!inFlight && !wanted) requestSearch();
-    } else {
-      content.innerHTML = VIEWS[current]();
-      content.dataset.query = query.trim() === '' ? query : (shown?.query ?? ''); // the query the list on screen answers; lets tests wait for the search
-    }
-    root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
-      if (link.dataset.nav === current) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
-    root.querySelectorAll<HTMLButtonElement>('[data-machine]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.machine === prefs.machine));
-    });
-    const count = $<HTMLElement>('[data-saved-count]');
-    count.textContent = String(prefs.saved.filter((id) => byId.has(id)).length);
-    count.hidden = count.textContent === '0';
-  }
-
-  // One question to the worker at a time. If more keys are typed meanwhile, only the newest is asked next.
-  function ask(): void {
-    if (inFlight || !wanted) return;
-    const { query: asked, limit: askedLimit } = wanted;
-    wanted = undefined;
-    inFlight = true;
-    void searcher.search(asked, askedLimit).then((answer) => {
-      inFlight = false;
-      shown = { query: asked, songs: answer.positions.map((at) => songs[at]), total: answer.total };
-      if (wanted) ask();
-      else {
-        window.clearTimeout(busyTimer);
-        busy.hidden = true;
-      }
-      render();
-    });
-  }
-
-  function requestSearch(): void {
-    if (query.trim() === '') {
-      wanted = undefined;
-      window.clearTimeout(busyTimer);
-      busy.hidden = true;
-      render();
-      return;
-    }
-    wanted = { query, limit: wantLimit() };
-    window.clearTimeout(busyTimer);
-    busyTimer = window.setTimeout(() => (busy.hidden = false), BUSY_AFTER_MS);
-    ask();
-  }
-
-  function setQuery(text: string): void {
-    query = text;
-    input.value = text;
-    clear.hidden = text === '';
-    pagers.search.reset();
-    requestSearch();
-    window.scrollTo({ top: 0 });
-  }
-
-  function showArtist(artist: string): void {
-    if (route() !== 'search') location.hash = '#/';
-    setQuery(artist);
-  }
-
-  // Artist modal: tap an artist, then pick several songs without leaving the Artists tab.
-  function artistSheetList(): string {
-    const all = sheetQuery.trim() ? searchSongs(sheetArtist!.index, sheetQuery) : sheetArtist!.songs;
-    const items = sheetOnlyNumbered ? withNumber(all, prefs.machine) : all;
-    const page = sheetPager.show(`${sheetArtist!.name}:${sheetQuery}:${sheetOnlyNumbered}:${prefs.machine}`, items, songSorts('A–Z'));
-    const rows = page.items.map((song) => row(song, 0)).join('');
-    const body = items.length ? `<ul class="list" data-sheet-results aria-label="${escape(sheetArtist!.name)} songs (${items.length})">${rows}</ul>` : `<div class="empty"><h2>No song</h2></div>`;
-    return `${sheetPager.tools()}${body}${sheetPager.bar(page)}`;
-  }
-
-  function fillArtistSheet(): void {
-    artistSheet.innerHTML = `
-      <div class="sheet-head">
-        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
-        <h2 id="artist-sheet-title">${escape(sheetArtist!.name)}</h2>
-      </div>
-      <div class="sheet-list">
-        <div class="search-row">
-          <button type="button" class="icon-button filter" data-sheet-filter aria-pressed="${sheetOnlyNumbered}" aria-label="Only songs with a number">${icon('filter')}</button>
-          <form class="search" role="search" data-sheet-form>
-            ${icon('search')}
-            <label class="visually-hidden" for="sq">Search ${escape(sheetArtist!.name)} songs</label>
-            <input id="sq" type="search" value="${escape(sheetQuery)}" placeholder="Title, 초성 or number" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-          </form>
-        </div>
-        <div data-sheet-body>${artistSheetList()}</div>
-      </div>`;
-  }
-
-  function openArtist(name: string): void {
-    const songsOf = songs.filter((song) => normalize(song.artist) === normalize(name));
-    sheetArtist = { name, songs: songsOf, index: buildIndex(songsOf) };
-    sheetQuery = '';
-    sheetPager.reset();
-    fillArtistSheet();
-    artistSheet.showModal();
-    fillArtistSheet(); // again, now that the modal has a height to fit rows to
-  }
-
-  const redrawArtistSheet = () => {
-    artistSheet.querySelector('[data-sheet-body]')!.innerHTML = artistSheetList();
+    syncShell(app);
   };
-
-  artistSheet.addEventListener('input', (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    sheetQuery = event.target.value;
-    sheetPager.reset();
-    redrawArtistSheet();
-  });
-  artistSheet.addEventListener('submit', (event) => {
-    event.preventDefault();
-    artistSheet.querySelector('input')?.blur();
-  });
-  artistSheet.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement;
-    const songEl = target.closest<HTMLElement>('[data-song]');
-    const song = songEl ? fromPlace(songEl.dataset.song) : undefined;
-    if (song && target.closest('[data-star]')) {
-      toggleStar(song);
-      render();
-      redrawArtistSheet();
-    } else if (song && target.closest('[data-open]')) {
-      openSong(song);
-    } else if (target.closest('[data-sheet-filter]')) {
-      sheetOnlyNumbered = !sheetOnlyNumbered;
-      sheetPager.reset();
-      artistSheet.querySelector('[data-sheet-filter]')!.setAttribute('aria-pressed', String(sheetOnlyNumbered));
-      redrawArtistSheet();
-    } else if (sheetPager.handle(target)) {
-      redrawArtistSheet();
-      sheetPager.focus(artistSheet);
-    }
-  });
-
-  function toggleStar(song: Song): void {
+  app.refit = () => fit!.refit();
+  app.toast = createToast($<HTMLElement>('.toast'));
+  app.toggleStar = (song) => {
     const was = prefs.saved.includes(song.id);
     prefs.saved = toggleSaved(prefs.saved, song.id);
-    persist();
-    showToast(was ? 'Removed from Saved' : 'Saved');
-  }
-
-  function openSong(song: Song): void {
-    if (route() === 'search' && query.trim()) prefs.recent = addRecent(prefs.recent, query);
+    app.persist();
+    app.toast(was ? 'Removed from Saved' : 'Saved');
+  };
+  app.openSong = (song) => {
+    if (app.route() === 'search') search.remember();
     prefs.opens = addOpen(prefs.opens, song.id);
-    persist();
-    fillSongSheet(song);
-    songSheet.showModal();
-  }
+    app.persist();
+    songSheet.open(song);
+  };
+  app.openArtist = (name) => artistSheet.open(name);
+  app.showArtist = (name) => {
+    if (app.route() !== 'search') location.hash = '#/';
+    search.setQuery(name);
+  };
 
-  function keys(code: string): string {
-    const long = code.length > 5 ? ' long' : '';
-    return `<div class="keys${long}" aria-hidden="true">${[...code].map((digit) => `<span class="key">${digit}</span>`).join('')}</div>`;
-  }
+  $<HTMLButtonElement>('[data-open-settings]').addEventListener('click', () => settingsSheet.open());
+  mountMachineSwitch(app, () => app.render());
 
-  function fillSongSheet(song: Song): void {
-    const machine = prefs.machine;
-    const other: Machine = machine === 'tj' ? 'ky' : 'tj';
-    const code = song[machine];
-    const saved = prefs.saved.includes(song.id);
-    songSheet.dataset.song = place.get(song);
-    songSheet.innerHTML = `
-      <div class="sheet-head">
-        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
-        <span></span><span></span>
-      </div>
-      <div class="sheet-body">
-        <p class="song-title" id="song-sheet-title">${escape(song.title)}</p>
-        <p class="song-artist">${escape(song.artist)}</p>
-        ${song.aliases.length ? `<p class="song-aliases">${escape(song.aliases.join(' · '))}</p>` : ''}
-        <div class="big-code" data-big-code>
-          <div class="big-code-label">${MACHINE_LABEL[machine]}</div>
-          ${code ? `${keys(code)}<span class="visually-hidden">${code}</span>` : `<div class="none">No ${MACHINE_LABEL[machine]} number</div>`}
-        </div>
-        <div class="other-code"><span>${MACHINE_LABEL[other]}</span><strong>${song[other] || '—'}</strong></div>
-        <div class="sheet-actions">
-          <button type="button" class="button${saved ? '' : ' primary'}" data-sheet-star aria-pressed="${saved}">${icon('star')}<span>${saved ? 'Saved' : 'Save'}</span></button>
-          <button type="button" class="button" data-by-artist>${icon('user')}<span>Same artist</span></button>
-        </div>
-      </div>`;
-  }
-
-  function fillSettings(): void {
-    settingsSheet.innerHTML = `
-      <div class="sheet-head">
-        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
-        <h2 id="settings-title">Settings</h2><span></span>
-      </div>
-      <div class="sheet-body">
-        <span class="field-label" id="theme-label">Appearance</span>
-        <div class="tiles" role="radiogroup" aria-labelledby="theme-label">
-          ${THEMES.map((theme) => `<button type="button" class="tile" role="radio" data-theme-choice="${theme}" aria-checked="${prefs.theme === theme}">${icon(THEME_TILE[theme].icon)}<span>${THEME_TILE[theme].label}</span></button>`).join('')}
-        </div>
-        <span class="field-label" id="size-label">Text size</span>
-        <div class="tiles" role="radiogroup" aria-labelledby="size-label">
-          ${TEXT_SIZES.map((size) => `<button type="button" class="tile" role="radio" data-size-choice="${size}" aria-checked="${prefs.textSize === size}">${icon(SIZE_TILE[size].icon)}<span>${SIZE_TILE[size].label}</span></button>`).join('')}
-        </div>
-        <div class="about" data-about>
-          <p>Unofficial, non-commercial fan tool. Not affiliated with TJ Media or Keumyoung (KY).</p>
-          <p>Numbers come from community sources such as Namu Wiki (CC BY-NC-SA 2.0 KR) and may be wrong or out of date. Check on the machine or in the official TJ / KY app.</p>
-          <p>Song titles, artist names and trademarks belong to their owners.</p>
-          <p>Takedown or corrections: open an issue at github.com/HomerLee2016/sing-k-search/issues</p>
-        </div>
-      </div>`;
-  }
-
-  // Sheets close by the X, Escape (built in) or a tap on the dimmed backdrop.
-  for (const sheet of [songSheet, settingsSheet, transferSheet, artistSheet]) {
-    sheet.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement;
-      if (target === sheet || target.closest('[data-close]')) sheet.close();
-    });
-  }
-
-  // Saved tab: the kebab menu with Export and Import (src/ui/transfer.ts).
-  const transfer = createTransfer({ content, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
-
-  songSheet.addEventListener('click', (event) => {
+  // Taps in the page area: the tab's own controls, then a row's star or the row, then the tab's pager.
+  content.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
-    const song = fromPlace(songSheet.dataset.song);
-    if (!song) return;
-    if (target.closest('[data-sheet-star]')) {
-      toggleStar(song);
-      fillSongSheet(song);
-      render();
-    } else if (target.closest('[data-by-artist]')) {
-      songSheet.close();
-      showArtist(song.artist);
+    if (tab().click?.(target)) return;
+    if (handleRowClick(app, target, () => app.render())) return;
+    const { pager } = tab();
+    if (pager.handle(target)) {
+      app.render();
+      pager.focus(content);
+      window.scrollTo({ top: 0 });
     }
   });
-
-  settingsSheet.addEventListener('click', (event) => {
-    const size = (event.target as HTMLElement).closest<HTMLElement>('[data-size-choice]');
-    if (size) {
-      prefs.textSize = size.dataset.sizeChoice as TextSize;
-      persist();
-      applyTextSize(prefs.textSize);
-      fillSettings();
-      settingsSheet.querySelector<HTMLElement>(`[data-size-choice="${prefs.textSize}"]`)?.focus();
-      refit();
-      return;
-    }
-    const choice = (event.target as HTMLElement).closest<HTMLElement>('[data-theme-choice]');
-    if (!choice) return;
-    prefs.theme = choice.dataset.themeChoice as Theme;
-    persist();
-    applyTheme(prefs.theme);
-    fillSettings();
-    settingsSheet.querySelector<HTMLElement>(`[data-theme-choice="${prefs.theme}"]`)?.focus();
-  });
-
-  $<HTMLButtonElement>('[data-open-settings]').addEventListener('click', () => {
-    fillSettings();
-    settingsSheet.showModal();
-  });
-
-  $<HTMLElement>('[data-machine-switch]').addEventListener('click', (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-machine]');
-    if (!button || button.dataset.machine === prefs.machine) return;
-    prefs.machine = button.dataset.machine as Machine;
-    persist();
-    render();
-  });
-
-  // The country list: one floating menu under whichever flag button was tapped. Closes on a pick, a tap outside or Escape.
-  const menu = $<HTMLElement>('[data-country-menu]');
-  let menuOwner: HTMLElement | undefined;
-  function closeMenu(focusButton = false): void {
-    menu.hidden = true;
-    menuOwner?.setAttribute('aria-expanded', 'false');
-    if (focusButton) menuOwner?.focus();
-    menuOwner = undefined;
-  }
-  function openMenu(button: HTMLElement): void {
-    menuOwner = button;
-    button.setAttribute('aria-expanded', 'true');
-    menu.hidden = false;
-    const at = button.getBoundingClientRect();
-    menu.style.top = `${at.bottom + 6}px`;
-    menu.style.right = `${Math.max(8, document.documentElement.clientWidth - at.right)}px`;
-    menu.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
-  }
-  function pickCountry(choice: CountryChoice): void {
-    closeMenu(true);
-    if (choice === prefs.country) return;
-    prefs.country = choice;
-    persist();
-    pagers.search.reset();
-    pagers.artists.reset();
-    root.querySelectorAll<HTMLElement>('[data-country]').forEach((button) => {
-      button.innerHTML = flag(choice);
-      button.setAttribute('aria-label', `Country: ${COUNTRY_NAME[choice]}`);
-    });
-    showToast(COUNTRY_NAME[choice]);
-    if (route() === 'search') requestSearch();
-    render();
-  }
-  root.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement;
-    const button = target.closest<HTMLElement>('[data-country]');
-    const option = target.closest<HTMLElement>('[data-country-choice]');
-    if (option) pickCountry(option.dataset.countryChoice as CountryChoice);
-    else if (button) {
-      const wasOpen = !menu.hidden && menuOwner === button;
-      closeMenu();
-      if (!wasOpen) openMenu(button);
-    } else if (!menu.hidden) closeMenu();
-  });
-  menu.addEventListener('keydown', (event) => {
-    const options = [...menu.querySelectorAll<HTMLElement>('[data-country-choice]')];
-    const at = options.indexOf(document.activeElement as HTMLElement);
-    if (event.key === 'ArrowDown') options[(at + 1) % options.length].focus();
-    else if (event.key === 'ArrowUp') options[(at - 1 + options.length) % options.length].focus();
-    else if (event.key === 'Enter' || event.key === ' ') pickCountry((document.activeElement as HTMLElement).dataset.countryChoice as CountryChoice);
-    else return;
-    event.preventDefault();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !menu.hidden) closeMenu(true);
-  });
-
-  filterButton.addEventListener('click', () => {
-    onlyNumbered = !onlyNumbered;
-    showToast(onlyNumbered ? `Only songs with a ${MACHINE_LABEL[prefs.machine]} number` : 'All songs');
-    pagers.search.reset();
-    render();
-  });
-
-  input.addEventListener('input', () => {
-    query = input.value;
-    clear.hidden = query === '';
-    pagers.search.reset();
-    requestSearch();
-  });
+  content.addEventListener('input', (event) => tab().input?.(event.target as HTMLElement));
   // The keyboard's Search key only hides the keyboard; results are already live.
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    input.blur();
-  });
-  clear.addEventListener('click', () => {
-    setQuery('');
-    input.focus();
-  });
-  // Artists: typing or sorting redraws only the list, so the box keeps focus.
-  content.addEventListener('input', (event) => {
-    const box = (event.target as HTMLElement).closest<HTMLInputElement>('#aq');
-    if (!box) return;
-    artistQuery = box.value;
-    content.querySelector('[data-artist-list]')!.innerHTML = artistList();
-  });
   content.addEventListener('submit', (event) => {
     event.preventDefault();
     (event.target as HTMLElement).querySelector('input')?.blur();
   });
-  // Scrolling the list on a phone hides the keyboard so more rows fit.
-  content.addEventListener('touchstart', () => {
-    if (document.activeElement === input) input.blur();
-  }, { passive: true });
 
-  content.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement;
-    if (transfer.handle(target)) return;
-    const songEl = target.closest<HTMLElement>('[data-song]');
-    const song = songEl ? fromPlace(songEl.dataset.song) : undefined;
-    if (song && target.closest('[data-star]')) {
-      toggleStar(song);
-      render();
-    } else if (song && target.closest('[data-open]')) {
-      openSong(song);
-    } else if (target.closest<HTMLElement>('[data-artist]')) {
-      openArtist(target.closest<HTMLElement>('[data-artist]')?.dataset.artist ?? '');
-    } else if (pager().handle(target)) {
-      render();
-      pager().focus(content);
-      window.scrollTo({ top: 0 });
-    } else if (target.closest('[data-clear-recent]')) {
-      prefs.recent = [];
-      persist();
-      render();
-    } else {
-      const recent = target.closest<HTMLElement>('[data-recent]');
-      if (recent) setQuery(recent.dataset.recent ?? '');
-    }
-  });
-
+  // A new tab closes every sheet and starts at the top.
   window.addEventListener('hashchange', () => {
-    songSheet.close();
-    settingsSheet.close();
-    transferSheet.close();
-    artistSheet.close();
-    render();
+    root.querySelectorAll('dialog').forEach((sheet) => sheet.close());
+    app.render();
     window.scrollTo({ top: 0 });
   });
 
-  // Measured when the app opens and when the window changes, but not while typing: the phone keyboard
-  // shrinks the window and must not change the page size under your fingers.
-  function measure(): void {
-    const header = $<HTMLElement>('.top').offsetHeight;
-    const nav = $<HTMLElement>('.nav').offsetHeight;
-    // Real heights when the screen shows them (rows, the sort row and the pager grow with the text size), else a first guess.
-    const row = content.querySelector<HTMLElement>('.row');
-    const tools = content.querySelector<HTMLElement>('.sorts-row');
-    const bar = content.querySelector<HTMLElement>('.pager');
-    const rowHeight = row ? row.offsetHeight + 1 : ROW_HEIGHT;
-    const toolsHeight = tools ? tools.offsetHeight + 10 : SORT_ROW;
-    const barHeight = bar ? bar.offsetHeight : PAGER_ROW;
-    fitRows = fitPageSize(window.innerHeight - header - nav - toolsHeight - barHeight - LIST_GAP, rowHeight);
-  }
-
-  /** Measure, redraw, and measure once more: the first redraw can change the row heights (a new text size). */
-  function refit(): void {
-    measure();
-    render();
-    const was = fitRows;
-    measure();
-    if (fitRows !== was) render();
-  }
-  let lastWidth = window.innerWidth;
-  window.addEventListener('resize', () => {
-    const typing = document.activeElement instanceof HTMLInputElement;
-    if (typing && window.innerWidth === lastWidth) return;
-    lastWidth = window.innerWidth;
-    refit();
-  });
-
-  render();
-  refit();
-  if (window.matchMedia('(pointer: fine)').matches) input.focus();
+  app.render();
+  app.refit();
+  if (window.matchMedia('(pointer: fine)').matches) $<HTMLInputElement>('#q').focus();
 }

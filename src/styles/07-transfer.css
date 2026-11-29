@@ -1,0 +1,20 @@
+/* The Export / Import sheet (src/ui/sheets/transfer.ts). */
+/* Export / Import sheet: machine and way as two segmented controls, then one action. */
+.picks { display: grid; gap: 8px; }
+.segments.wide { display: flex; }
+.segments.wide button { flex: 1; min-width: 0; min-height: 40px; }
+.transfer-note { margin: 12px 0 8px; font-size: var(--text-s); color: var(--muted); overflow-wrap: anywhere; }
+.picks + .button, .picks + .file-pick { margin-top: 12px; }
+.sheet-body .button { width: 100%; }
+.file-pick { position: relative; cursor: pointer; }
+.file-pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.numbers { display: block; width: 100%; margin: 12px 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: 16px / 1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: none; }
+.transfer-note + .numbers { margin-top: 0; }
+.transfer-status { margin-top: 10px; min-height: 0; font-size: var(--text-m); color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.transfer-status .notice { margin: 0; text-align: left; }
+.button:disabled { opacity: 0.45; cursor: default; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 12px; background: var(--soft); min-width: 0; }
+.stats strong { font-size: var(--text-xl); color: var(--accent); line-height: 1.2; }
+.stats span { font-size: var(--text-s); color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.stats + .transfer-note { text-align: left; }

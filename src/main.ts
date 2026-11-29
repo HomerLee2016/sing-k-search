@@ -4,7 +4,7 @@ import songsUrl from '../data/songs.csv?url';
 import { loadAliases, type Aliases } from './core/aliases';
 import { assignCountries, parseArtists } from './core/countries';
 import { loadSongs } from './core/songs';
-import './styles.css';
+import './styles/index.css';
 import { startApp } from './ui/app';
 import { showLoadError } from './ui/boot';
 import { createSearchClient } from './ui/search-client';

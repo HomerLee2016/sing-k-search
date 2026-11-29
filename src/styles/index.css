@@ -1,0 +1,19 @@
+/* Sing-K styles, one file per part of the screen, in this order (the order is the cascade: do not reorder).
+   Colours come only from tokens.css. Name new classes after their component (.country-menu, not .menu) so two parts never clash;
+   tests/unit/styles.test.ts fails when two files style the same class at the top level. */
+@import './01-tokens.css';
+@import './02-base.css';
+@import './03-shell.css';
+@import './04-search-row.css';
+@import './05-song-list.css';
+@import './06-saved-menu.css';
+@import './07-transfer.css';
+@import './08-pager.css';
+@import './09-empty.css';
+@import './10-nav.css';
+@import './11-sheet.css';
+@import './12-settings.css';
+@import './13-toast.css';
+@import './14-touch-motion.css';
+@import './15-boot.css';
+@import './16-country.css';
