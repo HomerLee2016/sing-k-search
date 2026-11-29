@@ -150,7 +150,9 @@ The owner calls "the app must not feel laggy" a **MUST**.
 
 ## 10b. Recent tab and the filter set [PR recent-align]
 
-- **Top is now Recent** (clock icon). Owner: "Top tab - change icon and text to Recent". It still lists songs by **how often** they were opened, not by when. **Open question for the owner:** should it become a last-opened list, and should Title / Artist / No. sort stay? Ordering and stored data (open counts in `localStorage`, route id `top`) are unchanged until answered.
+- **Top is now Recent** (clock icon). Owner: "Top tab - change icon and text to Recent". Owner: "Recent default rank by the latest view". The default order is **last opened first** (`recentSongs` in `core/browse.ts`); the rank numbers are gone, since the order is time, not rank. The sort switch stays: Recent / Title / Artist / No.
+  - **Stored data:** a new `viewed` list (song ids, newest first, at most 200) in `localStorage`; the old open counts are still kept. Older saved data has no `viewed`, so those songs follow the newly opened ones, most opened first, then A-Z, and move up as they are opened again. Nothing is lost or migrated.
+  - Shows the last 20 opened songs.
 - **Filter set on every tab** (owner: "filter icon left of the search input on all tabs, and a search input for Recent; make the filter icon, search input and country picker a set, so we can add it easily as a module"). One component, `src/ui/components/filter-set.ts`, draws the funnel, the search box (with clear button) and the country button; each tab gives its own `FilterSet` entry (route, id, label, placeholder). The header holds one row per tab and shows the open tab's. New tab: add an entry, call `mountQueryBox`.
   - The funnel and the country button are one setting for the whole app (`app.state.onlyNumbered`, `prefs.country`); the search box is per tab and remembers its text.
   - Search: all songs. Artists: artist names, counting only songs that pass the funnel and country. Recent: songs opened here. Saved: saved songs, so one can be found and un-starred. Recent and Saved keep their own order while filtered (`narrowSongs` in `core/filters.ts`).

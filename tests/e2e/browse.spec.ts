@@ -15,7 +15,7 @@ test('Artists groups songs by artist, and a tap opens that artist\'s songs in a 
   expect(await page.getByRole('dialog').locator('[data-sheet-results] .row').count()).toBeGreaterThan(2);
 });
 
-test('Recent ranks the songs opened most on this phone', async ({ page }) => {
+test('Recent lists the songs opened on this phone, last opened first', async ({ page }) => {
   await page.goto('./#/top');
   await expect(page.locator('[data-top-empty]')).toContainText('No recent songs yet');
 
@@ -28,17 +28,15 @@ test('Recent ranks the songs opened most on this phone', async ({ page }) => {
   }
 
   await press(page.getByRole('link', { name: 'Recent' }));
-  await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']);
-  await expect(page.locator('[data-results] .rank')).toHaveText(['1', '2']);
+  await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']); // Rapids was opened last
+  await expect(page.locator('[data-results] .rank')).toHaveCount(0);
 
   await page.reload();
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']);
 
-  // Opening from Recent counts too, and the star works here like everywhere else.
-  for (let i = 0; i < 2; i += 1) {
-    await press(row(page, 'Flower').locator('[data-open]'));
-    await press(songSheet(page).getByRole('button', { name: 'Close' }));
-  }
+  // Opening from Recent counts too (the song moves to the top), and the star works here like everywhere else.
+  await press(row(page, 'Flower').locator('[data-open]'));
+  await press(songSheet(page).getByRole('button', { name: 'Close' }));
   await press(page.getByRole('link', { name: 'Artists' }));
   await press(page.getByRole('link', { name: 'Recent' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Flower', 'Rapids']);

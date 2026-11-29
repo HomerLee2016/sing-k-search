@@ -12,6 +12,8 @@ export const TEXT_SIZES: readonly TextSize[] = ['small', 'medium', 'large'];
 
 /** How many recent searches to keep. */
 export const MAX_RECENT = 6;
+/** How many opened songs the Recent tab remembers. */
+export const MAX_VIEWED = 200;
 
 const KEY = 'sing-k:v1';
 
@@ -26,9 +28,11 @@ export interface Prefs {
   recent: string[];
   /** How many times each song was opened on this phone (song id -> count), for the Top tab. */
   opens: Record<string, number>;
+  /** Song ids opened on this phone, newest first, for the Recent tab. Added later: older saved data has none. */
+  viewed: string[];
 }
 
-export const DEFAULT_PREFS: Prefs = { machine: 'tj', theme: 'device', textSize: 'medium', country: 'all', saved: [], recent: [], opens: {} };
+export const DEFAULT_PREFS: Prefs = { machine: 'tj', theme: 'device', textSize: 'medium', country: 'all', saved: [], recent: [], opens: {}, viewed: [] };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -57,9 +61,10 @@ export function loadPrefs(storage: StorageLike | undefined): Prefs {
       saved: strings(raw.saved),
       recent: strings(raw.recent).slice(0, MAX_RECENT),
       opens: counts(raw.opens),
+      viewed: strings(raw.viewed).slice(0, MAX_VIEWED),
     };
   } catch {
-    return { ...DEFAULT_PREFS, saved: [], recent: [], opens: {} };
+    return { ...DEFAULT_PREFS, saved: [], recent: [], opens: {}, viewed: [] };
   }
 }
 
@@ -81,6 +86,11 @@ export function addRecent(recent: string[], query: string): string[] {
   const text = query.trim();
   if (!text) return recent;
   return [text, ...recent.filter((item) => item.toLowerCase() !== text.toLowerCase())].slice(0, MAX_RECENT);
+}
+
+/** Puts a song at the front of the viewed list, without repeats. */
+export function addViewed(viewed: string[], id: string): string[] {
+  return [id, ...viewed.filter((item) => item !== id)].slice(0, MAX_VIEWED);
 }
 
 /** Counts one more open of a song. Returns a new map. */

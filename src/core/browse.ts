@@ -26,11 +26,14 @@ export function artistGroups(songs: Song[]): ArtistGroup[] {
   return [...groups.values()].sort((a, b) => collator.compare(a.artist, b.artist));
 }
 
-/** Songs opened at least once, most opened first (ties A-Z), at most `size`. */
-export function topSongs(songs: Song[], opens: Record<string, number>, size = TOP_SIZE): Song[] {
+/** Songs opened on this phone, last opened first, at most `size`. Songs opened before the last-opened list existed
+ * (only a count was kept) follow, most opened first, then A-Z. */
+export function recentSongs(songs: Song[], opens: Record<string, number>, viewed: string[], size = TOP_SIZE): Song[] {
+  const at = new Map(viewed.map((id, i) => [id, i]));
+  // Equal places happen only for songs not in `viewed`, and those were kept for having an open count.
   return songs
-    .filter((song) => (opens[song.id] ?? 0) > 0)
-    .sort((a, b) => opens[b.id] - opens[a.id] || compareSongs(a, b))
+    .filter((song) => at.has(song.id) || (opens[song.id] ?? 0) > 0)
+    .sort((a, b) => (at.get(a.id) ?? Infinity) - (at.get(b.id) ?? Infinity) || opens[b.id] - opens[a.id] || compareSongs(a, b))
     .slice(0, size);
 }
 

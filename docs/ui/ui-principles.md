@@ -20,7 +20,7 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - **Bottom nav:** Search, Artists, Recent, Saved, always visible. Saved shows a count badge. Four tabs at most; a fifth way to browse goes inside a tab, not in the nav.
 - **Saved menu:** a kebab (⋮) at the end of the sort row opens Export and Import; both open one sheet (TJ / KY, then File or Numbers / Paste). Import only adds songs.
 - **Artists** (grouping): one row per artist with a song-count pill; a tap searches that artist on the Search tab.
-- **Recent** (clock icon; ranking): songs ranked by how often you opened them on this phone; rank number on the left, top 3 in the star colour. Same row as everywhere else.
+- **Recent** (clock icon): the songs you opened on this phone, last opened first, with no rank numbers. Same row as everywhere else.
 
 ## Controls
 - **Long lists are paged, as many rows as fit the window** (5 to 20, measured on open and on resize, never while typing; the first row you were looking at stays on screen when the size changes) (`src/core/paging.ts`, `src/ui/pager.ts`): ‹ 2 / 12 › under the list, hidden when everything fits. Every new list uses `createPager()`; a new query or tab starts at page 1, a star tap keeps the page. The same pager draws the sort switch (`SortOption` in `paging.ts`): song lists sort by their own order, Title, Artist or No.; Artists by A–Z or Songs; each tab remembers its sort, and changing it returns to page 1. Artists also has its own search box on top.

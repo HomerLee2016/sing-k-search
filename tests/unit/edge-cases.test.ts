@@ -1,7 +1,7 @@
 // Edge cases across the core modules: odd input the app can meet in real use (blank values, odd spacing,
 // width variants, broken storage, huge or empty lists). Kept in one file so a reader sees the limits at a glance.
 import { describe, expect, it } from 'vitest';
-import { artistGroups, bySongNumber, filterArtists, topSongs, withNumber } from '../../src/core/browse';
+import { artistGroups, bySongNumber, filterArtists, recentSongs, withNumber } from '../../src/core/browse';
 import { assignCountries, choiceOf, onlyCountry, parseArtists } from '../../src/core/countries';
 import { parseCsv, parseCsvLine } from '../../src/core/csv';
 import { fitPageSize, pageContaining, paginate, sortItems, syncPaging, turn, START } from '../../src/core/paging';
@@ -79,8 +79,8 @@ describe('browse edge cases', () => {
     expect(filterArtists(groups, '   ')).toBe(groups);
     expect(filterArtists(groups, ' - ')).toBe(groups);
   });
-  it('Top ignores opens of songs that are no longer in the list', () => {
-    expect(topSongs(songs, { gone: 99, [songs[0].id]: 1 }).map((song) => song.title)).toEqual(['Spring day']);
+  it('Recent ignores opens of songs that are no longer in the list', () => {
+    expect(recentSongs(songs, { gone: 99, [songs[0].id]: 1 }, ['gone', songs[0].id]).map((song) => song.title)).toEqual(['Spring day']);
   });
   it('sorting by number puts songs without a number last on either machine', () => {
     expect([...songs].sort(bySongNumber('ky')).map((song) => song.ky)).toEqual(['4', '7', '20', '', '']);

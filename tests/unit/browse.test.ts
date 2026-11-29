@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, TOP_SIZE, withNumber, topSongs } from '../../src/core/browse';
+import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, TOP_SIZE, withNumber, recentSongs } from '../../src/core/browse';
 import { parseSongs, songId } from '../../src/core/songs';
 
 const { songs } = parseSongs(`title,artist,tj,ky,aliases
@@ -20,17 +20,26 @@ describe('artistGroups', () => {
   });
 });
 
-describe('topSongs', () => {
-  it('ranks opened songs, most first, ties A-Z, and skips unopened ones', () => {
-    const opens = { [songId('Gee', '소녀시대')]: 1, [songId('B song', 'IU')]: 3, [songId('A song', 'IU')]: 3 };
-    expect(topSongs(songs, opens).map((song) => song.title)).toEqual(['A song', 'B song', 'Gee']);
-    expect(topSongs(songs, {})).toEqual([]);
+describe('recentSongs', () => {
+  const gee = songId('Gee', '소녀시대');
+  const b = songId('B song', 'IU');
+  const a = songId('A song', 'IU');
+
+  it('lists the last opened first and skips songs never opened', () => {
+    expect(recentSongs(songs, { [gee]: 1, [b]: 1, [a]: 5 }, [b, gee, a]).map((song) => song.title)).toEqual(['B song', 'Gee', 'A song']);
+    expect(recentSongs(songs, {}, [])).toEqual([]);
+  });
+
+  it('puts songs opened before the last-opened list existed after the others: most opened first, ties A-Z', () => {
+    const opens = { [gee]: 1, [b]: 3, [a]: 3 };
+    expect(recentSongs(songs, opens, []).map((song) => song.title)).toEqual(['A song', 'B song', 'Gee']);
+    expect(recentSongs(songs, opens, [gee]).map((song) => song.title)).toEqual(['Gee', 'A song', 'B song']);
   });
 
   it(`shows at most ${TOP_SIZE} by default, or the size given`, () => {
     const opens = Object.fromEntries(songs.map((song) => [song.id, 1]));
-    expect(topSongs(songs, opens, 2)).toHaveLength(2);
-    expect(topSongs(songs, opens)).toHaveLength(songs.length);
+    expect(recentSongs(songs, opens, [], 2)).toHaveLength(2);
+    expect(recentSongs(songs, opens, [])).toHaveLength(songs.length);
   });
 });
 

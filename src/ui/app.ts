@@ -2,7 +2,7 @@
 // Each part lives in its own file (see docs/architecture.md). Adding a tab, sheet or control should mean a new
 // file plus a line here, not edits inside another part.
 
-import { addOpen, toggleSaved } from '../core/prefs';
+import { addOpen, addViewed, toggleSaved } from '../core/prefs';
 import type { SongList } from '../core/songs';
 import { mountCountry } from './components/country';
 import { filterSetHtml, mountFunnel, syncFilterSets } from './components/filter-set';
@@ -79,6 +79,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   app.openSong = (song) => {
     if (app.route() === 'search') search.remember();
     prefs.opens = addOpen(prefs.opens, song.id);
+    prefs.viewed = addViewed(prefs.viewed, song.id);
     app.persist();
     songSheet.open(song);
   };

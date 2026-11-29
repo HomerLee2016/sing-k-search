@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addOpen, addRecent, DEFAULT_PREFS, loadPrefs, MAX_RECENT, savePrefs, toggleSaved } from '../../src/core/prefs';
+import { addOpen, addRecent, addViewed, DEFAULT_PREFS, loadPrefs, MAX_RECENT, MAX_VIEWED, savePrefs, toggleSaved } from '../../src/core/prefs';
 
 function memory(initial?: string) {
   const data = new Map<string, string>(initial === undefined ? [] : [['sing-k:v1', initial]]);
@@ -17,7 +17,7 @@ describe('loadPrefs', () => {
   });
 
   it('reads what was saved', () => {
-    const prefs = { machine: 'ky', theme: 'dark', textSize: 'large', country: 'HK', saved: ['a'], recent: ['b'], opens: { a: 2 } };
+    const prefs = { machine: 'ky', theme: 'dark', textSize: 'large', country: 'HK', saved: ['a'], recent: ['b'], opens: { a: 2 }, viewed: ['a'] };
     expect(loadPrefs(memory(JSON.stringify(prefs)))).toEqual(prefs);
   });
 
@@ -28,6 +28,14 @@ describe('loadPrefs', () => {
     const opens = { ok: 3, zero: 0, minus: -1, half: 1.5, text: 'x' };
     expect(loadPrefs(memory(JSON.stringify({ opens }))).opens).toEqual({ ok: 3 });
     expect(loadPrefs(memory(JSON.stringify({ opens: null }))).opens).toEqual({});
+  });
+
+  it('older saved data without a last-opened list still loads, and a broken or long one is cleaned', () => {
+    expect(loadPrefs(memory(JSON.stringify({ opens: { a: 2 } })))).toEqual({ ...DEFAULT_PREFS, opens: { a: 2 } });
+    expect(loadPrefs(memory(JSON.stringify({ viewed: 'no' }))).viewed).toEqual([]);
+    expect(loadPrefs(memory(JSON.stringify({ viewed: ['a', 3, 'b'] }))).viewed).toEqual(['a', 'b']);
+    const many = Array.from({ length: MAX_VIEWED + 5 }, (_, i) => `s${i}`);
+    expect(loadPrefs(memory(JSON.stringify({ viewed: many }))).viewed).toHaveLength(MAX_VIEWED);
   });
 
   it('falls back to all countries for an unknown country', () => {
@@ -73,6 +81,18 @@ describe('addRecent', () => {
   it('keeps at most MAX_RECENT', () => {
     const many = Array.from({ length: MAX_RECENT }, (_, i) => `q${i}`);
     expect(addRecent(many, 'new')).toHaveLength(MAX_RECENT);
+  });
+});
+
+describe('addViewed', () => {
+  it('puts a song first without repeats, keeps at most MAX_VIEWED, and leaves the old list alone', () => {
+    const before = ['a', 'b'];
+    expect(addViewed(before, 'b')).toEqual(['b', 'a']);
+    expect(addViewed(before, 'c')).toEqual(['c', 'a', 'b']);
+    expect(before).toEqual(['a', 'b']);
+    const many = Array.from({ length: MAX_VIEWED }, (_, i) => `s${i}`);
+    expect(addViewed(many, 'new')).toHaveLength(MAX_VIEWED);
+    expect(addViewed(many, 'new')[0]).toBe('new');
   });
 });
 

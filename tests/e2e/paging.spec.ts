@@ -109,7 +109,7 @@ test('search can be sorted by title, artist or number, and a sort starts at page
   await expect(sort.getByRole('button', { name: 'No.' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Recent keeps each song\'s rank when sorted', async ({ page }) => {
+test('Recent can be sorted, and the Recent sort goes back to last opened first', async ({ page }) => {
   await page.goto('./');
   for (const title of ['Flower', 'Rapids', 'Rapids']) {
     await typeSearch(page, title);
@@ -119,7 +119,8 @@ test('Recent keeps each song\'s rank when sorted', async ({ page }) => {
   await press(page.getByRole('link', { name: 'Recent' }));
   await press(page.getByRole('group', { name: 'Sort by' }).getByRole('button', { name: 'Title' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Flower', 'Rapids']);
-  await expect(page.locator('[data-results] .rank')).toHaveText(['2', '1']);
+  await press(page.getByRole('group', { name: 'Sort by' }).getByRole('button', { name: 'Recent' }));
+  await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids', 'Flower']);
 });
 
 test('the pager stays above the bottom nav on a short window', async ({ page }) => {
