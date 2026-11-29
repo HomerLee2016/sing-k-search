@@ -229,3 +229,8 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 - **Nothing is lost:** an id that matches no song is kept as it is (hidden, not counted) and tried again on the next load; two ids of one song become one saved song and their open counts add up. The storage is only rewritten when something changed.
 - **Import / export are unchanged:** the file lists numbers, import matches numbers, so old files still import.
 - **Not done:** recent searches are text, not songs, so they need no ids. If the Recent tab later lists songs, store their ids the same way.
+
+## Blank artist countries (latest fill)
+
+- After the fill, about 1,118 of 59,566 songs (811 artists) still have no country. These are mostly Han-script singers whose number range mixes TW/HK/CN, plus Vietnamese/Indonesian names and "Various Artists".
+- Some rows in `data/artists.csv` are inferred from the TJ number range (KR in most ranges, JP in 6/52/68, PH in 66/67, `ZZ` = other/global for 7/79/90/94). They sit under a comment header so Homer can review them; a few percent may be wrong.
