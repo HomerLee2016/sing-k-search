@@ -49,7 +49,7 @@ Reference pages (Namu Wiki, CC BY-NC-SA 2.0 KR). Check numbers against these whe
 - TJ: [TJ미디어/노래방 수록 목록/1~999](https://namu.wiki/w/TJ%EB%AF%B8%EB%94%94%EC%96%B4/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/1~999)
 - KY: [금영엔터테인먼트/노래방 수록 목록/101~1000](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/101~1000)
 
-Songs 1 to 20000, 30001 to 41000 and 42001 to 50000 on TJ come from the Namu Wiki page "TJ미디어/노래방 수록 목록" (https://namu.wiki/w/TJ미디어/노래방 수록 목록), licensed CC BY-NC-SA 2.0 KR. Those rows have a TJ number and no KY number. Titles are written as on that page (no spaces).
+Songs 1 to 20000, 30001 to 41000, 42001 to 55000, 56001 to 57000, 59001 to 60000, 62001 to 65000, 66001 to 92000 and 93001 to 99999 on TJ come from the Namu Wiki page "TJ미디어/노래방 수록 목록" (https://namu.wiki/w/TJ미디어/노래방 수록 목록), licensed CC BY-NC-SA 2.0 KR. Those rows have a TJ number and no KY number. Titles are written as on that page (no spaces).
 
 ## Run it locally
 
