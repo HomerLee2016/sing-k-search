@@ -148,6 +148,12 @@ The owner calls "the app must not feel laggy" a **MUST**.
 - **Not done:** the dropdown does not open by itself on first launch (the proposal said it would). It would sit over every first screen and every existing test; the default is All countries, so nothing is hidden. Say if you want it.
 - **Lesson:** `#` starts a comment in the CSV files, so an artist whose name starts with `#` cannot be listed (three were left unknown).
 
+## 10b. App icon [this PR]
+
+- **One logo everywhere.** Purple tile, white mic tilted about 32°, purple K on the head, cone handle, S-shaped wire. Only purple and white. The owner picked it from three ideas and tuned the length and the wire.
+- `public/icon.svg` is the source. The favicon, manifest, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and the header logo all come from it; the PNGs use a square tile.
+- The header shows `icon.svg` as an image, so changing the logo means changing one file.
+
 ## 11. Code layout [refactor PR]
 
 - **One file per tab, sheet and shared piece; one CSS file per part.** `src/ui/app.ts` had grown to 758 lines in one function, and every feature PR (artist modal, country button) edited it in many places, so parallel work kept conflicting. The country PR's `.menu` class clashed with the Saved menu's (#17). The split and its rules are in [`docs/architecture.md`](architecture.md). No screen changed.
