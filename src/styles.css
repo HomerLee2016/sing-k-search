@@ -189,6 +189,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .tile .icon { width: 24px; height: 24px; }
 .settings-note { font-size: var(--text-s); color: var(--muted); margin-top: 6px; }
 .about { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--text-s); color: var(--muted); }
+.about p + p { margin-top: 6px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--inverse-bg); color: var(--inverse-ink); font-size: var(--text-m); box-shadow: 0 4px 20px var(--shadow); }
 
