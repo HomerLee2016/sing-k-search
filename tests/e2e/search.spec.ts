@@ -99,26 +99,6 @@ test('the funnel button and the sort icon line up', async ({ page }) => {
   expect(Math.abs(filter!.width - lead!.width)).toBeLessThanOrEqual(1);
 });
 
-test('the Artists tab lines up like Search: lead column, search box and sort switch share edges', async ({ page }) => {
-  await page.goto('./');
-  const searchTab = {
-    box: await page.locator('[data-search-form]').boundingBox(),
-    sorts: await page.locator('[data-sorts]').boundingBox(),
-  };
-  await page.goto('./#/artists');
-  const lead = await page.locator('[data-artist-row] .lead').boundingBox();
-  const sortLead = await page.locator('.sorts-row .lead').boundingBox();
-  const box = await page.locator('[data-artist-form]').boundingBox();
-  const sorts = await page.locator('[data-sorts]').boundingBox();
-  expect(Math.abs(lead!.x - sortLead!.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(lead!.width - sortLead!.width)).toBeLessThanOrEqual(1);
-  expect(Math.abs(box!.x - sorts!.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(box!.x - searchTab.box!.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(box!.width - searchTab.box!.width)).toBeLessThanOrEqual(1);
-  expect(sorts!.y).toBeGreaterThan(box!.y + box!.height - 1); // the sort row sits below the search box
-  expect(Math.abs(sorts!.width - searchTab.sorts!.width)).toBeLessThanOrEqual(1);
-});
-
 test('finds Chinese characters, kana and a Hangul alias by how they are typed', async ({ page }) => {
   // 陳奕迅 by Mandarin pinyin initials, by Cantonese (Eason Chan's own spelling) and by the Simplified form.
   await typeSearch(page, 'cyx');

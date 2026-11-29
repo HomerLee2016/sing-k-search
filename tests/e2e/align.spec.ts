@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { press } from './helpers';
+import { press, songSheet, row, typeSearch } from './helpers';
 
 type Box = { x: number; y: number; width: number; height: number };
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
@@ -18,57 +18,62 @@ async function sameBox(page: Page, a: Box, b: Box) {
   near(a.height, b.height);
 }
 
-// The same parts must sit in the same place on every tab that has them, so a tap never lands on a moved control.
-test('Search and Artists share one header: search row, country button, sort row and list start in the same places', async ({ page }) => {
+// Every tab opens with the same "filter set" (funnel, search box, country button) from one builder in app.ts,
+// so each part must sit in the same place on every tab. A tap never lands on a moved control.
+test('all four tabs share one filter set and the same list column', async ({ page }) => {
   await page.goto('./');
-  const search = {
-    box: await box(page, '[data-search-form]'),
-    country: await box(page, '[data-search-row] [data-country]'),
-    sortLead: await box(page, '.sorts-row .lead'),
-    sorts: await box(page, '[data-sorts]'),
-    list: await box(page, '[data-results]'),
-    row: await box(page, '[data-results] .row'),
-  };
-  await page.goto('./#/artists');
-  await sameBox(page, await box(page, '[data-artist-form]'), search.box);
-  await sameBox(page, await box(page, '[data-artist-row] [data-country]'), search.country);
-  await sameBox(page, await box(page, '.sorts-row .lead'), search.sortLead);
-  await sameBox(page, await box(page, '[data-sorts]'), search.sorts);
-  const list = await box(page, '[data-artists]');
-  near(list.x, search.list.x);
-  near(list.y, search.list.y);
-  near(list.width, search.list.width);
-  const row = await box(page, '[data-artists] .row');
-  near(row.x, search.row.x);
-  near(row.height, search.row.height);
-  // The search row sits in the sticky header on both tabs, so it does not scroll away.
+  const parts = (route: string) => ({
+    filter: `[data-set="${route}"] [data-filter]`,
+    box: `[data-set="${route}"] .search`,
+    country: `[data-set="${route}"] [data-country]`,
+  });
+  const first = { filter: await box(page, parts('search').filter), box: await box(page, parts('search').box), country: await box(page, parts('search').country) };
+  const searchTab = { sorts: await box(page, '[data-sorts]'), list: await box(page, '[data-results]') };
+  expect(first.filter.x).toBeLessThan(first.box.x); // the funnel is left of the search box, the country button right of it
+  expect(first.country.x).toBeGreaterThanOrEqual(first.box.x + first.box.width);
+  // Something saved and opened, so Saved and Recent have rows. (Done after measuring Search, which then shows a recent-search chip.)
+  await typeSearch(page, 'Flower');
+  await press(row(page, 'Flower').getByRole('button', { name: 'Save Flower' }));
+  await press(row(page, 'Flower').locator('[data-open]'));
+  await press(songSheet(page).getByRole('button', { name: 'Close' }));
+  await typeSearch(page, '');
   const header = await box(page, '.top');
-  expect(search.box.y + search.box.height).toBeLessThanOrEqual(header.y + header.height);
-  expect((await box(page, '[data-artist-form]')).y + search.box.height).toBeLessThanOrEqual(header.y + header.height);
+  for (const [route, link] of [['artists', 'Artists'], ['top', 'Recent'], ['saved', /Saved/]] as const) {
+    await press(page.getByRole('link', { name: link }));
+    await expect(page.locator(`[data-set="${route}"]`)).toBeVisible();
+    const p = parts(route);
+    await sameBox(page, await box(page, p.filter), first.filter);
+    await sameBox(page, await box(page, p.box), first.box);
+    await sameBox(page, await box(page, p.country), first.country);
+    const list = await box(page, '[data-artists], [data-results]');
+    near(list.x, searchTab.list.x);
+    near(list.width, searchTab.list.width);
+    // Search, Artists and Recent also share the sort row; Saved's is a little narrower to make room for its menu.
+    if (route !== 'saved') {
+      const sorts = await box(page, '[data-sorts]');
+      near(sorts.x, searchTab.sorts.x);
+      near(sorts.width, searchTab.sorts.width);
+      if (route === 'artists') near(sorts.y, searchTab.sorts.y);
+    }
+    // The set lives in the sticky header, so it does not scroll away.
+    const inHeader = await box(page, p.box);
+    expect(inHeader.y + inHeader.height).toBeLessThanOrEqual(header.y + header.height + 1);
+  }
+  // The sort icon sits under the funnel on Search, Artists and Recent.
+  await page.goto('./#/artists');
+  near((await box(page, '.sorts-row .lead')).x, first.filter.x);
 });
 
-test('Saved has the same header as Search and Artists: search row, menu in the country column, same sort row and list', async ({ page }) => {
+test('Saved: the menu button sits under the gear\'s edge at the end of the sort row', async ({ page }) => {
   await page.goto('./');
-  const search = {
-    box: await box(page, '[data-search-form]'),
-    country: await box(page, '[data-search-row] [data-country]'),
-    sorts: await box(page, '[data-sorts]'),
-    sortLead: await box(page, '.sorts-row .lead'),
-  };
   await press(page.getByRole('button', { name: /^Save / }).first());
   await press(page.getByRole('link', { name: /Saved/ }));
-  await expect(page.locator('[data-saved-form]')).toBeVisible();
-  await sameBox(page, await box(page, '[data-saved-form]'), search.box);
-  const menu = await box(page, '[data-menu-button]');
-  near(menu.x, search.country.x);
-  near(menu.y, search.country.y);
-  near(menu.width, search.country.width);
-  await sameBox(page, await box(page, '[data-sorts]'), search.sorts);
-  await sameBox(page, await box(page, '.sorts-row .lead'), search.sortLead);
-  const list = await box(page, '[data-results]');
   const gear = await box(page, '[data-open-settings]');
-  near(list.x, search.sortLead.x);
-  near(list.x + list.width, gear.x + gear.width);
+  const menu = await box(page, '[data-menu-button]');
+  expect(menu.x + menu.width).toBeLessThanOrEqual(gear.x + gear.width + 1);
+  const sorts = await box(page, '[data-sorts]');
+  expect(sorts.x + sorts.width).toBeLessThanOrEqual(menu.x);
+  near(menu.y + menu.height / 2, sorts.y + sorts.height / 2);
 });
 
 test('Sheets and the artist modal use the same side gutter', async ({ page }) => {

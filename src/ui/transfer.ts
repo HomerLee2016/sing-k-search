@@ -19,7 +19,7 @@ interface State {
 }
 
 export interface TransferDeps {
-  /** The element that holds the Saved menu (it sits in the header, beside the search box). */
+  /** The page area that holds the Saved tab (the menu lives in it). */
   content: HTMLElement;
   sheet: HTMLDialogElement;
   prefs: Prefs;
@@ -35,7 +35,7 @@ const SHOW_UNKNOWN = 6;
 
 const text = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-/** The kebab button and its dropdown, in the Saved search row (the column of the country button on other tabs). */
+/** The kebab button and its dropdown, to put at the end of a row on the Saved tab. */
 export function savedMenuHtml(): string {
   return `<div class="menu-wrap" data-menu>
     <button type="button" class="icon-button" data-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="saved-menu" aria-label="More actions">${icon('more')}</button>
@@ -243,7 +243,7 @@ export function createTransfer(deps: TransferDeps): { handle(target: Element): b
   sheet.addEventListener('close', () => menuButton()?.focus());
 
   return {
-    /** A click on the menu button or an item. True when it was the menu button or one of its items. */
+    /** A click inside the page area. True when it was the menu button or one of its items. */
     handle(target) {
       if (target.closest('[data-menu-button]')) {
         setMenu(!isMenuOpen(), 'first');

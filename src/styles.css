@@ -139,15 +139,18 @@ h1, h2, p { margin: 0; }
 .row:nth-child(-n + 3) .rank { color: var(--star); }
 .count.big { font-size: var(--text-m); line-height: 26px; min-width: 30px; border-radius: 13px; padding: 0 9px; font-weight: 600; }
 [data-artists] .row-open { padding-right: 14px; }
-/* Artists tab: the same search row as Search (in the sticky header), with an empty lead column in place of the funnel. */
-.search-row .lead { width: 40px; height: 40px; flex: none; }
 .sorts-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; color: var(--muted); }
 .sorts-row .lead { display: grid; place-items: center; width: 40px; flex: none; }
 .sorts { flex: 1; min-width: 0; }
 .sorts button { flex: 1; min-width: 0; padding: 0 3px; }
+/* With the menu button in the row there is less room: a narrower sort icon column and tighter gaps keep the four sort words whole in any font. The right edge (the menu button) still lines up with the country button above. */
+.sorts-row:has(.menu-wrap) { gap: 4px; }
+.sorts-row:has(.menu-wrap) .lead { width: 28px; }
+.sorts-row:has(.menu-wrap) .sorts button { padding: 0; }
 
-/* Saved tab: kebab menu (Export, Import) in the search row, in the column of the country button on the other tabs. */
+/* Saved tab: kebab menu (Export, Import) at the end of the sort row; on an empty Saved it sits alone at the right. */
 .menu-wrap { position: relative; flex: none; }
+.menu-only { justify-content: flex-end; }
 .menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 170px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 28px var(--shadow); }
 .menu button { color: var(--ink); display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: var(--text-m); font-weight: 600; text-align: left; }
 .menu button:hover, .menu button:focus-visible { background: var(--soft); }
@@ -249,8 +252,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); z-index: 60; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 12px; background: var(--inverse-bg); color: var(--inverse-ink); font-size: var(--text-m); box-shadow: 0 4px 20px var(--shadow); }
 
 @media (pointer: coarse) {
-  .sorts-row .lead, .search-row .lead { width: 44px; }
-  .search-row .lead { height: 44px; }
+  .sorts-row .lead { width: 44px; }
+  .sorts-row:has(.menu-wrap) .lead { width: 28px; }
   .segments button { min-height: 40px; }
   .icon-button { width: 44px; height: 44px; }
   .text-button { min-height: 44px; }

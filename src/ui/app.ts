@@ -69,8 +69,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   let busyTimer = 0;
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
-  let artistQuery = '';
-  let savedQuery = '';
+  /** What was typed in the search box of each tab (Search keeps its own `query`). */
+  const queries = { artists: '', top: '', saved: '' };
   let onlyNumbered = false;
   // One pager per tab, so each tab keeps its own page and sort while you look at another.
   const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
@@ -93,6 +93,28 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const countryButton = () =>
     `<button type="button" class="icon-button country" data-country aria-haspopup="listbox" aria-expanded="false" aria-label="Country: ${COUNTRY_NAME[prefs.country]}">${flag(prefs.country)}</button>`;
 
+  /** One "filter set": the funnel, the search box and the country button. Every tab has one in the sticky header, built here,
+   * so the three controls stay together and a new tab only adds a line to SETS. */
+  interface FilterSet { route: Route; name: string; id: string; label: string; placeholder: string }
+  const SETS: FilterSet[] = [
+    { route: 'search', name: 'search', id: 'q', label: 'Search songs', placeholder: 'Title, artist, 초성 or number' },
+    { route: 'artists', name: 'artist', id: 'aq', label: 'Search artists', placeholder: 'Search artists' },
+    { route: 'top', name: 'recent', id: 'rq', label: 'Search recent songs', placeholder: 'Search recent' },
+    { route: 'saved', name: 'saved', id: 'svq', label: 'Search saved songs', placeholder: 'Search saved' },
+  ];
+  const filterSetHtml = (set: FilterSet): string => `
+        <div class="search-row" data-set="${set.route}" data-${set.name}-row hidden>
+          <button type="button" class="icon-button filter" data-filter aria-pressed="false" aria-label="Only songs with a number">${icon('filter')}</button>
+          <form class="search" role="search" data-${set.name}-form>
+            ${icon('search')}
+            <label class="visually-hidden" for="${set.id}">${set.label}</label>
+            <input id="${set.id}" type="search" placeholder="${set.placeholder}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+            ${set.route === 'search' ? '<span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>' : ''}
+            <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>
+          </form>
+          ${countryButton()}
+        </div>`;
+
   applyTheme(prefs.theme);
   applyTextSize(prefs.textSize);
   followDevice(() => prefs.theme);
@@ -107,33 +129,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
           </div>
           <button type="button" class="icon-button" data-open-settings aria-label="Settings">${icon('gear')}</button>
         </div>
-        <div class="search-row" data-search-row>
-        <button type="button" class="icon-button filter" data-filter aria-pressed="false" aria-label="Only songs with a number">${icon('filter')}</button>
-        <form class="search" role="search" data-search-form>
-          ${icon('search')}
-          <label class="visually-hidden" for="q">Search songs</label>
-          <input id="q" type="search" placeholder="Title, artist, 초성 or number" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-          <span class="busy" data-busy role="status" aria-label="Searching" hidden><span class="spinner"></span></span>
-          <button type="button" class="icon-button clear" data-clear aria-label="Clear search" hidden>${icon('close')}</button>
-        </form>
-        ${countryButton()}
-        </div>
-        <div class="search-row" data-artist-row hidden><span class="lead" aria-hidden="true"></span>
-          <form class="search" role="search" data-artist-form>
-            ${icon('search')}
-            <label class="visually-hidden" for="aq">Search artists</label>
-            <input id="aq" type="search" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-          </form>
-          ${countryButton()}
-        </div>
-        <div class="search-row" data-saved-row hidden><span class="lead" aria-hidden="true"></span>
-          <form class="search" role="search" data-saved-form>
-            ${icon('search')}
-            <label class="visually-hidden" for="svq">Search saved songs</label>
-            <input id="svq" type="search" placeholder="Search saved songs" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-          </form>
-          ${savedMenuHtml()}
-        </div>
+        ${SETS.map(filterSetHtml).join('')}
       </header>
       <main class="content" id="content" tabindex="-1"></main>
     </div>
@@ -157,13 +153,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const $ = <T extends Element>(selector: string) => root.querySelector(selector) as T;
   const input = $<HTMLInputElement>('#q');
   const form = $<HTMLFormElement>('[data-search-form]');
-  const searchRow = $<HTMLElement>('[data-search-row]');
-  const artistRow = $<HTMLElement>('[data-artist-row]');
-  const artistInput = $<HTMLInputElement>('#aq');
-  const savedRow = $<HTMLElement>('[data-saved-row]');
-  const savedInput = $<HTMLInputElement>('#svq');
-  const filterButton = $<HTMLButtonElement>('[data-filter]');
-  const clear = $<HTMLButtonElement>('[data-clear]');
+  const filterButtons = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const clear = $<HTMLButtonElement>('[data-search-form] [data-clear]');
   const busy = $<HTMLElement>('[data-busy]');
   const content = $<HTMLElement>('#content');
   const songSheet = $<HTMLDialogElement>('#song-sheet');
@@ -189,7 +180,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   /** A small flag before the artist. Only when it tells you something: a known country other than Korea, while the list is not already one country. */
   function songFlag(song: Song): string {
-    const mixed = prefs.country === 'all' || !['search', 'artists'].includes(route());
+    const mixed = prefs.country === 'all';
     return mixed && song.country && song.country !== 'KR' ? `<span class="row-flag" role="img" aria-label="${COUNTRY_NAME[choiceOf(song.country) as CountryChoice]}">${flag(song.country)}</span>` : '';
   }
 
@@ -273,25 +264,40 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     return songList(found, `search:${onlyNumbered}:${prefs.country}:${shown.query}`, `${count} ${count === 1 ? 'song' : 'songs'}`, 'Best', false, count);
   }
 
+  /** The filter set applied to a short list (Saved, Recent): the country, the funnel, then the search box. The order is kept. */
+  function narrowed(items: Song[], text: string): Song[] {
+    const inCountry = onlyCountry(items, prefs.country);
+    const kept = onlyNumbered ? withNumber(inCountry, prefs.machine) : inCountry;
+    if (!text.trim()) return kept;
+    const found = new Set(searchSongs(buildIndex(kept), text));
+    return kept.filter((song) => found.has(song));
+  }
+
   const savedSongs = () => prefs.saved.map((id) => byId.get(id)).filter((song): song is Song => Boolean(song));
 
   function savedView(): string {
     const all = savedSongs();
+    // Import must work with nothing saved, so the menu gets a row of its own when there is no list.
+    const menuRow = `<div class="sorts-row menu-only">${savedMenuHtml()}</div>`;
     if (all.length === 0) {
-      return `<div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
+      return `${menuRow}<div class="empty" data-saved-empty>${icon('star')}<h2>Nothing saved</h2><p>Tap ☆ on a song to keep it here.</p></div>`;
     }
-    // The search box finds songs among the saved ones only (Hangul, 초성, romanized or number, like Search).
-    const items = savedQuery.trim() ? searchSongs(buildIndex(all), savedQuery) : all;
-    if (items.length === 0) return `<div class="empty" data-saved-no-match><h2>No match</h2><p>Nothing saved matches.</p></div>`;
-    return songList(items, `saved:${savedQuery}`, `Saved songs (${items.length})`, 'Saved');
+    const items = narrowed(all, queries.saved);
+    if (items.length === 0) return `${menuRow}<div class="empty" data-saved-no-match><h2>No match</h2><p>Nothing saved matches.</p></div>`;
+    return songList(items, `saved:${onlyNumbered}:${prefs.country}:${queries.saved}`, `Saved songs (${items.length})`, 'Saved', false, items.length, savedMenuHtml());
   }
 
   // Grouping: every artist once, with a song count. A search box and the shared sort switch sit on top; a tap searches that artist.
   // One list of artists per country choice, made the first time it is needed.
-  const artistsByCountry = new Map<CountryChoice, ArtistGroup[]>();
+  const artistsMade = new Map<string, ArtistGroup[]>();
   const allArtists = (): ArtistGroup[] => {
-    let groups = artistsByCountry.get(prefs.country);
-    if (!groups) artistsByCountry.set(prefs.country, (groups = artistGroups(onlyCountry(songs, prefs.country))));
+    // With the funnel on, only songs with a number on this machine count, so the key holds the machine too.
+    const key = `${prefs.country}:${onlyNumbered ? prefs.machine : ''}`;
+    let groups = artistsMade.get(key);
+    if (!groups) {
+      const inCountry = onlyCountry(songs, prefs.country);
+      artistsMade.set(key, (groups = artistGroups(onlyNumbered ? withNumber(inCountry, prefs.machine) : inCountry)));
+    }
     return groups;
   };
   const ARTIST_SORTS: SortOption<ArtistGroup>[] = [
@@ -300,8 +306,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   ];
 
   function artistList(): string {
-    const groups = filterArtists(allArtists(), artistQuery);
-    const page = pagers.artists.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
+    const groups = filterArtists(allArtists(), queries.artists);
+    const page = pagers.artists.show(`artists:${onlyNumbered}:${prefs.country}:${queries.artists}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return `<div class="empty" data-no-artists><h2>No artist</h2><p>Try fewer letters, or 초성 like ㅇㅇㅇ.</p></div>`;
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
       .map(
@@ -319,21 +325,21 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   // Recent tab (route id stays 'top' so old links and saved sort choices keep working): songs opened on this phone, most opened first.
   function topView(): string {
-    const items = topSongs(songs, prefs.opens);
-    if (items.length === 0) {
+    const all = topSongs(songs, prefs.opens);
+    if (all.length === 0) {
       return `<div class="empty" data-top-empty>${icon('history')}<h2>No recent songs yet</h2><p>Songs you open show up here.</p></div>`;
     }
-    return songList(items, 'top', `Recent songs (${items.length})`, 'Recent', true);
+    const items = narrowed(all, queries.top);
+    if (items.length === 0) return `<div class="empty" data-top-no-match><h2>No match</h2><p>Nothing here matches.</p></div>`;
+    return songList(items, `top:${onlyNumbered}:${prefs.country}:${queries.top}`, `Recent songs (${items.length})`, 'Recent', true);
   }
 
   const VIEWS: Record<Route, () => string> = { search: searchView, artists: artistsView, top: topView, saved: savedView };
 
   function render(): void {
     const current = route();
-    searchRow.hidden = current !== 'search';
-    artistRow.hidden = current !== 'artists';
-    savedRow.hidden = current !== 'saved';
-    filterButton.setAttribute('aria-pressed', String(onlyNumbered));
+    root.querySelectorAll<HTMLElement>('[data-set]').forEach((set) => (set.hidden = set.dataset.set !== current));
+    filterButtons.forEach((button) => button.setAttribute('aria-pressed', String(onlyNumbered)));
     root.querySelectorAll<HTMLElement>('[data-country-menu] [data-country-choice]').forEach((option) => {
       option.setAttribute('aria-selected', String(option.dataset.countryChoice === prefs.country));
     });
@@ -558,7 +564,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   // Saved tab: the kebab menu with Export and Import (src/ui/transfer.ts).
-  const transfer = createTransfer({ content: root, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
+  const transfer = createTransfer({ content, sheet: transferSheet, prefs, songs, savedSongs, changed: () => (persist(), render()) });
 
   songSheet.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
@@ -630,8 +636,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     if (choice === prefs.country) return;
     prefs.country = choice;
     persist();
-    pagers.search.reset();
-    pagers.artists.reset();
+    Object.values(pagers).forEach((pager) => pager.reset());
     root.querySelectorAll<HTMLElement>('[data-country]').forEach((button) => {
       button.innerHTML = flag(choice);
       button.setAttribute('aria-label', `Country: ${COUNTRY_NAME[choice]}`);
@@ -664,12 +669,14 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     if (event.key === 'Escape' && !menu.hidden) closeMenu(true);
   });
 
-  filterButton.addEventListener('click', () => {
-    onlyNumbered = !onlyNumbered;
-    showToast(onlyNumbered ? `Only songs with a ${MACHINE_LABEL[prefs.machine]} number` : 'All songs');
-    pagers.search.reset();
-    render();
-  });
+  filterButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      onlyNumbered = !onlyNumbered;
+      showToast(onlyNumbered ? `Only songs with a ${MACHINE_LABEL[prefs.machine]} number` : 'All songs');
+      Object.values(pagers).forEach((pager) => pager.reset());
+      render();
+    }),
+  );
 
   input.addEventListener('input', () => {
     query = input.value;
@@ -686,25 +693,29 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     setQuery('');
     input.focus();
   });
-  // Artists: typing redraws only the list, so the box keeps focus.
-  artistInput.addEventListener('input', () => {
-    artistQuery = artistInput.value;
-    content.querySelector('[data-artist-list]')!.innerHTML = artistList();
-  });
-  // Saved: the same, over the saved songs. Removing a song takes a search and a tap on its star.
-  savedInput.addEventListener('input', () => {
-    savedQuery = savedInput.value;
-    render();
-  });
-  $<HTMLFormElement>('[data-saved-form]').addEventListener('submit', (event) => {
-    event.preventDefault();
-    savedInput.blur();
-  });
-  $<HTMLElement>('.top').addEventListener('click', (event) => void transfer.handle(event.target as HTMLElement));
-  $<HTMLFormElement>('[data-artist-form]').addEventListener('submit', (event) => {
-    event.preventDefault();
-    artistInput.blur();
-  });
+  // The other tabs: typing filters that tab's list. Artists redraws only the list, so the box keeps focus.
+  for (const set of SETS.filter((one) => one.route !== 'search')) {
+    const tab = set.route as keyof typeof queries;
+    const box = $<HTMLInputElement>(`#${set.id}`);
+    const clearButton = $<HTMLButtonElement>(`[data-${set.name}-form] [data-clear]`);
+    const apply = (): void => {
+      queries[tab] = box.value;
+      clearButton.hidden = box.value === '';
+      Object.values(pagers).forEach((pager) => pager.reset());
+      if (tab === 'artists') content.querySelector('[data-artist-list]')!.innerHTML = artistList();
+      else render();
+    };
+    box.addEventListener('input', apply);
+    clearButton.addEventListener('click', () => {
+      box.value = '';
+      apply();
+      box.focus();
+    });
+    $<HTMLFormElement>(`[data-${set.name}-form]`).addEventListener('submit', (event) => {
+      event.preventDefault();
+      box.blur();
+    });
+  }
   // Scrolling the list on a phone hides the keyboard so more rows fit.
   content.addEventListener('touchstart', () => {
     if (document.activeElement === input) input.blur();

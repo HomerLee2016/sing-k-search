@@ -143,7 +143,7 @@ The owner calls "the app must not feel laggy" a **MUST**.
 - **Button:** a flag only, at the right of the search box on the Search tab and on the Artists tab (same row, same 40px column). Tap opens a list of `flag + name`: All countries (globe, no filter, the default), Korea, Japan, China, Hong Kong, Taiwan, Other. Owner decision: the globe means no filter. Remembered in `sing-k:v1`.
   - **Other** holds every code without its own entry (Philippines, Indonesia, US, UK...) and has its own grey tag, so it is never mistaken for the globe.
   - **Songs with no known country** show only under All countries.
-  - **Saved and Recent** are not filtered: they have no button, so a hidden setting would look like missing songs. They show flags like the mixed Search list.
+  - **Saved and Recent** now have the button too and follow the same choice; flags show whenever the list mixes countries (All countries).
 - **Flags are small SVGs drawn in the app** (`src/ui/flags.ts`), not emoji: Windows Chrome and some iPhones do not draw flag emoji. Owner asked for Hong Kong and Taiwan as their own flags and suggested a Samoa fallback for phones that cannot draw the Taiwan emoji; drawn flags make a fallback unnecessary, and Samoa's flag would be wrong for Taiwanese songs.
 - **Rows:** a 17px flag before the artist, only for a known country other than Korea, and only while the list mixes countries (All countries, Saved, Recent). Korean rows stay as they were, so the phone rows keep their width.
 - **List:** a floating menu under the button, closes on a pick, a tap outside or Escape; arrow keys and Enter work. It is a menu because the owner asked for a dropdown; the earlier rule "no dropdowns for fixed choices" is for two or three choices.
@@ -159,11 +159,14 @@ Owner: "Review all the UI, make sure things align. On Artists and Search, some d
 | --- | --- |
 | Artists put its search row in the scrolling content: 10px lower than Search, gone when scrolled, 2px gap to the sort row (Search: 14px). | Both tabs show their search row in the sticky header (`data-search-row`, `data-artist-row`), so box, country button, sort row and list start at the same y. |
 | Artists used a separate `.artist-search` rule and an empty 40px span with no height. | One `.search-row .lead` rule, same 40px (44px on touch) as the funnel. |
-| Saved: the kebab squeezed the sort icon column to 28px and stuck out 6px past the content edge (negative margins); the sort row had no search row above it. | Saved gets the same header row as Search and Artists: search box, then the ⋮ menu in the column where the other tabs have the country button. The sort row below is now the same as on Search. Owner request: "need a search bar for Saved so we can remove easily". |
+| Saved: the kebab squeezed the sort icon column to 28px and stuck out 6px past the content edge (negative margins); the sort row had no search row above it. | Saved has the same filter set as every tab. Its ⋮ menu stays at the end of the sort row (removed from the header so the filter set is the same everywhere); the sort icon column is 28px on that row only, so the four sort words fit at 360px with Large text (CI fonts are wider than a dev machine's). |
+| Funnel and country button only on Search; Artists, Saved and Recent had no funnel, Recent had no search box. | One **filter set** (funnel, search box, country button) on all four tabs, built by one function (`filterSetHtml` / `SETS` in `app.ts`). Owner: "make sure the filter icon, search input and country picker is a set, so we can add easily as a module". |
 | Sheets: settings, song and export sheets had 20px side padding, the artist modal and the page 16px. | One 16px gutter everywhere. |
 
-- **Saved search:** filters the saved songs only (Hangul, 초성, romanized or number); the star on a found row removes it. An empty Saved still shows the search row, because Import lives in the menu.
-- **Left as is:** the artist modal's search box is wider than Search's because it has no country button. Saved and Recent have no search row, so their sort row starts right under the header bar.
+- **Filter set, per tab:** the funnel (only songs with a number on the selected machine) and the country button are one setting for the whole app. The search box is per tab and remembers its text: Search (all songs), Artists (artist names), Recent (songs opened here), Saved (saved songs; a found row's star removes it). Recent and Saved keep their own order while filtered; Artists counts only the songs that pass the funnel and country.
+- **Add a tab with a filter set:** add one line to `SETS` and a view that uses `narrowed()` (short lists) or the artist cache.
+- **Not done:** the artist modal keeps its own funnel (it has no country button).
+- **Left as is:** the artist modal's search box is wider than Search's because it has no country button.
 - **Lesson:** a control that is the same on two tabs should live in one place (the header), not be drawn again per tab.
 
 ## 11. Review checklist for any UI change
