@@ -173,3 +173,17 @@ test('an unknown address shows the Search tab', async ({ page }) => {
   await expect(search(page)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Search' })).toHaveAttribute('aria-current', 'page');
 });
+
+test('saves and counts written under old ids (title + artist, even with an old artist name) move to number ids once', async ({ page }) => {
+  // Flower under an old artist spelling, Rapids twice (old id and KY id): two saved songs in the end.
+  await seed(page, {
+    saved: ['flower\u0000iu(아이유)', 'rapids\u0000아이유 (iu)', 'KY090564'],
+    opens: { 'rapids\u0000아이유 (iu)': 2 },
+  });
+  await page.goto('./');
+  await expect(savedCount(page)).toHaveText('2');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sing-k:v1') ?? '{}'))).toMatchObject({
+    saved: ['TJ038767', 'TJ096551'],
+    opens: { TJ096551: 2 },
+  });
+});

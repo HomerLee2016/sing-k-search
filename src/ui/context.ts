@@ -4,6 +4,7 @@
 
 import type { Aliases } from '../core/aliases';
 import { loadPrefs, savePrefs, type Prefs } from '../core/prefs';
+import { createIdResolver, moveToCurrentIds } from '../core/song-ids';
 import type { Song, SongList } from '../core/songs';
 
 export type Route = 'search' | 'artists' | 'top' | 'saved';
@@ -58,6 +59,12 @@ export function createApp(root: HTMLElement, list: SongList, rowsPerPage: () => 
   const byId = new Map(songs.map((song) => [song.id, song]));
   const place = new Map(songs.map((song, i) => [song, String(i)]));
   const prefs = loadPrefs(storage());
+  const moved = moveToCurrentIds(prefs, createIdResolver(songs, aliases));
+  if (moved.changed) {
+    prefs.saved = moved.saved;
+    prefs.opens = moved.opens;
+    savePrefs(storage(), prefs);
+  }
   return {
     root,
     list,

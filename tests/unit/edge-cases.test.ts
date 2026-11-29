@@ -6,7 +6,7 @@ import { assignCountries, choiceOf, onlyCountry, parseArtists } from '../../src/
 import { parseCsv, parseCsvLine } from '../../src/core/csv';
 import { fitPageSize, pageContaining, paginate, sortItems, syncPaging, turn, START } from '../../src/core/paging';
 import { addOpen, addRecent, loadPrefs, MAX_RECENT, toggleSaved } from '../../src/core/prefs';
-import { loadSongs, parseSongs, songId } from '../../src/core/songs';
+import { legacySongId, loadSongs, parseSongs } from '../../src/core/songs';
 import { parseNumberList } from '../../src/core/transfer';
 
 const memory = (value: string | null) => ({ getItem: () => value, setItem: () => undefined });
@@ -35,8 +35,8 @@ describe('songs edge cases', () => {
     expect(parseSongs('TITLE,Artist,TJ,KY,Aliases').songs).toEqual([]);
     expect(parseSongs('TITLE,Artist,TJ,KY,Aliases').errors).toEqual([]);
   });
-  it('gives the same id for full-width and normal letters', () => {
-    expect(songId('ＢＴＳ', 'Ｉ Ｕ')).toBe(songId('bts', 'i u'));
+  it('gives the same old-style id for full-width and normal letters', () => {
+    expect(legacySongId('ＢＴＳ', 'Ｉ Ｕ')).toBe(legacySongId('bts', 'i u'));
   });
   it('drops empty aliases between semicolons', () => {
     expect(parseSongs('title,artist,tj,ky,aliases\nA,B,1,,x;;  ;y').songs[0].aliases).toEqual(['x', 'y']);

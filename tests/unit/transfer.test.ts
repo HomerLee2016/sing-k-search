@@ -110,6 +110,22 @@ describe('parseExportFile', () => {
   });
 });
 
+describe('export files and ids', () => {
+  it('has numbers, not ids, in the file, so a file from before ids were numbers still imports', () => {
+    expect(buildExport([flower], 'tj').json).not.toContain('TJ0');
+    const old = JSON.stringify({ app: 'sing-k', version: 1, machine: 'tj', songs: [{ number: '111', title: 'Flower', artist: 'Old artist name' }] });
+    const parsed = parseExportFile(old);
+    expect(parsed).toEqual({ ok: true, machine: 'tj', numbers: ['111'], invalid: 0 });
+    expect(importNumbers(songs, [], 'tj', (parsed as { numbers: string[] }).numbers).saved).toEqual([flower.id]);
+  });
+
+  it('round-trips: what is exported imports back to the same saved songs', () => {
+    const out = buildExport([dawn, rapids], 'ky');
+    const back = parseExportFile(out.json);
+    expect(importNumbers(songs, [], 'ky', (back as { numbers: string[] }).numbers).saved).toEqual([dawn.id, rapids.id]);
+  });
+});
+
 describe('importNumbers', () => {
   it('adds matching songs first, in the order given, and keeps what was saved', () => {
     const out = importNumbers(songs, [dawn.id], 'tj', ['222', '111']);

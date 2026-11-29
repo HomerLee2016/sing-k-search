@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseAliases } from '../../src/core/aliases';
 import { artistEntries, artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, TOP_SIZE, withNumber, recentSongs } from '../../src/core/browse';
 import { createSearcher } from '../../src/core/search';
-import { parseSongs, songId } from '../../src/core/songs';
+import { parseSongs } from '../../src/core/songs';
 
 const { songs } = parseSongs(`title,artist,tj,ky,aliases
 B song,IU,1,,
@@ -23,9 +23,10 @@ describe('artistGroups', () => {
 });
 
 describe('recentSongs', () => {
-  const gee = songId('Gee', '소녀시대');
-  const b = songId('B song', 'IU');
-  const a = songId('A song', 'IU');
+  const idOf = (title: string) => songs.find((song) => song.title === title)!.id;
+  const gee = idOf('Gee');
+  const b = idOf('B song');
+  const a = idOf('A song');
 
   it('lists the last opened first and skips songs never opened', () => {
     expect(recentSongs(songs, { [gee]: 1, [b]: 1, [a]: 5 }, [b, gee, a]).map((song) => song.title)).toEqual(['B song', 'Gee', 'A song']);
