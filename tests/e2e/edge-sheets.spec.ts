@@ -1,10 +1,8 @@
 // Edge cases for the sheets and menus that float over a tab: the artist modal, the song sheet over it,
 // the country list and the Saved menu together, and text that must never be drawn as HTML.
 import { expect, test, type Page } from '@playwright/test';
-import { press, row, rows, search, songSheet, titles, typeSearch } from './helpers';
+import { artistSheet, press, row, rows, savedCount, search, seed, songSheet, titles, typeSearch } from './helpers';
 
-const artistSheet = (page: Page) => page.locator('#artist-sheet');
-const savedCount = (page: Page) => page.locator('[data-saved-count]');
 const countryButton = (page: Page) => page.locator('[data-country]:visible');
 const countryMenu = (page: Page) => page.getByRole('listbox', { name: 'Country' });
 
@@ -162,12 +160,7 @@ test('text typed into a search box is never drawn as HTML', async ({ page }) => 
 
 test('a recent search with markup is shown as text and runs as typed', async ({ page }) => {
   const evil = '<b>Flower</b>';
-  await page.addInitScript((value) => {
-    if (!sessionStorage.getItem('seeded')) {
-      localStorage.setItem('sing-k:v1', JSON.stringify({ recent: [value] }));
-      sessionStorage.setItem('seeded', '1');
-    }
-  }, evil);
+  await seed(page, { recent: [evil] });
   await page.goto('./');
   await expect(page.locator('.chip')).toHaveText([evil]);
   await expect(page.locator('.chips b')).toHaveCount(0);

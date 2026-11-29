@@ -4,7 +4,7 @@ import { empty } from '../components/empty';
 import { songList } from '../components/song-list';
 import type { App } from '../context';
 import { createPager } from '../pager';
-import { savedMenuHtml } from '../sheets/transfer';
+import { savedMenuHtml } from '../components/saved-menu';
 import type { Tab } from './tab';
 
 /** `transfer` handles taps on the menu (src/ui/sheets/transfer.ts). */

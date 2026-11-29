@@ -2,20 +2,9 @@
 // and what happens when the remembered data is odd. Written before the UI was split into modules, so the split
 // can be checked against them.
 import { expect, test, type Page } from '@playwright/test';
-import { press, row, rows, search, songSheet, titles, typeSearch } from './helpers';
+import { press, row, rows, savedCount, search, seed, songSheet, titles, typeSearch } from './helpers';
 
-const KEY = 'sing-k:v1';
-const savedCount = (page: Page) => page.locator('[data-saved-count]');
 const sortButton = (page: Page, name: string) => page.getByRole('group', { name: 'Sort by' }).getByRole('button', { name });
-
-async function seed(page: Page, prefs: unknown): Promise<void> {
-  await page.addInitScript(([key, value]) => {
-    if (!sessionStorage.getItem('seeded')) {
-      localStorage.setItem(key, value);
-      sessionStorage.setItem('seeded', '1');
-    }
-  }, [KEY, typeof prefs === 'string' ? prefs : JSON.stringify(prefs)] as const);
-}
 
 test('the search text, sort and page stay while you look at another tab', async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 640 });
