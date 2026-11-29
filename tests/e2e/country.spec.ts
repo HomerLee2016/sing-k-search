@@ -61,16 +61,29 @@ test('songs with no known country only show under All countries', async ({ page 
   await expect(page.locator('[data-no-results]')).toBeVisible();
 });
 
-test('rows show a flag for the own country of a song other than Korea, only while the list is mixed', async ({ page }) => {
+test('every row shows a flag, Korea included, while the list is mixed; an unknown country keeps the same space', async ({ page }) => {
   await page.goto('./');
   await typeSearch(page, 'Z Idol');
   await expect(page.locator('[data-results] .row-flag')).toHaveCount(1);
   await expect(page.locator('[data-results] .row-flag')).toHaveAccessibleName('Japan');
   await typeSearch(page, 'Flower');
-  await expect(page.locator('[data-results] .row-flag')).toHaveCount(0); // Korean row: no flag
+  await expect(page.locator('[data-results] .row-flag')).toHaveCount(1);
+  await expect(page.locator('[data-results] .row-flag')).toHaveAccessibleName('Korea');
   await pick(page, 'Japan');
   await typeSearch(page, 'Z Idol');
   await expect(page.locator('[data-results] .row-flag')).toHaveCount(0); // the whole list is Japan
+});
+
+test('Artists rows have a flag in the same place, and the artist names line up', async ({ page }) => {
+  await page.goto('./#/artists');
+  const flags = page.locator('[data-artists] .row-flag');
+  await expect(flags.first()).toBeVisible();
+  expect(await flags.count()).toBe(await page.locator('[data-artists] .row').count()); // one slot per artist, blank or not
+  await expect(page.locator('[data-artists] .row-flag[role="img"]').first()).toHaveAccessibleName(/./);
+  const xs = await page.locator('[data-artists] .row-title').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(new Set(xs).size).toBe(1);
+  await pick(page, 'Japan');
+  await expect(page.locator('[data-artists] .row-flag')).toHaveCount(0);
 });
 
 test('Artists follows the country choice and has its own flag button', async ({ page }) => {

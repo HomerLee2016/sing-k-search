@@ -9,6 +9,8 @@ export const TOP_SIZE = 20;
 export interface ArtistGroup {
   artist: string;
   count: number;
+  /** The artist's country code, or empty when none of their songs has one. */
+  country: string;
 }
 
 const collator = new Intl.Collator(['ko', 'en'], { sensitivity: 'base', numeric: true });
@@ -19,8 +21,10 @@ export function artistGroups(songs: Song[]): ArtistGroup[] {
   for (const song of songs) {
     const key = normalize(song.artist);
     const group = groups.get(key);
-    if (group) group.count += 1;
-    else groups.set(key, { artist: song.artist, count: 1 });
+    if (group) {
+      group.count += 1;
+      group.country ||= song.country;
+    } else groups.set(key, { artist: song.artist, count: 1, country: song.country });
   }
   return [...groups.values()].sort((a, b) => collator.compare(a.artist, b.artist));
 }
