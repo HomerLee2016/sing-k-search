@@ -1,0 +1,7 @@
+/* The pager under every long list (src/ui/pager.ts). */
+/* Pager: previous, "2 / 12", next. Sits right under the list, so ten rows and the pager fit one phone screen. */
+/* Sticky: on a short window the pager stays just above the bottom nav instead of sliding under it. */
+.pager { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 0; background: var(--bg); }
+.pager-button { display: grid; place-items: center; flex: 1; max-width: 120px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--accent); }
+.pager-button:disabled { color: var(--muted); opacity: 0.45; }
+.pager-at { flex: none; min-width: 72px; text-align: center; font-size: var(--text-m); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -4,12 +4,14 @@ import { press, rows, search, typeSearch } from './helpers';
 const SONG_FILE = '**/assets/songs-*.csv';
 
 test('the song list is its own file, not part of the app code', async ({ page }) => {
-  const files: { url: string; body: string }[] = [];
-  page.on('response', async (response) => {
-    if (/\/assets\//.test(response.url())) files.push({ url: response.url(), body: await response.text() });
+  // Bodies are read as they arrive and all awaited before checking, so a slow body is never missed.
+  const reads: Promise<{ url: string; body: string }>[] = [];
+  page.on('response', (response) => {
+    if (/\/assets\//.test(response.url())) reads.push(response.text().then((body) => ({ url: response.url(), body }), () => ({ url: response.url(), body: '' })));
   });
   await page.goto('./');
   await expect(rows(page).first()).toBeVisible();
+  const files = await Promise.all(reads);
   const songs = files.find((file) => file.url.endsWith('.csv') && file.body.includes('Take the train'));
   const code = files.find((file) => file.url.endsWith('.js'));
   expect(songs?.body).toContain('Take the train');

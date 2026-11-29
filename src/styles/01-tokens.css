@@ -1,0 +1,55 @@
+/* Sing-K styles. Colours come only from the tokens below (see docs/ui/ui-principles.md).
+   Type scale: --text-s 12px, --text-m 14px (16px in inputs), --text-l 18px, --text-xl 22px; the code on the song sheet is the one hero size. */
+:root {
+  --bg: #f7f5fb;
+  --surface: #ffffff;
+  --ink: #1d1730;
+  --muted: #625b78;
+  --line: #e4dfee;
+  --soft: #efeaf9;
+  --accent: #6a2fd4;
+  --brand: #6a2fd4;
+  --on-brand: #ffffff;
+  --focus: #a98bf0;
+  --star: #b4561a;
+  --notice-bg: #fff6e8;
+  --notice-line: #ecd6b2;
+  --notice-ink: #71501f;
+  --error-bg: #fff1f1;
+  --error-ink: #a32b2b;
+  --inverse-bg: #1d1730;
+  --inverse-ink: #ffffff;
+  --shadow: #1d17301f;
+  --backdrop: #120e1f80;
+  --scale: 1; /* Small 0.9, Medium 1, Large 1.2: see data-text below */
+  --text-s: calc(12px * var(--scale));
+  --text-m: calc(14px * var(--scale));
+  --text-l: calc(18px * var(--scale));
+  --text-xl: calc(22px * var(--scale));
+  --text-row: calc(15px * var(--scale));
+  --radius: 14px;
+  --nav-h: 64px;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #0d0b14;
+  --surface: #171324;
+  --ink: #eee9f8;
+  --muted: #a69dbd;
+  --line: #2a2340;
+  --soft: #221b36;
+  --accent: #c2a6ff;
+  --brand: #6a2fd4;
+  --focus: #c2a6ff;
+  --star: #f2a65e;
+  --notice-bg: #2a200c;
+  --notice-line: #5a4522;
+  --notice-ink: #ecd29e;
+  --error-bg: #301414;
+  --error-ink: #f6a3a3;
+  --inverse-bg: #eee9f8;
+  --inverse-ink: #171324;
+  --shadow: #00000066;
+  --backdrop: #000000a6;
+  color-scheme: dark;
+}

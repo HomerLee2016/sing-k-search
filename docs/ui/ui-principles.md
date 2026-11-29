@@ -36,7 +36,7 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - Leave room for the bottom nav (64px + safe area).
 
 ## Theme
-- Colours come only from the tokens at the top of `src/styles.css`. No raw colours in rules or in TypeScript markup.
+- Colours come only from the tokens in `src/styles/01-tokens.css`. No raw colours in rules or in TypeScript markup.
 - Appearance: Light, Dark, Device (default). Saved in `localStorage`; `public/theme.js` applies it before first paint; `src/ui/theme.ts` keeps it in sync.
 - Text keeps 4.5:1 contrast in both themes (`tests/e2e/layout.spec.ts` checks the main screen).
 
