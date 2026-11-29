@@ -16,6 +16,8 @@ export interface Derived {
   text: string;
   /** When missing, the first letter of each word is used. */
   initials?: string;
+  /** True for text in Latin letters (pinyin, romaji): only English-letter searches use it. False for text in a script people type directly. */
+  latin?: boolean;
 }
 
 const HAN = /[㐀-䶿一-鿿豈-﫿]/;
@@ -54,11 +56,11 @@ export function deriveHan(raw: string, readings: Readings): Derived[] {
   }
   const found: Derived[] = [];
   const initials = (syllables: string[]) => syllables.map((syllable) => syllable[0]).join('');
-  if (mandarin.length) found.push({ text: mandarin.join(''), initials: initials(mandarin) });
+  if (mandarin.length) found.push({ text: mandarin.join(''), initials: initials(mandarin), latin: true });
   if (cantonese.length) {
-    found.push({ text: cantonese.join(''), initials: initials(cantonese) });
+    found.push({ text: cantonese.join(''), initials: initials(cantonese), latin: true });
     const spoken = cantonese.map(yale);
-    found.push({ text: spoken.join(''), initials: initials(spoken) });
+    found.push({ text: spoken.join(''), initials: initials(spoken), latin: true });
   }
   if (hangul) found.push({ text: hangul });
   const own = raw.toLowerCase();

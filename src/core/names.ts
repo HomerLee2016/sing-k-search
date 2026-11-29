@@ -63,7 +63,7 @@ export function surnameDerived(raw: string): Derived[] {
   const [romaji, ...spellings] = BY_KANJI.get(kanji) as (typeof GROUPS)[number];
   const rest = text.slice(kanji.length);
   const { hepburn, initials } = kanaRomaji(rest.toLowerCase());
-  const found: Derived[] = [{ text: romaji + hepburn, initials: romaji[0] + initials }];
+  const found: Derived[] = [{ text: romaji + hepburn, initials: romaji[0] + initials, latin: true }];
   for (const spelling of spellings) if (spelling !== kanji) found.push({ text: spelling + rest, initials: '' });
   return found;
 }

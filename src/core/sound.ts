@@ -46,38 +46,31 @@ const ASPIRATED: Record<string, string> = { ㄱ: 'ㅋ', ㄷ: 'ㅌ', ㅂ: 'ㅍ', 
 // A final that is followed by ㄴ or ㅁ turns into its nasal sound: 국물 -> 궁물 (gungmul).
 const NASAL_FINAL: Partial<Record<FinalSound, string>> = { k: 'ㅇ', t: 'ㄴ', p: 'ㅁ' };
 
-/** Sound changes between two neighbouring syllables, written on the syllables themselves. `a` must end in a consonant. */
-function link(a: Parts, b: Parts): void {
+/** Sound changes between two neighbouring syllables: the new final of `a` and the new initial of `b`, or null when nothing changes.
+ * `a` must end in a consonant. */
+function link(a: Parts, b: Parts): [final: string, initial: string] | null {
   const rest = SPLIT[a.final]?.[0] ?? '';
   const last = SPLIT[a.final]?.[1] ?? a.final;
   const sound = ROMAN_FINAL[a.final] as FinalSound;
 
   if (b.initial === 'ㅇ') {
     // The final moves to the next syllable: 앞에 -> ape, 읽어 -> ilgeo. ㅇ stays (ng); ㅎ goes silent.
-    if (last === 'ㅇ') return;
-    a.final = rest;
-    if (last !== 'ㅎ') b.initial = last;
-  } else if (b.initial === 'ㅎ' && last in ASPIRATED) {
-    // 입학 -> ipak
-    a.final = rest;
-    b.initial = ASPIRATED[last];
-  } else if (last === 'ㅎ' && b.initial in ASPIRATED) {
-    // 좋다 -> jota
-    a.final = rest;
-    b.initial = ASPIRATED[b.initial];
-  } else if (b.initial === 'ㄴ' || b.initial === 'ㅁ') {
-    const nasal = NASAL_FINAL[sound];
-    if (nasal) a.final = nasal;
-    else if (sound === 'l' && b.initial === 'ㄴ') b.initial = 'ㄹ'; // 설날 -> seollal
-  } else if (b.initial === 'ㄹ') {
-    if (sound === 'n') a.final = 'ㄹ'; // 신라 -> silla
-    else if (sound !== 'l') {
-      // 종로 -> jongno, 독립 -> dongnip
-      const nasal = NASAL_FINAL[sound];
-      if (nasal) a.final = nasal;
-      b.initial = 'ㄴ';
-    }
+    if (last === 'ㅇ') return null;
+    return [rest, last === 'ㅎ' ? b.initial : last];
   }
+  if (b.initial === 'ㅎ' && last in ASPIRATED) return [rest, ASPIRATED[last]]; // 입학 -> ipak
+  if (last === 'ㅎ' && b.initial in ASPIRATED) return [rest, ASPIRATED[b.initial]]; // 좋다 -> jota
+  if (b.initial === 'ㄴ' || b.initial === 'ㅁ') {
+    const nasal = NASAL_FINAL[sound];
+    if (nasal) return [nasal, b.initial];
+    return sound === 'l' && b.initial === 'ㄴ' ? [a.final, 'ㄹ'] : null; // 설날 -> seollal
+  }
+  if (b.initial === 'ㄹ') {
+    if (sound === 'n') return ['ㄹ', b.initial]; // 신라 -> silla
+    // 종로 -> jongno, 독립 -> dongnip
+    return sound === 'l' ? null : [NASAL_FINAL[sound] ?? a.final, 'ㄴ'];
+  }
+  return null;
 }
 
 // Each syllable is split once and remembered, as in hangul.ts. Sound changes work on copies.
@@ -96,12 +89,14 @@ export function romanizeSpoken(text: string): string {
   const parts: (Parts | string)[] = [];
   for (const char of text) parts.push(partsOf(char) ?? char);
   for (let i = 0; i + 1 < parts.length; i += 1) {
-    let a = parts[i];
-    let b = parts[i + 1];
+    const a = parts[i];
+    const b = parts[i + 1];
     if (typeof a === 'string' || typeof b === 'string' || a.final === '') continue;
-    a = parts[i] = { ...a };
-    b = parts[i + 1] = { ...b };
-    link(a, b);
+    const change = link(a, b);
+    if (change) {
+      parts[i] = { ...a, final: change[0] };
+      parts[i + 1] = { ...b, initial: change[1] };
+    }
   }
   let out = '';
   let before = '';

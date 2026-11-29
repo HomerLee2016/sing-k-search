@@ -29,9 +29,9 @@ describe('deriveHan', () => {
 
   it('gives Mandarin, Cantonese, Yale-like, Korean reading and Simplified for 陳奕迅', () => {
     expect(deriveHan('陳奕迅', readings)).toEqual([
-      { text: 'chenyixun', initials: 'cyx' },
-      { text: 'canjikseon', initials: 'cjs' },
-      { text: 'chanyikseon', initials: 'cys' },
+      { text: 'chenyixun', initials: 'cyx', latin: true },
+      { text: 'canjikseon', initials: 'cjs', latin: true },
+      { text: 'chanyikseon', initials: 'cys', latin: true },
       { text: '진혁신', initials: undefined },
       { text: '陈奕迅', initials: '' },
     ]);
@@ -43,7 +43,7 @@ describe('deriveHan', () => {
 
   it('turns Cantonese j, z and c into their Yale-like letters', () => {
     expect(texts('鐘')).toContain('jung'); // z -> j
-    expect(deriveHan('奕', readings)).toContainEqual({ text: 'yik', initials: 'y' }); // j -> y
+    expect(deriveHan('奕', readings)).toContainEqual({ text: 'yik', initials: 'y', latin: true }); // j -> y
   });
 
   it('skips letters it does not know and keeps unknown characters in the other forms', () => {

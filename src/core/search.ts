@@ -28,17 +28,23 @@ interface Keys {
   text: string[];
   jamo: string[];
   chosung: string[];
-  /** Per field: its romanizations (letter by letter, as spoken, usual surname spellings), each folded by sound. */
+  /** Stage two. Per field: its romanizations (letter by letter, as spoken, usual surname spellings), each folded by sound. */
   sound: string[][];
-  /** Per field: first letters of each word or syllable, folded by sound. */
+  /** Stage two. Per field: first letters of each word or syllable, folded by sound. */
   initials: string[];
+  /** First letters of the fields made from readings (they start after the title, artist and aliases); undefined means work them out. */
+  readingInitials?: (string | undefined)[];
 }
 
-/** Search keys are made a few songs at a time (see `extendIndex`), so a big list never freezes the page. */
+/** Search keys are made in two stages, a few songs at a time (see `extendIndex`), so a big list never freezes the page.
+ * Stage one (text, Hangul letters, 초성, other scripts) is enough for any search that has no English letters.
+ * Stage two (everything typed in English letters: romanization, first letters, pinyin, romaji) is needed by the rest. */
 export interface SearchIndex {
   songs: Song[];
-  /** Keys of `songs[0 .. keys.length - 1]`. */
+  /** Stage one keys of `songs[0 .. keys.length - 1]`. */
   keys: Keys[];
+  /** How many songs (from the start) have their stage two keys too. */
+  deep: number;
   /** The last one-word search, so typing one more letter only looks at the songs that matched before. */
   last?: { word: string; keys: Keys[] };
   /** Chinese readings of the characters in the song list (made when the site is built). */
@@ -65,70 +71,102 @@ const MAX_TRIES = 8;
 
 /** Every way a field may be spelled in Latin letters, folded by sound, without repeats. */
 function soundKeys(text: string, raw: string, isArtist: boolean): string[] {
-  const keys = new Set([foldSound(romanize(text)), foldSound(romanizeSpoken(text))]);
+  const letters = romanize(text);
+  const spoken = romanizeSpoken(text);
+  const keys = new Set([foldSound(letters)]);
+  if (spoken !== letters) keys.add(foldSound(spoken));
   if (isArtist) for (const key of surnameKeys(raw, (rest) => romanizeSpoken(normalize(rest)))) keys.add(key);
   return [...keys];
 }
 
-/** A field to search: its text and, when it is not made of words (a reading, a romanization), its first letters. */
-interface Field {
-  raw: string;
-  initials?: string;
-}
-
 const CJK_OR_KANA = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
 
-/** More ways to find a field written in Chinese characters or kana: readings, romaji, the other script, the other kanji spelling. */
-function derivedFields(raw: string, isArtist: boolean, readings: Readings | undefined): Derived[] {
+/** More ways to find a field written in Chinese characters or kana: readings, romaji, the other script, the other kanji spelling.
+ * `latin` picks the ones typed in English letters (stage two) or the ones typed in a script (stage one). */
+function derivedFields(raw: string, isArtist: boolean, readings: Readings | undefined, latin: boolean): Derived[] {
   if (!CJK_OR_KANA.test(raw)) return [];
   const found: Derived[] = readings ? deriveHan(raw, readings) : [];
   if (hasKana(raw)) {
     const { hepburn, kunrei, initials } = kanaRomaji(raw.toLowerCase());
-    found.push({ text: hepburn, initials });
-    if (kunrei !== hepburn) found.push({ text: kunrei, initials });
+    found.push({ text: hepburn, initials, latin: true });
+    if (kunrei !== hepburn) found.push({ text: kunrei, initials, latin: true });
     for (const other of [toHiragana(raw), toKatakana(raw)]) if (other !== raw) found.push({ text: other, initials: '' });
   }
   if (isArtist && hasHan(raw)) found.push(...surnameDerived(raw));
-  return found;
+  return found.filter((derived) => Boolean(derived.latin) === latin);
 }
 
+/** Stage one: text, Hangul letters and 초성 of the title, artist, aliases, and the fields written in another script. */
 function makeKeys(song: Song, at: number, readings: Readings | undefined): Keys {
   const raw = [song.title, song.artist, ...song.aliases];
-  const fields: Field[] = raw.map((text) => ({ raw: text }));
-  raw.forEach((text, i) => {
-    for (const derived of derivedFields(text, i === 1, readings)) fields.push({ raw: derived.text, initials: derived.initials });
+  const text = raw.map(normalize);
+  let readingInitials: (string | undefined)[] | undefined;
+  raw.forEach((field, i) => {
+    for (const derived of derivedFields(field, i === 1, readings, false)) {
+      text.push(normalize(derived.text));
+      (readingInitials ??= []).push(derived.initials);
+    }
   });
-  const text = fields.map((field) => normalize(field.raw));
-  return {
-    song,
-    at,
-    text,
-    jamo: text.map(toJamo),
-    chosung: text.map(toChosung),
-    sound: text.map((field, i) => soundKeys(field, fields[i].raw, i === 1)),
-    initials: fields.map((field) => (field.initials === undefined ? initialsOf(field.raw) : foldSound(field.initials))),
-  };
+  return { song, at, text, jamo: text.map(toJamo), chosung: text.map(toChosung), sound: [], initials: [], readingInitials };
+}
+
+/** Stage two: everything typed in English letters, for the fields of stage one and for pinyin, romaji and the like. */
+function deepen(keys: Keys, readings: Readings | undefined): void {
+  const { song, text, readingInitials } = keys;
+  const raw = [song.title, song.artist, ...song.aliases];
+  const base = raw.length;
+  keys.sound = text.map((field, i) => soundKeys(field, i < base ? raw[i] : field, i === 1));
+  keys.initials = text.map((field, i) => {
+    if (i < base) return initialsOf(raw[i]);
+    const given = (readingInitials as (string | undefined)[])[i - base];
+    return given === undefined ? initialsOf(field) : foldSound(given);
+  });
+  raw.forEach((field, i) => {
+    for (const derived of derivedFields(field, i === 1, readings, true)) {
+      const derivedText = normalize(derived.text);
+      text.push(derivedText);
+      keys.jamo.push(derivedText);
+      keys.chosung.push(derivedText);
+      keys.sound.push(soundKeys(derivedText, derived.text, false));
+      keys.initials.push(foldSound(derived.initials as string)); // every field typed in English letters brings its own first letters
+    }
+  });
 }
 
 /** An empty index. Nothing is computed until `extendIndex` or a search asks for it. */
 export function createIndex(songs: Song[], readings?: Readings): SearchIndex {
-  return { songs, keys: [], readings };
+  return { songs, keys: [], deep: 0, readings };
 }
 
+/** True when every song has both stages of keys. */
 export function isIndexComplete(index: SearchIndex): boolean {
-  return index.keys.length >= index.songs.length;
+  return index.deep >= index.songs.length;
 }
 
-/** Makes keys for more songs until `budgetMs` has passed (no limit by default). Returns true when every song has keys. */
-export function extendIndex(index: SearchIndex, budgetMs = Infinity, now: () => number = () => performance.now()): boolean {
+/** Makes keys for more songs until `budgetMs` has passed (no limit by default): stage one for every song first, then stage two
+ * (unless `upTo` is 'text'). Returns true when every song has the stages asked for. */
+export function extendIndex(
+  index: SearchIndex,
+  budgetMs = Infinity,
+  now: () => number = () => performance.now(),
+  upTo: 'text' | 'sound' = 'sound',
+): boolean {
   const stop = now() + budgetMs;
   while (index.keys.length < index.songs.length) {
     for (let n = 0; n < 200 && index.keys.length < index.songs.length; n += 1) {
       index.keys.push(makeKeys(index.songs[index.keys.length], index.keys.length, index.readings));
     }
-    if (now() >= stop) break;
+    if (now() >= stop) return false;
   }
-  return isIndexComplete(index);
+  if (upTo === 'text') return true;
+  while (index.deep < index.songs.length) {
+    for (let n = 0; n < 100 && index.deep < index.songs.length; n += 1) {
+      deepen(index.keys[index.deep], index.readings);
+      index.deep += 1;
+    }
+    if (now() >= stop) return index.deep >= index.songs.length;
+  }
+  return true;
 }
 
 export function buildIndex(songs: Song[], readings?: Readings): SearchIndex {
@@ -149,7 +187,8 @@ interface Word {
   jamo: string;
   chosungOnly: boolean;
   isNumber: boolean;
-  /** The word folded by sound, when it is made of Latin letters and digits only (otherwise null). */
+  /** The word folded by sound, when it is made of Latin letters and digits only and has a letter (otherwise null).
+   * Only these words need the stage two keys. */
   sound: string | null;
 }
 
@@ -159,7 +198,7 @@ function prepareWord(text: string): Word {
     jamo: toJamo(text),
     chosungOnly: isChosungOnly(text),
     isNumber: /^\d+$/.test(text),
-    sound: /^[a-z0-9]+$/.test(text) ? foldSound(text) : null,
+    sound: /^[a-z0-9]*[a-z][a-z0-9]*$/.test(text) ? foldSound(text) : null,
   };
 }
 
@@ -253,7 +292,8 @@ export function searchTop(index: SearchIndex, query: string, limit: number): Sea
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   if (words.length === 0) return listSongs(index.songs, limit);
   const prepared = words.map(prepareWord);
-  extendIndex(index);
+  // A search with no English letters (Hangul, 초성, a number) does not wait for the stage two keys.
+  extendIndex(index, Infinity, undefined, prepared.some((word) => word.sound !== null) ? 'sound' : 'text');
   // Every song that matches a longer word also matched its beginning, so typing on (사 -> 사랑) only rescans the earlier matches.
   const before = index.last;
   const narrowed = words.length === 1 && before !== undefined && words[0].startsWith(before.word) && isChosungOnly(words[0]) === isChosungOnly(before.word);

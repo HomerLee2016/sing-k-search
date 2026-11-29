@@ -120,7 +120,66 @@ describe('searchTop', () => {
     searchTop(lazy, '', 3);
     expect(lazy.keys).toHaveLength(0);
     expect(searchTop(lazy, '봄날', 5).songs[0].title).toBe('봄날');
+    expect(lazy.keys).toHaveLength(list.songs.length);
+    expect(searchTop(lazy, 'bomnal', 5).songs[0].title).toBe('봄날');
     expect(isIndexComplete(lazy)).toBe(true);
+  });
+});
+
+describe('two stages of keys', () => {
+  const songs = list.songs;
+
+  it('a search without English letters makes stage one only, and an English-letter search makes both', () => {
+    for (const query of ['봄날', 'ㅂㄴ', '11111', '봄 11111']) {
+      const staged = createIndex(songs);
+      searchTop(staged, query, 5);
+      expect(staged.keys).toHaveLength(songs.length);
+      expect(staged.deep).toBe(0);
+      expect(isIndexComplete(staged)).toBe(false);
+    }
+    const both = createIndex(songs);
+    searchTop(both, 'bomnal', 5);
+    expect(both.deep).toBe(songs.length);
+    expect(isIndexComplete(both)).toBe(true);
+    const mixed = createIndex(songs);
+    searchTop(mixed, '봄날 spring', 5);
+    expect(isIndexComplete(mixed)).toBe(true);
+  });
+
+  it('finds the same songs whether stage two was made before, after or not at all', () => {
+    const queries = ['봄날', 'ㅂㄴ', '봄나', '아이유', '11111', 'dynamite', 'bomnal', 'bn', 'spring day', '봄날 spring', '31111'];
+    const full = buildIndex(songs);
+    for (const query of queries) {
+      const expected = search(full, query).map((song) => song.id);
+      const staged = createIndex(songs);
+      expect(search(staged, query).map((song) => song.id)).toEqual(expected);
+      // Stage one only first, then the rest: the answer is the same.
+      const later = createIndex(songs);
+      extendIndex(later, Infinity, undefined, 'text');
+      expect(search(later, query).map((song) => song.id)).toEqual(expected);
+    }
+  });
+
+  it('extendIndex can stop after stage one, or in the middle of stage two', () => {
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [] }));
+    const lazy = createIndex(many);
+    expect(extendIndex(lazy, Infinity, undefined, 'text')).toBe(true);
+    expect(lazy.deep).toBe(0);
+    let clock = 0;
+    const tick = () => (clock += 5);
+    expect(extendIndex(lazy, 8, tick)).toBe(false);
+    expect(lazy.deep).toBeGreaterThan(0);
+    expect(lazy.deep).toBeLessThan(450);
+    expect(extendIndex(lazy)).toBe(true);
+    expect(lazy.deep).toBe(450);
+  });
+
+  it('stops when a budget ends in the middle of stage one', () => {
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [] }));
+    const lazy = createIndex(many);
+    let clock = 0;
+    expect(extendIndex(lazy, 1, () => (clock += 5), 'text')).toBe(false);
+    expect(lazy.keys.length).toBeLessThan(450);
   });
 });
 
