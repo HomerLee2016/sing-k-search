@@ -11,7 +11,7 @@ async function noSideScroll(page: Page) {
 
 async function navVisible(page: Page) {
   await expect(page.getByRole('link', { name: 'Search' })).toBeInViewport();
-  for (const tab of ['Artists', 'Top', /Saved/]) await expect(page.getByRole('link', { name: tab })).toBeInViewport();
+  for (const tab of ['Artists', 'Recent', /Saved/]) await expect(page.getByRole('link', { name: tab })).toBeInViewport();
 }
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -30,7 +30,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(settingsSheet(page).getByRole('button', { name: 'Close' })).toBeInViewport();
     await press(settingsSheet(page).getByRole('button', { name: 'Close' }));
 
-    for (const tab of ['Artists', 'Top', /Saved/] as const) {
+    for (const tab of ['Artists', 'Recent', /Saved/] as const) {
       await press(page.getByRole('link', { name: tab }));
       await navVisible(page);
       await noSideScroll(page);

@@ -110,14 +110,14 @@ test('search can be sorted by title, artist or number, and a sort starts at page
   await expect(sort.getByRole('button', { name: 'No.' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Top keeps each song\'s rank when sorted', async ({ page }) => {
+test('Recent keeps each song\'s rank when sorted', async ({ page }) => {
   await page.goto('./');
   for (const title of ['Flower', 'Rapids', 'Rapids']) {
     await typeSearch(page, title);
     await press(rows(page).filter({ hasText: title }).locator('[data-open]'));
     await press(page.locator('#song-sheet').getByRole('button', { name: 'Close' }));
   }
-  await press(page.getByRole('link', { name: 'Top' }));
+  await press(page.getByRole('link', { name: 'Recent' }));
   await press(page.getByRole('group', { name: 'Sort by' }).getByRole('button', { name: 'Title' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Flower', 'Rapids']);
   await expect(page.locator('[data-results] .rank')).toHaveText(['2', '1']);

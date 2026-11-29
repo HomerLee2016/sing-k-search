@@ -1,6 +1,6 @@
 // The whole UI: a sticky header (brand, TJ/KY switch, settings), the search box,
 // the result list, the Saved tab, and two bottom sheets (song, settings).
-// Every long list (search, Saved, Top, Artists) is shown one page at a time by the shared pager.
+// Every long list (search, Saved, Recent, Artists) is shown one page at a time by the shared pager.
 
 import { artistGroups, byArtistName, byArtistSongs, bySongArtist, bySongNumber, filterArtists, topSongs, withNumber, type ArtistGroup } from '../core/browse';
 import { DEFAULT_PAGE_SIZE, fitPageSize, type SortOption } from '../core/paging';
@@ -117,6 +117,14 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
         </form>
         ${countryButton()}
         </div>
+        <div class="search-row" data-artist-row hidden><span class="lead" aria-hidden="true"></span>
+          <form class="search" role="search" data-artist-form>
+            ${icon('search')}
+            <label class="visually-hidden" for="aq">Search artists</label>
+            <input id="aq" type="search" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+          </form>
+          ${countryButton()}
+        </div>
       </header>
       <main class="content" id="content" tabindex="-1"></main>
     </div>
@@ -124,7 +132,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       <div class="nav-inner">
         <a href="#/" data-nav="search">${icon('search')}<span class="nav-label">Search</span></a>
         <a href="#/artists" data-nav="artists">${icon('users')}<span class="nav-label">Artists</span></a>
-        <a href="#/top" data-nav="top">${icon('trophy')}<span class="nav-label">Top</span></a>
+        <a href="#/top" data-nav="top">${icon('history')}<span class="nav-label">Recent</span></a>
         <a href="#/saved" data-nav="saved">${icon('star')}<span class="nav-label">Saved <span class="count" data-saved-count></span></span></a>
       </div>
     </nav>
@@ -141,6 +149,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const input = $<HTMLInputElement>('#q');
   const form = $<HTMLFormElement>('[data-search-form]');
   const searchRow = $<HTMLElement>('[data-search-row]');
+  const artistRow = $<HTMLElement>('[data-artist-row]');
+  const artistInput = $<HTMLInputElement>('#aq');
   const filterButton = $<HTMLButtonElement>('[data-filter]');
   const clear = $<HTMLButtonElement>('[data-clear]');
   const busy = $<HTMLElement>('[data-busy]');
@@ -288,28 +298,19 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
       .join('')}</ul>${pagers.artists.bar(page)}`;
   }
 
+  // Same structure as the Search tab: the search row lives in the sticky header (see `data-artist-row`), the sort row opens the list.
   function artistsView(): string {
-    const list = artistList();
-    // Same structure as the Search tab: a search row, then the sort row. The lead column keeps the box and the sort switch on one edge.
-    return `<div class="search-row artist-search"><span class="lead" aria-hidden="true"></span>
-      <form class="search" role="search" data-artist-form>
-        ${icon('search')}
-        <label class="visually-hidden" for="aq">Search artists</label>
-        <input id="aq" type="search" value="${escape(artistQuery)}" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-      </form>
-      ${countryButton()}
-    </div>
-    ${pagers.artists.tools()}
-    <div data-artist-list>${list}</div>`;
+    const list = artistList(); // first: it tells the pager which sorts exist
+    return `${pagers.artists.tools()}<div data-artist-list>${list}</div>`;
   }
 
-  // Ranking: the songs you open most on this phone.
+  // Recent tab (route id stays 'top' so old links and saved sort choices keep working): songs opened on this phone, most opened first.
   function topView(): string {
     const items = topSongs(songs, prefs.opens);
     if (items.length === 0) {
-      return `<div class="empty" data-top-empty>${icon('trophy')}<h2>No top songs yet</h2><p>Songs you open most rank here.</p></div>`;
+      return `<div class="empty" data-top-empty>${icon('history')}<h2>No recent songs yet</h2><p>Songs you open show up here.</p></div>`;
     }
-    return songList(items, 'top', `Top songs (${items.length})`, 'Top', true);
+    return songList(items, 'top', `Recent songs (${items.length})`, 'Recent', true);
   }
 
   const VIEWS: Record<Route, () => string> = { search: searchView, artists: artistsView, top: topView, saved: savedView };
@@ -317,6 +318,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   function render(): void {
     const current = route();
     searchRow.hidden = current !== 'search';
+    artistRow.hidden = current !== 'artists';
     filterButton.setAttribute('aria-pressed', String(onlyNumbered));
     root.querySelectorAll<HTMLElement>('[data-country-menu] [data-country-choice]').forEach((option) => {
       option.setAttribute('aria-selected', String(option.dataset.countryChoice === prefs.country));
@@ -670,16 +672,14 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     setQuery('');
     input.focus();
   });
-  // Artists: typing or sorting redraws only the list, so the box keeps focus.
-  content.addEventListener('input', (event) => {
-    const box = (event.target as HTMLElement).closest<HTMLInputElement>('#aq');
-    if (!box) return;
-    artistQuery = box.value;
+  // Artists: typing redraws only the list, so the box keeps focus.
+  artistInput.addEventListener('input', () => {
+    artistQuery = artistInput.value;
     content.querySelector('[data-artist-list]')!.innerHTML = artistList();
   });
-  content.addEventListener('submit', (event) => {
+  $<HTMLFormElement>('[data-artist-form]').addEventListener('submit', (event) => {
     event.preventDefault();
-    (event.target as HTMLElement).querySelector('input')?.blur();
+    artistInput.blur();
   });
   // Scrolling the list on a phone hides the keyboard so more rows fit.
   content.addEventListener('touchstart', () => {

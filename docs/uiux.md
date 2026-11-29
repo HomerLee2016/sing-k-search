@@ -22,7 +22,7 @@ When a PR merges, change its tag to **[main]**.
 | **Mobile first** [main]. Designed at 390px, then checked on desktop. | It is used at a karaoke table, one-handed, in a dim room, often on weak signal. | Design the phone first; desktop is a check, not a second design. |
 | **Little text, one screen** [main]. The number you need is the biggest thing. No section headings over lists. | The owner's rule. Reading is slow in a bar. | Before adding a label, ask whether the screen already says it. |
 | **No external links** [main]. No `target="_blank"`, no raw file links. The issues address in the disclaimer is plain text. | A link can take someone out of the app with no way back. | Keep it plain text and check the "No dead ends" list in `ui-principles.md`. |
-| **Nothing leaves the phone** [main]. Saved songs, Top counts, recent searches and settings are in `localStorage`. | No account, no server, works offline. | Any new setting goes through `src/core/prefs.ts` and gets a test. |
+| **Nothing leaves the phone** [main]. Saved songs, open counts, recent searches and settings are in `localStorage`. | No account, no server, works offline. | Any new setting goes through `src/core/prefs.ts` and gets a test. |
 | **Colours and sizes from tokens** [main]. Only the variables at the top of `src/styles.css`. | One place to change; both themes stay in step. | No raw colours in rules or markup. |
 
 ## 2. Song number display [main]
@@ -66,7 +66,7 @@ When a PR merges, change its tag to **[main]**.
 
 ## 5. Sort, filter and their alignment [PR #6]
 
-- **Sort** applies to every list (Search, Saved, Top, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Top keeps each song's real rank when sorted. Each tab remembers its sort.
+- **Sort** applies to every list (Search, Saved, Recent, Artists): the list's own order (best match / saved order / most opened), Title, Artist, or No. (the selected machine's number, songs without one last). Recent keeps each song's real rank when sorted. Each tab remembers its sort.
 - **Sort icon.** The owner asked for an icon so people know the row is for sorting.
 - **Funnel filter** left of the search box: only songs that have a number on the selected machine. A toast says what it did.
   - **Decision to revisit:** the first filter is ours, picked because the owner did not name one. Other filters (Korean only, etc.) are not built.
@@ -143,9 +143,9 @@ The owner calls "the app must not feel laggy" a **MUST**.
 - **Button:** a flag only, at the right of the search box on the Search tab and on the Artists tab (same row, same 40px column). Tap opens a list of `flag + name`: All countries (globe, no filter, the default), Korea, Japan, China, Hong Kong, Taiwan, Other. Owner decision: the globe means no filter. Remembered in `sing-k:v1`.
   - **Other** holds every code without its own entry (Philippines, Indonesia, US, UK...) and has its own grey tag, so it is never mistaken for the globe.
   - **Songs with no known country** show only under All countries.
-  - **Saved and Top** are not filtered: they have no button, so a hidden setting would look like missing songs. They show flags like the mixed Search list.
+  - **Saved and Recent** are not filtered: they have no button, so a hidden setting would look like missing songs. They show flags like the mixed Search list.
 - **Flags are small SVGs drawn in the app** (`src/ui/flags.ts`), not emoji: Windows Chrome and some iPhones do not draw flag emoji. Owner asked for Hong Kong and Taiwan as their own flags and suggested a Samoa fallback for phones that cannot draw the Taiwan emoji; drawn flags make a fallback unnecessary, and Samoa's flag would be wrong for Taiwanese songs.
-- **Rows:** a 17px flag before the artist, only for a known country other than Korea, and only while the list mixes countries (All countries, Saved, Top). Korean rows stay as they were, so the phone rows keep their width.
+- **Rows:** a 17px flag before the artist, only for a known country other than Korea, and only while the list mixes countries (All countries, Saved, Recent). Korean rows stay as they were, so the phone rows keep their width.
 - **List:** a floating menu under the button, closes on a pick, a tap outside or Escape; arrow keys and Enter work. It is a menu because the owner asked for a dropdown; the earlier rule "no dropdowns for fixed choices" is for two or three choices.
 - **Cost:** with a country chosen the search asks the Worker for every match, as the "has a number" filter already does, and filters on the page. A list per country for Artists is made the first time it is needed.
 - **Not done:** the dropdown does not open by itself on first launch (the proposal said it would). It would sit over every first screen and every existing test; the default is All countries, so nothing is hidden. Say if you want it.
@@ -169,6 +169,7 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 
 ## 12. Open questions
 
+- **Recent tab ordering.** The tab was renamed from Top to Recent at the owner's request (clock icon), but it still lists songs by how often they were opened, not by when. Should it become a recently-opened list ordered by last opened, and should the Title / Artist / No. sort options stay? Until answered, ordering and stored data (open counts in `localStorage`, route id `top`) are unchanged.
 - More filters than "has a number on this machine"?
 - Whether the sort row should move into a menu if a smaller phone starts to scroll (first raised in PR #6; the owner has not asked for it).
 - Should Settings open from the top, near the gear, instead of as a bottom sheet? (First raised in PR #6. Today both sheets are bottom sheets, a rule in `ui-principles.md`.)
