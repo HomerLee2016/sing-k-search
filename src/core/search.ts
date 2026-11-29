@@ -1,11 +1,14 @@
 // Forgiving song search. One query can be any of:
 //  - Hangul, even half-typed (봄나 finds 봄날), or initial consonants only (ㅂㄴ finds 봄날)
-//  - English or romanized Korean (bomnal, spring day), case and spaces ignored
+//  - English or romanized Korean (bomnal, spring day), case and spaces ignored. Spellings that sound alike
+//    find each other (bingsu, bingsoo), so do names with a common surname (Lee, Yi, Rhee)
+//  - the first letters of a title or name (bn finds 봄날, bts finds BTS)
 //  - a song number (TJ or KY), to check what a number is
 // Several words must all match (아이유 좋은날).
 
 import { isChosungOnly, romanize, toChosung, toJamo } from './hangul';
 import { MACHINES, type Song } from './songs';
+import { foldSound, initialsOf, romanizeSpoken, surnameKeys } from './sound';
 
 const PLAIN = /^[\u0000-\u007f\uac00-\ud7a3]*$/;
 const NOT_LETTER_OR_DIGIT = /[^a-z0-9\uac00-\ud7a3]/g;
@@ -29,7 +32,10 @@ interface Keys {
   text: string[];
   jamo: string[];
   chosung: string[];
-  roman: string[];
+  /** Per field: its romanizations (letter by letter, as spoken, usual surname spellings), each folded by sound. */
+  sound: string[][];
+  /** Per field: first letters of each word or syllable, folded by sound. */
+  initials: string[];
 }
 
 /** Search keys are made a few songs at a time (see `extendIndex`), so a big list never freezes the page. */
@@ -60,18 +66,28 @@ const SCORE = {
   jamo: 150,
   chosung: 120,
   roman: 100,
+  initials: 90,
 };
 const TITLE_BONUS = 1.2;
 
+/** Every way a field may be spelled in Latin letters, folded by sound, without repeats. */
+function soundKeys(text: string, raw: string, isArtist: boolean): string[] {
+  const keys = new Set([foldSound(romanize(text)), foldSound(romanizeSpoken(text))]);
+  if (isArtist) for (const key of surnameKeys(raw, (rest) => romanizeSpoken(normalize(rest)))) keys.add(key);
+  return [...keys];
+}
+
 function makeKeys(song: Song, at: number): Keys {
-  const fields = [song.title, song.artist, ...song.aliases].map(normalize);
+  const raw = [song.title, song.artist, ...song.aliases];
+  const fields = raw.map(normalize);
   return {
     song,
     at,
     text: fields,
     jamo: fields.map(toJamo),
     chosung: fields.map(toChosung),
-    roman: fields.map(romanize),
+    sound: fields.map((field, i) => soundKeys(field, raw[i], i === 1)),
+    initials: raw.map(initialsOf),
   };
 }
 
@@ -108,30 +124,49 @@ function textScore(field: string, word: string): number {
   return field.includes(word) ? SCORE.contains : 0;
 }
 
+/** What a query word is, worked out once instead of for every song. */
+interface Word {
+  text: string;
+  jamo: string;
+  chosungOnly: boolean;
+  isNumber: boolean;
+  /** The word folded by sound, when it is made of Latin letters and digits only (otherwise null). */
+  sound: string | null;
+}
+
+function prepareWord(text: string): Word {
+  return {
+    text,
+    jamo: toJamo(text),
+    chosungOnly: isChosungOnly(text),
+    isNumber: /^\d+$/.test(text),
+    sound: /^[a-z0-9]+$/.test(text) ? foldSound(text) : null,
+  };
+}
+
 /** Best score of one word against one song's field at `i`. 0 means no match. */
-function fieldScore(keys: Keys, i: number, word: string, wordJamo: string, chosungOnly: boolean): number {
+function fieldScore(keys: Keys, i: number, word: Word): number {
   const best = Math.max(
-    textScore(keys.text[i], word),
-    !chosungOnly && keys.jamo[i].includes(wordJamo) ? SCORE.jamo : 0,
-    chosungOnly && keys.chosung[i].includes(word) ? SCORE.chosung : 0,
-    keys.roman[i].includes(word) ? SCORE.roman : 0,
+    textScore(keys.text[i], word.text),
+    !word.chosungOnly && keys.jamo[i].includes(word.jamo) ? SCORE.jamo : 0,
+    word.chosungOnly && keys.chosung[i].includes(word.text) ? SCORE.chosung : 0,
+    word.sound !== null && keys.sound[i].some((key) => key.includes(word.sound as string)) ? SCORE.roman : 0,
+    word.sound !== null && keys.initials[i].startsWith(word.sound) ? SCORE.initials : 0,
   );
   return i === 0 ? best * TITLE_BONUS : best;
 }
 
-function wordScore(keys: Keys, word: string): number {
+function wordScore(keys: Keys, word: Word): number {
   let best = 0;
-  if (/^\d+$/.test(word)) {
+  if (word.isNumber) {
     for (const machine of MACHINES) {
       const code = keys.song[machine];
-      if (code === word) best = Math.max(best, SCORE.code);
-      else if (code.startsWith(word)) best = Math.max(best, SCORE.codePrefix);
+      if (code === word.text) best = Math.max(best, SCORE.code);
+      else if (code.startsWith(word.text)) best = Math.max(best, SCORE.codePrefix);
     }
   }
-  const wordJamo = toJamo(word);
-  const chosungOnly = isChosungOnly(word);
   for (let i = 0; i < keys.text.length; i += 1) {
-    best = Math.max(best, fieldScore(keys, i, word, wordJamo, chosungOnly));
+    best = Math.max(best, fieldScore(keys, i, word));
   }
   return best;
 }
@@ -171,6 +206,7 @@ export function listSongs(songs: Song[], limit: number): SearchResult {
 export function searchTop(index: SearchIndex, query: string, limit: number): SearchResult {
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   if (words.length === 0) return listSongs(index.songs, limit);
+  const prepared = words.map(prepareWord);
   extendIndex(index);
   // Every song that matches a longer word also matched its beginning, so typing on (사 -> 사랑) only rescans the earlier matches.
   const before = index.last;
@@ -180,7 +216,7 @@ export function searchTop(index: SearchIndex, query: string, limit: number): Sea
   const hits: { song: Song; at: number; score: number }[] = [];
   for (const keys of candidates) {
     let total = 0;
-    for (const word of words) {
+    for (const word of prepared) {
       const score = wordScore(keys, word);
       if (score === 0) {
         total = 0;

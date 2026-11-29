@@ -36,7 +36,10 @@ When a PR merges, change its tag to **[main]**.
 - The search box sits under the header and stays on screen. Search is live; the keyboard's Search key only hides the keyboard, and touching the list hides it too, so more rows fit.
 - Query types supported today: English title, Korean title or alias, half-typed Hangul (`기ㅊ`), first consonants (초성, `ㄱㅊ`), romanized Korean (`gicha`), a song number, and several words in any order across title, artist and aliases. Substring matching works (`utterf` finds Butterfly).
 - Recent searches show as chips only when the box is empty.
-- **Planned [search WIP]:** sounds-alike romanization (Bingsu = Bingsoo), Latin first letters (`bn` for 봄날), a small surname table (Lee / Yi / Rhee, Park / Bak), narrowing earlier results as you type. Later PRs: kana, typo fallback, Chinese readings, Traditional / Simplified, a short Japanese surname list. Details and measurements: the search proposal in the project files (not in the repo).
+- **Sound-based search [PR search-sounds]:** a sound-alike spelling finds the same song (Bingsu = Bingsoo, Gangnam = Kangnam; Hangul is also read as it sounds, 신라 = silla). First letters in Latin work (`bn` for 봄날, `blg` for Boys Like Girls). Artists with a common surname are found by any usual spelling (Lee / Yi / Rhee, Park / Bak, Kim / Gim). Real text matches rank above sound-alike ones, so a looser match never beats an exact one. No screen changed: same search box, same list.
+  - **Why folded keys, not a variants list:** one key per field keeps the index small. Letters that people swap (g/k, b/p, d/t, r/l, u/o, c/j, h dropped, a doubled letter counts once) share one letter. Half a word still matches the start of the whole word, which keeps narrowing as you type correct.
+  - **Honest cost:** building the search keys takes roughly 3x longer (measured 143 ms to 550 ms for 60,000 songs on a fast machine, so a few seconds on a slow phone, built in the background). The proper fix is to build the keys when the site is built. Not done yet.
+  - **Planned [search WIP]:** kana to romaji, typo fallback, Chinese readings, Traditional / Simplified, a short Japanese surname list.
 - **Lesson:** the search is a swappable `SongSearch` (query in, ranked songs out) [PR #6], so paging, sorting and the UI never need to change when the search is improved. Keep it that way.
 
 ## 4. Paging [PR #6]

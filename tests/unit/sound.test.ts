@@ -9,6 +9,8 @@ describe('foldSound', () => {
     expect(foldSound('gangnam')).toBe(foldSound('kangnam'));
     expect(foldSound('seoul')).toBe(foldSound('seoul'));
     expect(foldSound('chan')).toBe(foldSound('jan'));
+    expect(foldSound('zzzz')).toBe('jj');
+    expect(foldSound('aaa')).toBe('aa');
   });
 
   it('keeps other characters and does not change an empty string', () => {

@@ -65,3 +65,13 @@ test('remembers a search once a song is opened, and the chip runs it again', asy
   await page.reload();
   await expect(page.getByRole('button', { name: 'friday', exact: true })).toBeHidden();
 });
+
+test('finds a song by a spelling that sounds alike, and by first letters', async ({ page }) => {
+  // Kungttari written the way it is said: tt -> d.
+  await typeSearch(page, 'kungdari');
+  expect(await titles(page)).toEqual(['Kungttari shabara']);
+
+  // 기차를 타고: first letters of the Korean alias in Latin letters.
+  await typeSearch(page, 'gcr');
+  expect(await titles(page)).toEqual(['Take the train']);
+});

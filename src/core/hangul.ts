@@ -1,14 +1,14 @@
 // Hangul helpers for search: split syllables into letters (jamo), get initial consonants (초성),
 // and a plain letter-by-letter romanization so "bomnal" finds 봄날.
 
-const SYLLABLE_START = 0xac00;
-const SYLLABLE_END = 0xd7a3;
+export const SYLLABLE_START = 0xac00;
+export const SYLLABLE_END = 0xd7a3;
 const VOWELS_PER_INITIAL = 21 * 28;
 const FINALS = 28;
 
 // Compatibility jamo (what a phone keyboard types on its own), in Unicode order.
-const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const MEDIALS = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+export const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+export const MEDIALS = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
 // Index 0 is "no final consonant".
 const FINAL_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 
