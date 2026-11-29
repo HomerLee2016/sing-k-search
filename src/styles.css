@@ -216,7 +216,7 @@ dialog.artist-sheet[open] { display: flex; flex-direction: column; }
 html:has(dialog[open]) { overflow: hidden; }
 .sheet-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px 8px 0; }
 .sheet-head h2 { font-size: var(--text-m); font-weight: 600; text-align: center; color: var(--muted); }
-.sheet-body { padding: 6px 20px calc(20px + env(safe-area-inset-bottom)); }
+.sheet-body { padding: 6px 16px calc(20px + env(safe-area-inset-bottom)); }
 .song-title { font-size: var(--text-xl); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; text-align: center; }
 .song-artist { text-align: center; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .song-aliases { text-align: center; color: var(--muted); font-size: var(--text-s); margin-top: 2px; overflow-wrap: anywhere; }

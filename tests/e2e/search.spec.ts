@@ -106,7 +106,7 @@ test('the Artists tab lines up like Search: lead column, search box and sort swi
     sorts: await page.locator('[data-sorts]').boundingBox(),
   };
   await page.goto('./#/artists');
-  const lead = await page.locator('.artist-search .lead').boundingBox();
+  const lead = await page.locator('[data-artist-row] .lead').boundingBox();
   const sortLead = await page.locator('.sorts-row .lead').boundingBox();
   const box = await page.locator('[data-artist-form]').boundingBox();
   const sorts = await page.locator('[data-sorts]').boundingBox();
