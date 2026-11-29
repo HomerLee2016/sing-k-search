@@ -246,14 +246,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   function artistsView(): string {
     const list = artistList();
-    return `<div class="artist-tools">
+    // Same structure as the Search tab: a search row, then the sort row. The lead column keeps the box and the sort switch on one edge.
+    return `<div class="search-row artist-search"><span class="lead" aria-hidden="true"></span>
       <form class="search" role="search" data-artist-form>
         ${icon('search')}
         <label class="visually-hidden" for="aq">Search artists</label>
         <input id="aq" type="search" value="${escape(artistQuery)}" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
       </form>
-      ${pagers.artists.tools()}
     </div>
+    ${pagers.artists.tools()}
     <div data-artist-list>${list}</div>`;
   }
 
