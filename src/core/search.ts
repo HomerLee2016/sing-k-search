@@ -7,9 +7,14 @@
 import { isChosungOnly, romanize, toChosung, toJamo } from './hangul';
 import { MACHINES, type Song } from './songs';
 
+const PLAIN = /^[\u0000-\u007f\uac00-\ud7a3]*$/;
+const NOT_LETTER_OR_DIGIT = /[^a-z0-9\uac00-\ud7a3]/g;
+
 /** Lowercase, full-width to normal, and drop spaces and punctuation.
  * Hangul letters typed alone (ㄱ-ㅣ) are kept as they are: NFKC would turn them into a different code. */
 export function normalize(text: string): string {
+  // Fast path for the usual song title: plain letters, digits, spaces, punctuation and Hangul syllables.
+  if (PLAIN.test(text)) return text.toLowerCase().replace(NOT_LETTER_OR_DIGIT, '');
   return text
     .replace(/[^\u3131-\u318e]+/g, (part) => part.normalize('NFKC'))
     .toLowerCase()
@@ -30,6 +35,8 @@ export interface SearchIndex {
   songs: Song[];
   /** Keys of `songs[0 .. keys.length - 1]`. */
   keys: Keys[];
+  /** The last one-word search, so typing one more letter only looks at the songs that matched before. */
+  last?: { word: string; keys: Keys[] };
 }
 
 export interface SearchResult {
@@ -150,8 +157,13 @@ export function searchTop(index: SearchIndex, query: string, limit: number): Sea
   const words = query.split(/\s+/).map(normalize).filter(Boolean);
   if (words.length === 0) return { songs: smallest(index.songs, limit, compareSongs), total: index.songs.length };
   extendIndex(index);
+  // Every song that matches a longer word also matched its beginning, so typing on (사 -> 사랑) only rescans the earlier matches.
+  const before = index.last;
+  const narrowed = words.length === 1 && before !== undefined && words[0].startsWith(before.word) && isChosungOnly(words[0]) === isChosungOnly(before.word);
+  const candidates = narrowed ? (before as NonNullable<typeof before>).keys : index.keys;
+  const matched: Keys[] = [];
   const hits: { song: Song; score: number }[] = [];
-  for (const keys of index.keys) {
+  for (const keys of candidates) {
     let total = 0;
     for (const word of words) {
       const score = wordScore(keys, word);
@@ -161,8 +173,12 @@ export function searchTop(index: SearchIndex, query: string, limit: number): Sea
       }
       total += score;
     }
-    if (total > 0) hits.push({ song: keys.song, score: total });
+    if (total > 0) {
+      hits.push({ song: keys.song, score: total });
+      matched.push(keys);
+    }
   }
+  index.last = words.length === 1 ? { word: words[0], keys: matched } : undefined;
   const best = smallest(hits, limit, (a, b) => b.score - a.score || compareSongs(a.song, b.song));
   return { songs: best.map((hit) => hit.song), total: hits.length };
 }

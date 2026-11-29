@@ -1,5 +1,5 @@
 import songsUrl from '../data/songs.csv?url';
-import { parseSongs } from './core/songs';
+import { loadSongs } from './core/songs';
 import './styles.css';
 import { startApp } from './ui/app';
 import { showLoadError } from './ui/boot';
@@ -20,7 +20,7 @@ async function start(): Promise<void> {
     const response = await fetch(songsUrl);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     keepOffline(response.clone());
-    startApp(root, parseSongs(await response.text()));
+    startApp(root, loadSongs(await response.text()));
   } catch {
     showLoadError(root, () => void start());
   }

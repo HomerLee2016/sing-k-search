@@ -142,3 +142,27 @@ describe('extendIndex', () => {
     expect(extendIndex(createIndex(list.songs), 1000)).toBe(true);
   });
 });
+
+describe('typing on (narrowing)', () => {
+  it('gives the same answer as a fresh search, whatever was searched before', () => {
+    const words = ['날', '날씨', '봄', '봄나', 'dyn', 'dynamite', 'ㅇㅇ', 'ㅇㅇㅊ', '아이', '아이유', '1111', '11111', 'xyz'];
+    for (const word of words) {
+      const fresh = createIndex(list.songs);
+      expect(search(index, word).map((song) => song.id)).toEqual(search(fresh, word).map((song) => song.id));
+    }
+  });
+
+  it('does not narrow when the new word is not an extension, or after two words', () => {
+    const fresh = createIndex(list.songs);
+    expect(search(fresh, '봄').length).toBe(1);
+    expect(search(fresh, '날').length).toBeGreaterThan(1);
+    expect(search(fresh, '날 씨').map((song) => song.title)).toEqual(['날씨']);
+    expect(search(fresh, '날').length).toBeGreaterThan(1);
+  });
+
+  it('does not narrow from a 초성 search to a letter search', () => {
+    const fresh = createIndex(list.songs);
+    search(fresh, 'ㅂ');
+    expect(search(fresh, 'ㅂㅗ').length).toBe(search(createIndex(list.songs), 'ㅂㅗ').length);
+  });
+});

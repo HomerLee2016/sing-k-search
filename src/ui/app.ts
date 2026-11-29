@@ -11,8 +11,10 @@ import { applyTheme, followDevice } from './theme';
 /** Rows shown at first, and added by each "Show more". */
 export const PAGE_SIZE = 50;
 
-/** Wait this long after the last key before searching, so quick typing on a slow phone searches once. */
+/** On a phone where searching is slow, wait this long after the last key, so quick typing searches once. */
 export const SEARCH_DELAY_MS = 120;
+/** A search slower than this makes typing wait (see SEARCH_DELAY_MS). */
+const SLOW_SEARCH_MS = 40;
 
 type Route = 'search' | 'artists' | 'top' | 'saved';
 const ROUTES: readonly Route[] = ['search', 'artists', 'top', 'saved'];
@@ -41,10 +43,11 @@ export function startApp(root: HTMLElement, list: SongList): void {
   // The page refers to a song by its place in the list; ids hold characters HTML cannot keep.
   const place = new Map(songs.map((song, i) => [song, String(i)]));
   const fromPlace = (value: string | undefined) => songs[Number(value ?? -1)];
-  // Search keys for every song are made a few at a time once you tap the search box, or all at once by the first search.
+  // Search keys are not made at startup (see warmIndex).
   const index = createIndex(songs);
   let warming = false;
   let typingTimer = 0;
+  let searchMs = 0;
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let limit = PAGE_SIZE;
@@ -323,12 +326,13 @@ export function startApp(root: HTMLElement, list: SongList): void {
     render();
   });
 
-  // Making the search keys takes a moment on a big list, so start as soon as the box is touched.
+  // Making the search keys takes a moment on a big list. It starts once the first list is on screen, in small steps that
+  // leave the page responsive, so the keys are usually ready by the time you type. A search that comes first finishes the job itself.
   function warmIndex(): void {
     if (warming) return;
     warming = true;
     const step = () => {
-      if (!extendIndex(index, 8)) window.setTimeout(step, 16);
+      if (!extendIndex(index, 12)) window.setTimeout(step, 4);
     };
     window.setTimeout(step, 0);
   }
@@ -337,12 +341,15 @@ export function startApp(root: HTMLElement, list: SongList): void {
     warmIndex();
     window.clearTimeout(typingTimer);
     const apply = () => {
+      const started = performance.now();
       query = input.value;
       limit = PAGE_SIZE;
       render();
+      searchMs = performance.now() - started;
     };
     clear.hidden = input.value === '';
-    if (input.value.trim() === '') apply();
+    // On a fast phone every key searches at once. Once a search is slow, wait for a pause in the typing.
+    if (input.value.trim() === '' || searchMs < SLOW_SEARCH_MS) apply();
     else typingTimer = window.setTimeout(apply, SEARCH_DELAY_MS);
   });
   // The keyboard's Search key only hides the keyboard; results are already live.
@@ -392,5 +399,6 @@ export function startApp(root: HTMLElement, list: SongList): void {
   });
 
   render();
+  warmIndex();
   if (window.matchMedia('(pointer: fine)').matches) input.focus();
 }
