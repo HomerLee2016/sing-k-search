@@ -46,6 +46,7 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 |---|---|
 | New search trick (a spelling, a script) | `src/core/` (a new file if it is a new idea), plus its unit test. No UI change. |
 | New column in a CSV | `src/core/songs.ts` or `countries.ts` and their tests; ask Homer first (see CLAUDE.md). |
+| New songs, artists or countries in the CSVs | No code. Follow [`data-principles.md`](data-principles.md) (no duplicates, conflicts go to an issue). |
 | New remembered setting | `src/core/prefs.ts` (one line in `Prefs`, `DEFAULT_PREFS` and `loadPrefs`) and its test. |
 | New filter | `src/core/filters.ts`, then the tab that shows its button. |
 | New control in one tab | That tab's file, its CSS file, and a Playwright test. |
