@@ -76,7 +76,7 @@ test('rows show a flag for the own country of a song other than Korea, only whil
 test('Artists follows the country choice and has its own flag button', async ({ page }) => {
   await page.goto('./#/artists');
   await expect(button(page)).toBeVisible();
-  await expect(page.locator('[data-artists] .row-title')).toHaveCount(3); // every artist in the fixture
+  await expect(page.locator('[data-artists] .row-title')).toHaveCount(5); // every artist in the fixture
   await pick(page, 'Taiwan');
   await expect(page.locator('[data-artists] .row-title')).toHaveText(['BTS']);
   // The choice carries over to Search and is remembered after a reload.
