@@ -19,8 +19,9 @@ export interface Pager {
   want(): number;
   /** Back to page 1 of the same list (the query changed). */
   reset(): void;
-  /** The sort switch for the list last shown. Empty when there is nothing to choose between. */
-  tools(): string;
+  /** The sort switch for the list last shown. Empty when there is nothing to choose between.
+   * `after` is markup for the end of the same row (a tab's menu button). */
+  tools(after?: string): string;
   /** The pager bar for `page`. Empty when everything fits on one page. */
   bar(page: Page<unknown>): string;
   /** Turns the page or changes the sort if `target` is inside one of the pager's buttons. True means "re-render". */
@@ -69,10 +70,10 @@ export function createPager(size: number | (() => number) = DEFAULT_PAGE_SIZE): 
       state = { key: state.key, page: 1 };
     },
 
-    tools() {
+    tools(after = '') {
       if (choices.length < 2) return '';
       const buttons = choices.map(({ id, label }) => `<button type="button" data-sort-id="${id}" aria-pressed="${id === sortId}">${label}</button>`);
-      return `<div class="sorts-row"><span class="lead">${icon('sort')}</span><div class="segments sorts" role="group" aria-label="Sort by" data-sorts>${buttons.join('')}</div></div>`;
+      return `<div class="sorts-row"><span class="lead">${icon('sort')}</span><div class="segments sorts" role="group" aria-label="Sort by" data-sorts>${buttons.join('')}</div>${after}</div>`;
     },
 
     bar(page) {

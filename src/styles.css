@@ -145,7 +145,36 @@ h1, h2, p { margin: 0; }
 .sorts-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; color: var(--muted); }
 .sorts-row .lead { display: grid; place-items: center; width: 40px; flex: none; }
 .sorts { flex: 1; min-width: 0; }
-.sorts button { flex: 1; min-width: 0; padding: 0 6px; }
+.sorts button { flex: 1; min-width: 0; padding: 0 3px; }
+.sorts-row .menu-wrap { margin: 0 -6px 0 -4px; }
+
+/* Saved tab: kebab menu (Export, Import) at the end of the sort row; on an empty Saved it sits alone at the right. */
+.menu-wrap { position: relative; flex: none; }
+.menu-only { justify-content: flex-end; }
+.menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 170px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 28px var(--shadow); }
+.menu button { color: var(--ink); display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: var(--text-m); font-weight: 600; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--soft); }
+.menu .icon { color: var(--accent); }
+
+/* Export / Import sheet: machine and way as two segmented controls, then one action. */
+.picks { display: grid; gap: 8px; }
+.segments.wide { display: flex; }
+.segments.wide button { flex: 1; min-width: 0; min-height: 40px; }
+.transfer-note { margin: 12px 0 8px; font-size: var(--text-s); color: var(--muted); overflow-wrap: anywhere; }
+.picks + .button, .picks + .file-pick { margin-top: 12px; }
+.sheet-body .button { width: 100%; }
+.file-pick { position: relative; cursor: pointer; }
+.file-pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.numbers { display: block; width: 100%; margin: 12px 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: 16px / 1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: none; }
+.transfer-note + .numbers { margin-top: 0; }
+.transfer-status { margin-top: 10px; min-height: 0; font-size: var(--text-m); color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.transfer-status .notice { margin: 0; text-align: left; }
+.button:disabled { opacity: 0.45; cursor: default; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 12px; background: var(--soft); min-width: 0; }
+.stats strong { font-size: var(--text-xl); color: var(--accent); line-height: 1.2; }
+.stats span { font-size: var(--text-s); color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.stats + .transfer-note { text-align: left; }
 
 /* Pager: previous, "2 / 12", next. Sits right under the list, so ten rows and the pager fit one phone screen. */
 /* Sticky: on a short window the pager stays just above the bottom nav instead of sliding under it. */

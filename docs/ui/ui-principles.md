@@ -18,6 +18,7 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - **No section headings** over lists. Counts go in `aria-label` for screen readers, not on screen.
 - **Song sheet:** title, artist, Korean/English alias, the number as one key per digit (like the remote's number pad), the other machine's number in one line, then Save and Same artist side by side.
 - **Bottom nav:** Search, Artists, Top, Saved, always visible. Saved shows a count badge. Four tabs at most; a fifth way to browse goes inside a tab, not in the nav.
+- **Saved menu:** a kebab (⋮) at the end of the sort row opens Export and Import; both open one sheet (TJ / KY, then File or Numbers / Paste). Import only adds songs.
 - **Artists** (grouping): one row per artist with a song-count pill; a tap searches that artist on the Search tab.
 - **Top** (ranking): songs ranked by how often you opened them on this phone; rank number on the left, top 3 in the star colour. Same row as everywhere else.
 
