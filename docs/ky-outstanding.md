@@ -1,6 +1,6 @@
 # KY songs not yet in the list
 
-Total: 2813 not matched, 41 conflicts.
+Total: 2862 not matched, 42 conflicts.
 
 Not part of the app (nothing here is shipped). This file only keeps a record, so we can come back and decide later.
 
@@ -2999,3 +2999,88 @@ Conflicts:
 | KY | Title | Artist | Same title in list |
 |---|---|---|---|
 | 41706 | 사쿠란보 | 오오츠카 아이 |  |
+
+## KY 60001~61000
+[Namu Wiki page](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/60001~61000) · 43 not matched · 1 conflicts
+
+Conflicts:
+
+| KY | Title | Artist | Why |
+|---|---|---|---|
+| 60075 | 나는 알아 | GOD | has ky 29100 |
+
+| KY | Title | Artist | Same title in list |
+|---|---|---|---|
+| 60001 | HONEY HONEY | ABBA | 갱키즈 TJ35391 |
+| 60003 | 바다의 왕자 마린보이 | 만화영화주제가 | 만화주제가 TJ30388 |
+| 60004 | STOP | SAM BROWN |  |
+| 60005 | I AIN'T GONNA STAND FOR IT | ERIC CLAPTON |  |
+| 60006 | I'M A BELIEVER(영화"SHREK) | EDDIE MURPHY |  |
+| 60007 | ELVATION(영화"TOMB RAIDER) | U2 |  |
+| 60008 | ALL STAR(영화"SHREK"O.S.T) | SMASH MOUTH |  |
+| 60009 | IT'S SO HARD TO SAY GOODBY | BOYZ TO MEN |  |
+| 60010 | GIPSY BOY | RORY BLOCK |  |
+| 60011 | TELL ME HOW YOU FEEL | JOY ENRIQUEZ |  |
+| 60013 | HERE IN MY HEART | PLUS ONE |  |
+| 60014 | M.E | 김원준 | TOIL(Feat.스키니브라운,오왼(Owen)) TJ81155; Jimmy Paige,김상민그는감히전설이라고할 수 있다,양홍원(Young B) TJ83632 |
+| 60018 | UNH-HAPPY DAY | S.E.S. |  |
+| 60021 | GOOD-BYE | 터보 | Jessica TJ7787; Air Supply TJ7788; Spice Girls TJ7918 |
+| 60022 | 꿈(영화"아틀란티스 잃어버린제 | 강타 |  |
+| 60024 | LOVE VIRUS | PLT | 롤러코스터 TJ9504 |
+| 60028 | 소요유 | CLICK-B | 클릭비 TJ9534 |
+| 60029 | WEDDING CAKE | EVE | 이브 TJ4383 |
+| 60031 | IN MY DREAM | RED+ | Fly To The Sky TJ47518 |
+| 60032 | 인천아가씨 | 김무스 | 김무쓰 TJ4472 |
+| 60036 | 포돌이송 | 행사곡 |  |
+| 60037 | 학교매점출출해 | 이박사 |  |
+| 60039 | Nathalie | Julio Lgresias |  |
+| 60041 | All I Have To Do Is Dream | Everly Brothers | Juice Newton TJ7145 |
+| 60042 | If I Leave-clean & white("명성황후"OST) | 양파 |  |
+| 60043 | If I Leave-solid ("명성황후"O.S.T) | 김경호 |  |
+| 60046 | Mirror | 히든(Hidden) | 피에스타 TJ46171; Stray Kids TJ75956; 문별(마마무) TJ89099 |
+| 60047 | 기다릴게 | 김민종 | V.O.S TJ13885; 타이푼 TJ16902; 보니 TJ33464 |
+| 60055 | 내일 또 생각나겠지 | 캔(CAN) |  |
+| 60060 | Sad Song 슬픈얘기 ("명성황후"O.S.T) | 조관우 |  |
+| 60062 | Until That Day 그날까지 ("명성황후" O.S.T) | 포지션(Position) | 포지션 TJ89847 |
+| 60063 | 오랜 바램 | 이승훈 |  |
+| 60064 | 용서(영화"흑수선"OST) | 서정훈 |  |
+| 60065 | 우리가 사는 곳 (영화"마리이야기"OST) | 유희열 |  |
+| 60071 | 134-14 | GOD |  |
+| 60072 | 21C 대안 | 김종서 |  |
+| 60073 | 가자 | GOD | 긱스 TJ5791; 안예은 TJ42548; 삼총사 TJ31218 |
+| 60080 | Blue Moon | 강타 | 쿨 TJ12531; 씨야&다비치&블랙펄 TJ19679; 효린,창모(Prod. By Groovy Room) TJ48980 |
+| 60086 | 이별은... | 이기찬 | 유(U) TJ15828; 매드클라운 TJ48646 |
+| 60090 | DON JUAN의 후예 | 김종서 |  |
+| 60092 | Panic | 김종서 |  |
+| 60095 | 내 생애 못잊을 사람 | 이태호 |  |
+| 60097 | 떠난후애 | 이기찬 |  |
+
+## KY 61001~62000
+[Namu Wiki page](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/61001~62000) · 1 not matched · 0 conflicts
+
+| KY | Title | Artist | Same title in list |
+|---|---|---|---|
+| 61001 | Another Day | Paul McCartney | Dream Theater TJ7877; CIEL TJ12730; EXO TJ84148 |
+
+## KY 62001~63000
+[Namu Wiki page](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/62001~63000) · 1 not matched · 0 conflicts
+
+| KY | Title | Artist | Same title in list |
+|---|---|---|---|
+| 63000 | 학교가는 길(1학년) | 동요 |  |
+
+## KY 65001~66000
+[Namu Wiki page](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/65001~66000) · 2 not matched · 0 conflicts
+
+| KY | Title | Artist | Same title in list |
+|---|---|---|---|
+| 65001 | 만복의 근원 하나님 | 찬송가 |  |
+| 65999 | 홍대앞에 눈이 내리면 | 윤건,메이(May),박선주 | 윤건 TJ12308 |
+
+## KY 75001~76000
+[Namu Wiki page](https://namu.wiki/w/%EA%B8%88%EC%98%81%EC%97%94%ED%84%B0%ED%85%8C%EC%9D%B8%EB%A8%BC%ED%8A%B8/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D/75001~76000) · 2 not matched · 0 conflicts
+
+| KY | Title | Artist | Same title in list |
+|---|---|---|---|
+| 75217 | 될 놈 | 미스김 |  |
+| 75222 | 옆집 오빠 | 박지현 | 영탁 TJ89837; 붐 TJ95859 |
