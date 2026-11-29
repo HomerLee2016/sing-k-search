@@ -5,6 +5,12 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # A docs-only push does not change the built site, so it is not redeployed.
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - LICENSE
+      - .editorconfig
   workflow_dispatch:
 
 permissions:
