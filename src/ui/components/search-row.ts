@@ -1,5 +1,5 @@
-// The search row: a column on the left (the funnel, or an empty lead), the search box, and things at its end
-// (the country flag). Search, Artists and the artist modal all draw it, so they line up the same way.
+// The parts of a search row: the funnel and the search box. The tabs' header rows are built from them in
+// filter-set.ts; the artist modal draws the same two parts, so they line up the same way.
 
 import { escape, SEARCH_INPUT } from '../html';
 import { icon } from '../icons';
@@ -8,9 +8,6 @@ import { icon } from '../icons';
 export function filterButton(attr: string, pressed: boolean): string {
   return `<button type="button" class="icon-button filter" ${attr} aria-pressed="${pressed}" aria-label="Only songs with a number">${icon('filter')}</button>`;
 }
-
-/** The empty left column, where Search has its funnel, so the box starts at the same edge. */
-export const LEAD = '<span class="lead" aria-hidden="true"></span>';
 
 export interface SearchBoxOptions {
   /** Attribute on the form, such as `data-search-form`. */

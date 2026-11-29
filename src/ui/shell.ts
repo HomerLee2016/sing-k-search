@@ -6,8 +6,8 @@ import { countryMenu } from './components/country';
 import type { App } from './context';
 import { icon } from './icons';
 
-/** `searchRow` is the Search tab's header row (src/ui/tabs/search.ts). */
-export function shellHtml(app: App, searchRow: string): string {
+/** `filterSets` is each tab's header row: funnel, search box and country button (src/ui/components/filter-set.ts). */
+export function shellHtml(app: App, filterSets: string): string {
   return `
     <div class="shell">
       <header class="top">
@@ -18,7 +18,7 @@ export function shellHtml(app: App, searchRow: string): string {
           </div>
           <button type="button" class="icon-button" data-open-settings aria-label="Settings">${icon('gear')}</button>
         </div>
-        ${searchRow}
+        ${filterSets}
       </header>
       <main class="content" id="content" tabindex="-1"></main>
     </div>
@@ -26,7 +26,7 @@ export function shellHtml(app: App, searchRow: string): string {
       <div class="nav-inner">
         <a href="#/" data-nav="search">${icon('search')}<span class="nav-label">Search</span></a>
         <a href="#/artists" data-nav="artists">${icon('users')}<span class="nav-label">Artists</span></a>
-        <a href="#/top" data-nav="top">${icon('trophy')}<span class="nav-label">Top</span></a>
+        <a href="#/top" data-nav="top">${icon('history')}<span class="nav-label">Recent</span></a>
         <a href="#/saved" data-nav="saved">${icon('star')}<span class="nav-label">Saved <span class="count" data-saved-count></span></span></a>
       </div>
     </nav>

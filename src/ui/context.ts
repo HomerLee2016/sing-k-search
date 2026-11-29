@@ -14,6 +14,8 @@ export interface App {
   songs: Song[];
   byId: Map<string, Song>;
   prefs: Prefs;
+  /** Settings of this visit that every tab follows but that are not remembered: the funnel (only songs with a number). */
+  state: { onlyNumbered: boolean };
   /** Save `prefs` to this phone. */
   persist(): void;
   /** The page refers to a song by its place in the list; ids hold characters HTML cannot keep. */
@@ -59,6 +61,7 @@ export function createApp(root: HTMLElement, list: SongList, rowsPerPage: () => 
     songs,
     byId,
     prefs,
+    state: { onlyNumbered: false },
     persist: () => savePrefs(storage(), prefs),
     placeOf: (song) => place.get(song),
     fromPlace: (value) => songs[Number(value ?? -1)],

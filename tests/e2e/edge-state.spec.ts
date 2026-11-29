@@ -74,7 +74,7 @@ test('clearing the box while a search is on its way shows every song, not the la
   await expect(rows(page)).toHaveCount(all);
 });
 
-test('remembered settings, Saved and Top survive a reload; saved songs no longer in the list are not counted', async ({ page }) => {
+test('remembered settings, Saved and Recent survive a reload; saved songs no longer in the list are not counted', async ({ page }) => {
   await seed(page, {
     machine: 'ky',
     theme: 'dark',
@@ -91,9 +91,13 @@ test('remembered settings, Saved and Top survive a reload; saved songs no longer
   await expect(page.locator('[data-country]:visible')).toHaveAccessibleName('Country: Japan');
   await expect(savedCount(page)).toHaveText('1');
   await expect(page.getByRole('button', { name: 'flower', exact: true })).toBeVisible(); // recent chip
+  // Saved and Recent follow the country button like every list: Japan hides these Korean songs until All countries is chosen.
   await press(page.getByRole('link', { name: 'Saved' }));
+  await expect(page.locator('[data-saved-no-match]')).toBeVisible();
+  await press(page.locator('[data-country]:visible'));
+  await press(page.getByRole('listbox', { name: 'Country' }).getByRole('option', { name: 'All countries' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Flower']);
-  await press(page.getByRole('link', { name: 'Top' }));
+  await press(page.getByRole('link', { name: 'Recent' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids']);
 });
 
@@ -128,7 +132,7 @@ test('Save on the song sheet updates the star on the row behind it', async ({ pa
   await expect(row(page, 'Rapids').locator('[data-star]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('a song opened from Top or Saved does not add a recent search', async ({ page }) => {
+test('a song opened from Recent or Saved does not add a recent search', async ({ page }) => {
   await seed(page, { saved: ['flower\u0000아이유 (iu)'] });
   await page.goto('./#/saved');
   await press(row(page, 'Flower').locator('[data-open]'));

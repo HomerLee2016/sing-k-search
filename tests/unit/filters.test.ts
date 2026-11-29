@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterSongs, isFiltering, rememberedFilter, type SongFilter } from '../../src/core/filters';
+import { filterSongs, isFiltering, narrowSongs, rememberedFilter, type SongFilter } from '../../src/core/filters';
 import { parseSongs } from '../../src/core/songs';
 
 const { songs } = parseSongs(`title,artist,tj,ky,aliases,country
@@ -43,5 +43,18 @@ describe('rememberedFilter', () => {
   });
   it('passes the list through when nothing is filtered', () => {
     expect(rememberedFilter()(songs, none)).toBe(songs);
+  });
+});
+
+describe('narrowSongs', () => {
+  it('keeps the list as it is when nothing is typed and nothing is filtered', () => {
+    expect(narrowSongs(songs, none, '  ')).toBe(songs);
+  });
+
+  it('applies the filter, then the typed words, and keeps the original order', () => {
+    expect(titles(narrowSongs(songs, { machine: 'ky', country: 'all', onlyNumbered: true }, ''))).toEqual(['B', 'C', 'D']);
+    expect(titles(narrowSongs(songs, { ...none, country: 'JP' }, ''))).toEqual(['B', 'C']);
+    expect(titles(narrowSongs(songs, none, 'b'))).toEqual(['B']);
+    expect(narrowSongs(songs, { ...none, country: 'JP' }, 'a')).toEqual([]);
   });
 });

@@ -7,8 +7,8 @@ Find Korean karaoke song numbers fast on your phone. Type a few letters, read th
 - **Search any way:** English title, Korean, half-typed Hangul (`기ㅊ`), first consonants only (초성, `ㄱㅊ`), romanized Korean (`gicha`, any usual spelling: `bingsu` = `bingsoo`), first letters in Latin (`bn` for 봄날), Japanese kana as romaji (`sakura`), Chinese characters by pinyin or Cantonese (`cyx`, `chanyikseon`), Traditional or Simplified, a small typo, or a song number.
 - **TJ / KY switch** at the top: every number on screen follows it, and it is remembered.
 - **Tap a song** to see its number as large keys, readable across a dark room.
-- **Bottom tabs:** Search, Artists (every artist with a song count; tap to see their songs), Top (the songs you open most, ranked), Saved (☆ songs; the ⋮ menu exports them as a JSON file or a list of numbers, and imports them back).
-- **Your data stays on your phone:** saved songs, Top counts, recent searches and settings are kept in the browser's local storage. No account, no server.
+- **Bottom tabs:** Search, Artists (every artist with a song count; tap to see their songs), Recent (the songs you open on this phone, most opened first), Saved (☆ songs; the ⋮ menu exports them as a JSON file or a list of numbers, and imports them back).
+- **Your data stays on your phone:** saved songs, open counts, recent searches and settings are kept in the browser's local storage. No account, no server.
 - **Light / Dark / Device** appearance in Settings (Device is the default).
 - **Works offline** after the first visit, and can be added to the home screen.
 
