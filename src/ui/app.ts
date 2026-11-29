@@ -66,6 +66,7 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const prefs: Prefs = loadPrefs(storage());
   let query = '';
   let artistQuery = '';
+  let slideBack = false; // set when an artist tap sends you back to Search
   let onlyNumbered = false;
   // One pager per tab, so each tab keeps its own page and sort while you look at another.
   const pagers = { search: createPager(rowsPerPage), artists: createPager(rowsPerPage), top: createPager(rowsPerPage), saved: createPager(rowsPerPage) };
@@ -246,14 +247,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
 
   function artistsView(): string {
     const list = artistList();
-    return `<div class="artist-tools">
+    // Same structure as the Search tab: a search row, then the sort row. The lead column keeps the box and the sort switch on one edge.
+    return `<div class="search-row artist-search"><span class="lead" aria-hidden="true"></span>
       <form class="search" role="search" data-artist-form>
         ${icon('search')}
         <label class="visually-hidden" for="aq">Search artists</label>
         <input id="aq" type="search" value="${escape(artistQuery)}" placeholder="Search artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
       </form>
-      ${pagers.artists.tools()}
     </div>
+    ${pagers.artists.tools()}
     <div data-artist-list>${list}</div>`;
   }
 
@@ -335,7 +337,10 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   }
 
   function showArtist(artist: string): void {
-    if (route() !== 'search') location.hash = '#/';
+    if (route() !== 'search') {
+      slideBack = true; // the next render slides Search in from the left, like going back a page
+      location.hash = '#/';
+    }
     setQuery(artist);
   }
 
@@ -533,6 +538,15 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     settingsSheet.close();
     render();
     window.scrollTo({ top: 0 });
+    if (slideBack) {
+      slideBack = false;
+      content.classList.remove('slide-back');
+      void content.offsetWidth; // restart the animation
+      content.classList.add('slide-back');
+    }
+  });
+  content.addEventListener('animationend', (event) => {
+    if (event.target === content) content.classList.remove('slide-back');
   });
 
   // Measured when the app opens and when the window changes, but not while typing: the phone keyboard

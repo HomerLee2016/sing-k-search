@@ -67,9 +67,10 @@ When a PR merges, change its tag to **[main]**.
 
 ## 6. Artists tab [PR #6]
 
-- Its own search box on top (Hangul, half-typed, 초성 or romanized), with a sort switch beside it: **A-Z** or **Songs** (song count).
+- Its own search box on top (Hangul, half-typed, 초성 or romanized), with the sort row below it: **A-Z** or **Songs** (song count).
+- **Same structure as Search.** Search row, then sort row, with the sort icon's column left of the box (empty here, since artists have no funnel filter). Box and sort switch start at the same edge as on Search. Owner feedback: "sort and filter in 1 line, align with the Search tab". Covered by an alignment test.
 - **Why:** owner request: "search the artist at the top, then sort by name / code number". Artists have no code number, so song count is the numeric sort.
-- A tap on an artist searches that artist on the Search tab.
+- A tap on an artist searches that artist on the Search tab. The switch slides Search in from the left (about 220 ms, 32px, fading in), like going back a page, since Search is the left tab. Owner request: "show we are switching back". Reduced motion: no slide. A test checks both and that nothing overflows.
 
 ## 7. Settings [main + PR #6]
 
