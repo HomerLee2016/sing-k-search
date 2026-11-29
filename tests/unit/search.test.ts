@@ -126,7 +126,7 @@ describe('searchTop', () => {
 
 describe('extendIndex', () => {
   it('stops when the time budget is spent and carries on next call', () => {
-    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [] }));
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
     const lazy = createIndex(many);
     let clock = 0;
     const tick = () => (clock += 5);
