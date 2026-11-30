@@ -4,8 +4,9 @@ Rules for `data/songs.csv`, `data/artists.csv` and `data/aliases.csv`, so any th
 same way. The file formats are in `README.md`; this page is the *why* and the *how*. Based on PRs 20, 22, 23 and 26,
 issue 27 and `docs/ky-outstanding.md`.
 
-**Golden rules:** never invent a number; never guess when unsure (list it for Homer); never add a second row for a song
-that is already there.
+**Golden rules:** never invent a number; never guess when unsure (list it for Homer); do not add a second row for a song
+that is already there (the check is the same code, not the same title: two rows with one title + artist and different codes are
+allowed and kept).
 
 ## 1. Sources and ownership
 
@@ -26,7 +27,9 @@ that is already there.
   KY id on load. Old saves stored by title + artist are moved once on load (title first, then the artist as it was
   before the tidy). An id that matches nothing is kept, not dropped.
 - Export / import use **numbers** per machine, never ids, so files survive any data change.
-- Same title + artist twice, or the same number twice on one machine, fails `data/songs.csv has no mistakes`.
+- The same number twice on one machine fails `data/songs.csv has no mistakes`. **Same title + artist on two rows is allowed** (owner
+  decision, 30 Nov: the app's job is to show the codes, so a smooth experience beats deduping). Both rows show, each with its own
+  codes, and save, open and count by their own id. Merging two rows of one song is the owner's manual choice, never automatic.
 
 ## 3. Artist rules
 
@@ -36,7 +39,6 @@ that is already there.
 - Variants that differ only by case, spacing or punctuation use the most common spelling in the file.
 - `한글(English)` becomes the Hangul name when that artist exists alone.
 - A member shown with a group (`이기광(비스트)`) is left alone.
-- If the tidy would make a song repeat, keep the old artist.
 
 **Merging duplicate artists (30 Nov, owner request)**
 - Same artist under different names becomes one **main name**: the variant with more songs; if tied, the one with the smaller TJ number.
@@ -50,8 +52,8 @@ that is already there.
   `서태지와아이들`), short names that differ only by dots (`T.O.P` / `TOP`), and any pair where you are not about 90% sure.
   **Same letters is not the same artist:** `ELO` (Korean rapper) and `E.L.O` (the band) look equal once dots are dropped; check
   the song titles before merging a short name.
-- If the new name would make the same title + artist twice, keep the old name on that row and list it (the two rows are real
-  duplicates: put the KY number on the TJ row and delete the extra by hand). Do not delete rows.
+- If the new name makes the same title + artist appear twice, rename anyway and keep both rows with their codes (allowed, see
+  section 2). Never delete a row to avoid it. The old name then disappears from the Artists tab.
 - `aliases.csv` is only needed when search cannot link the names itself. Search already ignores case, spaces and punctuation and
   links Traditional / Simplified and the credit order, so those merges need no alias line. Cross-script names and translations do
   (`공일오비;015B`).
@@ -126,7 +128,8 @@ same table in `docs/ky-outstanding.md`. Homer picks per line: put the code on a 
 | Same KY (or TJ) listed for two songs on the source page | Fill neither. List both lines. |
 | Row would get a second code on the same machine | Keep the existing code. List the new one. |
 | Source song matches several rows (same title, many artists, e.g. `가곡`) | Fill none. List it. |
-| Title + artist already on another row, so a new row would repeat | Do not add a row. Mention it in the doc. |
+| Title + artist already on another row, with the same code | Do not add a row. Mention it in the doc. |
+| Title + artist already on another row, with a different code | Allowed. Add or fill as the steps say; the owner may merge the rows later. |
 | Typo or odd spelling on the source page | Do not "fix" silently. Keep the page's text or list it; never change a number. |
 | Placeholder rows (`-` title and artist) | Skip. Count them in the batch summary. |
 | `Medley Intro` slots | Skip. Count them in the batch summary. |
@@ -149,8 +152,8 @@ Where these rules and the code or scripts differ today (nothing was changed to f
 
 1. **No matching script is in the repo.** PR 22 did the KY matching with a throwaway script. `scripts/` has only the
    readings tools, so section 4 is done by hand or by a new one-off script each time.
-2. **The duplicate test is narrower than step 1.** `parseSongs` only flags the same title + artist after NFKC and
-   lower-casing; it does not ignore spaces, punctuation or brackets, so `Hello (Remix)` and `HELLO REMIX` pass as two songs.
+2. **No check for repeated titles.** Since 30 Nov `parseSongs` no longer flags the same title + artist (only the same code), so
+   accidental repeats from a new batch are caught only by section 4, by hand.
 3. **Nothing checks artist spelling.** A new artist variant (reordered duo, romanisation, Traditional/Simplified)
    passes CI and creates a duplicate artist on the Artists tab. The 30 Nov merge cleaned the existing ones by a one-off script;
    there is no repeatable check yet, so new batches must map artists first (section 4).

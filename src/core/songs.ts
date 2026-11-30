@@ -50,7 +50,7 @@ export function songId(tj: string, ky: string): string {
   return tj ? machineId('tj', tj) : machineId('ky', ky);
 }
 
-/** Title + artist, the way ids were before they were numbers. Only used to spot a repeated row and to read old saves. */
+/** Title + artist, the way ids were before they were numbers. Only used to read old saves. The same title + artist may appear on several rows (different codes), so it is not unique. */
 export function legacySongId(title: string, artist: string): string {
   return `${title}\u0000${artist}`.normalize('NFKC').toLowerCase();
 }
@@ -85,7 +85,6 @@ export function parseSongs(text: string): SongList {
   }
 
   const songs: Song[] = [];
-  const seenIds = new Map<string, number>();
   const seenCodes: Record<Machine, Map<string, number>> = { tj: new Map(), ky: new Map() };
 
   for (const { line, fields } of rows) {
@@ -101,9 +100,6 @@ export function parseSongs(text: string): SongList {
     checkCode(tj, 'tj', line, errors);
     checkCode(ky, 'ky', line, errors);
     if (country && !COUNTRY_PATTERN.test(country)) errors.push(`Line ${line}: country "${country}" must be two capital letters, like KR or JP.`);
-    const id = legacySongId(title, artist);
-    const twin = seenIds.get(id);
-    if (title && artist && twin) errors.push(`Line ${line}: "${title}" by ${artist} is already on line ${twin}.`);
     for (const machine of MACHINES) {
       const code = machine === 'tj' ? tj : ky;
       const other = seenCodes[machine].get(code);
@@ -111,7 +107,6 @@ export function parseSongs(text: string): SongList {
     }
     if (errors.length > before) continue;
 
-    seenIds.set(id, line);
     if (tj) seenCodes.tj.set(tj, line);
     if (ky) seenCodes.ky.set(ky, line);
     songs.push({

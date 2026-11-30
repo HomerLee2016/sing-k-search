@@ -37,7 +37,12 @@ export function createIdResolver(songs: readonly Song[], aliases?: Aliases): (id
     if (split < 0) return undefined;
 
     if (!legacy || !byTitle) {
-      legacy = new Map(songs.map((song) => [legacySongId(song.title, song.artist), song]));
+      legacy = new Map();
+      // Twins (same title + artist, different codes): the first row stands for an old save, so the answer does not change.
+      for (const song of songs) {
+        const old = legacySongId(song.title, song.artist);
+        if (!legacy.has(old)) legacy.set(old, song);
+      }
       byTitle = new Map();
       for (const song of songs) {
         const key = normalize(song.title);
