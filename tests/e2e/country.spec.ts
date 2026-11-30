@@ -22,7 +22,7 @@ test('the flag button sits in the search row and lists flag and country name', a
   await expect(button(page)).not.toContainText(/\w/); // flag only, no text
 
   await press(button(page));
-  await expect(menu(page).getByRole('option')).toHaveText(['All countries', 'Korea', 'Japan', 'China', 'Hong Kong', 'Taiwan', 'Other']);
+  await expect(menu(page).getByRole('option')).toHaveText(['All countries', 'Korea', 'Japan', 'Mainland China', 'Hong Kong', 'Taiwan', 'Other']);
   await expect(option(page, 'All countries')).toHaveAttribute('aria-selected', 'true');
   expect(await menu(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   const sheet = (await menu(page).boundingBox())!;
@@ -46,7 +46,7 @@ test('picking a country filters Search, and All countries removes the filter', a
   await pick(page, 'Japan');
   await typeSearch(page, 'Z Idol');
   await expect.poll(() => titles(page)).toEqual(['Z Idol']);
-  await pick(page, 'China');
+  await pick(page, 'Mainland China');
   await expect(page.locator('[data-no-results]')).toBeVisible();
 
   await pick(page, 'All countries');
@@ -77,7 +77,7 @@ test('every row shows a flag, Korea included, and an unknown country keeps the s
 
 test('every country shows its own flag on its row, in every list that draws flags', async ({ page }) => {
   await page.goto('./');
-  const cases: [string, string][] = [['Flower', 'Korea'], ['Z Idol', 'Japan'], ['Z Hello Beijing', 'China'], ['Z Love song', 'Hong Kong'], ['Z Sunny day', 'Taiwan'], ['Z Yesterday', 'Other']];
+  const cases: [string, string][] = [['Flower', 'Korea'], ['Z Idol', 'Japan'], ['Z Hello Beijing', 'Mainland China'], ['Z Love song', 'Hong Kong'], ['Z Sunny day', 'Taiwan'], ['Z Yesterday', 'Other']];
   for (const [title, country] of cases) {
     await typeSearch(page, title);
     const flag = page.locator('[data-results] .row', { hasText: title }).locator('.row-flag');

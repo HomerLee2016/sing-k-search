@@ -14,7 +14,7 @@ export const COUNTRY_NAME: Record<CountryChoice, string> = {
   all: 'All countries',
   KR: 'Korea',
   JP: 'Japan',
-  CN: 'China',
+  CN: 'Mainland China',
   HK: 'Hong Kong',
   TW: 'Taiwan',
   other: 'Other',
