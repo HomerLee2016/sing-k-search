@@ -3,7 +3,7 @@
 #   Searching any one of them also finds songs under all the others.
 # related (optional): members, units or sub-artists, split by ;. Searching the group also finds them. The other way round does not
 #   (searching a member does not list the whole group), and they rank below the group's own songs.
-# Spaces, capitals and punctuation do not matter. A name can be on one line only (the test `data/aliases.csv has no mistakes` checks).
+# Spaces, capitals and punctuation do not matter. Two artists may share a name (plain Lisa): aliases are search hints, not keys.
 names,related
 비스트;B2ST;BEAST;Highlight;하이라이트,윤두준;양요섭;이기광;용준형;손동운
 에일리;Ailee;Ailee Lee
@@ -78,7 +78,7 @@ SG워너비;SG Wannabe;에스지워너비,김진호;김용준;이석훈
 핑클;Fin.K.L;Finkl;FinKL,이효리;옥주현;이진;성유리
 에스이에스;S.E.S;SES,바다;유진
 젝스키스;Sechskies;SECHSKIES,은지원;강성훈;김재덕;이재진;장수원
-H.O.T;에이치오티
+H.O.T;에이치오티;HOT
 god;지오디
 신화;Shinhwa,에릭;혜성;이민우;김동완;전진;앤디
 서태지와 아이들;Seo Taiji and Boys;서태지
@@ -134,14 +134,14 @@ god;지오디
 홍진영;Hong Jin Young
 # Hong Kong
 刘德华;劉德華;Andy Lau;Lau Tak Wah;Liu Dehua
-张学友;張學友;Jacky Cheung;Cheung Hok Yau;Zhang Xueyou
+张学友;張學友;Jacky Cheung;Cheung Hok Yau;Zhang Xueyou;歌神
 郭富城;Aaron Kwok;Kwok Fu Shing;Guo Fucheng
 黎明;Leon Lai;Lai Ming;Li Ming
-王菲;Faye Wong;Wong Fei;Wang Fei;王靖雯
+王菲;Faye Wong;Wong Fei;Wang Fei;王靖雯;天后
 谭咏麟;譚詠麟;Alan Tam;Tam Wing Lun;Tan Yonglin
 郑秀文;鄭秀文;Sammi Cheng;Cheng Sau Man
 梁咏琪;梁詠琪;Gigi Leung;Leung Wing Kei
-张国荣;張國榮;Leslie Cheung;Cheung Kwok Wing
+张国荣;張國榮;Leslie Cheung;Cheung Kwok Wing;哥哥
 陈慧琳;陳慧琳;Kelly Chan;Kelly Chen
 陈奕迅;陳奕迅;Eason Chan;Chan Yik Shun;Chen Yixun
 李玟;CoCo Lee;Coco Lee;Li Wen
@@ -244,7 +244,7 @@ back number;バックナンバー;Backnumber
 Aimer;エメ;エメール
 RADWIMPS;ラッドウィンプス;ラド
 星野源;Hoshino Gen
-LiSA;リサ;LiSA (JP)
+LiSA;リサ;Lisa;LiSA (JP)
 ReoNa;レオナ
 藤井風;藤井风;Fujii Kaze
 NiziU;ニジュー;ニジユー

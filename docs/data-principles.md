@@ -55,8 +55,9 @@ that is already there.
 - Script clue (owner rule): a name with kana is JP, with Hangul is KR, and with both KR wins (a K-system: KR > JP, same as the credits rank). If an artist is still blank, titles count: JP or KR when at least 60% of their song titles use that script (Latin-only names need 2+ songs). Rows added this way sit under the "Inferred from song titles" header.
 
 **Aliases (`aliases.csv`, `names,related`)**
-- `names`: every spelling of one artist (Hangul, English, old and new names, Traditional/Simplified). A name sits on
-  one line only. `related`: members or units; the group lists their songs, not the other way round.
+- `names`: every spelling of one artist (Hangul, English, old and new names, Traditional/Simplified). `related`: members or units; the group lists their songs, not the other way round.
+- Aliases are search hints, never identity keys. Two artists may share an alias (plain `Lisa` is LiSA and BLACKPINK's Lisa), so
+  never drop or dedupe an alias because another artist has it. Remove an alias only when it is factually wrong (`Kary Ng` is not 范晓萱).
 - Add a line when you meet an artist written two ways. The test checks the file and names the line.
 
 ## 4. How not to duplicate when adding songs

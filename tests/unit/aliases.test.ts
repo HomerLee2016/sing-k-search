@@ -11,9 +11,9 @@ describe('parseAliases', () => {
   it('reads names and related, ignoring case, spaces and punctuation', () => {
     const { aliases, errors } = parseAliases(FILE);
     expect(errors).toEqual([]);
-    expect(aliases.get(normalize('B2ST'))?.names).toEqual(['비스트', 'B2ST', 'BEAST']);
-    expect(aliases.get('beast')?.related).toEqual(['윤두준', '양요섭']);
-    expect(aliases.get('girlsgeneration')?.names).toEqual(['소녀시대', "Girls' Generation"]);
+    expect(aliases.get(normalize('B2ST'))?.[0].names).toEqual(['비스트', 'B2ST', 'BEAST']);
+    expect(aliases.get('beast')?.[0].related).toEqual(['윤두준', '양요섭']);
+    expect(aliases.get('girlsgeneration')?.[0].names).toEqual(['소녀시대', "Girls' Generation"]);
     expect(aliases.get('윤두준')).toBeUndefined();
   });
 
@@ -22,7 +22,7 @@ describe('parseAliases', () => {
   });
 
   it('keeps one spelling when a line repeats a name', () => {
-    expect(parseAliases(`${HEADER}\nBEAST;beast;비스트`).aliases.get('beast')?.names).toEqual(['beast', '비스트']);
+    expect(parseAliases(`${HEADER}\nBEAST;beast;비스트`).aliases.get('beast')?.[0].names).toEqual(['beast', '비스트']);
   });
 
   it('wants the header first', () => {
@@ -40,11 +40,17 @@ describe('parseAliases', () => {
       'Line 2: names is empty.',
       'Line 3: "Solo" needs a second name or some related artists.',
       'Line 4: related "진" is too short to look for. Use at least 2 letters.',
-      'Line 6: "B2ST" is already on line 5. A name can be on one line only.',
       'Line 7: has 3 fields, expected at most 2. Split names and related with ; (a semicolon).',
       'Line 8: names is empty.',
     ]);
-    expect([...aliases.keys()]).toEqual(['비스트', 'b2st']);
+    expect([...aliases.keys()]).toEqual(['비스트', 'b2st', 'beast']);
+  });
+
+  it('lets two artists share a name, and a search finds both', () => {
+    const { aliases, errors } = parseAliases(`${HEADER}\nLiSA;리사,라이사\n블랙핑크;BLACKPINK;Lisa,제니`);
+    expect(errors).toEqual([]);
+    expect(aliases.get('lisa')).toHaveLength(2);
+    expect(expandQuery(aliases, 'lisa')).toEqual({ names: ['리사', '블랙핑크', 'BLACKPINK'], related: ['라이사', '제니'] });
   });
 
   it('allows a single name when it has related artists', () => {
@@ -96,7 +102,7 @@ describe('data/aliases.csv', () => {
     const songs = parseSongs(readFileSync('data/songs.csv', 'utf8')).songs;
     const artists = songs.map((song) => normalize(song.artist)).join('\n');
     const unused = new Set<string>();
-    for (const group of new Set(parseAliases(readFileSync('data/aliases.csv', 'utf8')).aliases.values())) {
+    for (const group of new Set([...parseAliases(readFileSync('data/aliases.csv', 'utf8')).aliases.values()].flat())) {
       if (!group.names.some((name) => artists.includes(normalize(name)))) unused.add(group.names[0]);
     }
     expect([...unused]).toEqual([]);
