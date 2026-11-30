@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { press, row, rows, search, songSheet, titles, typeSearch } from './helpers';
+import { artistSheet, press, row, rows, search, songSheet, titles, typeSearch } from './helpers';
 
 test('saving songs from a row and from the sheet; the Saved tab lists them', async ({ page }) => {
   await page.goto('./');
@@ -40,14 +40,14 @@ test('saving songs from a row and from the sheet; the Saved tab lists them', asy
   await expect(page.locator('[data-saved-count]')).toBeHidden();
 });
 
-test('"Same artist" from the Saved tab goes back to Search', async ({ page }) => {
+test('"Same artist" from the Saved tab opens the artist modal on Artists', async ({ page }) => {
   await page.goto('./');
   await press(row(page, 'Flower').getByRole('button', { name: 'Save Flower' }));
   await press(page.getByRole('link', { name: /Saved/ }));
   await press(row(page, 'Flower').locator('[data-open]'));
   await press(songSheet(page).getByRole('button', { name: 'Same artist' }));
-  await expect(page).not.toHaveURL(/saved/);
-  await expect(page.getByRole('searchbox')).toHaveValue('아이유 (IU)');
+  await expect(page).toHaveURL(/#\/artists$/);
+  await expect(artistSheet(page).locator('#artist-sheet-title')).toHaveText('아이유 (IU)');
 });
 
 test('Saved can be searched, so a song is easy to find and remove', async ({ page }) => {

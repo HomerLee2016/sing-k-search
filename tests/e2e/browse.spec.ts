@@ -173,3 +173,15 @@ test('a message after saving inside the artist modal shows above the modal, not 
   expect(await toast.evaluate((el) => el.matches(':popover-open'))).toBe(true);
   await expect(toast).toBeHidden(); // and it goes away on its own
 });
+
+test('"Same artist" from Recent opens the artist modal on the Artists tab', async ({ page }) => {
+  await page.goto('./');
+  await typeSearch(page, 'Flower');
+  await press(row(page, 'Flower').locator('[data-open]'));
+  await press(songSheet(page).getByRole('button', { name: 'Close' }));
+  await press(page.getByRole('link', { name: 'Recent' }));
+  await press(row(page, 'Flower').locator('[data-open]'));
+  await press(songSheet(page).getByRole('button', { name: 'Same artist' }));
+  await expect(page).toHaveURL(/#\/artists$/);
+  await expect(page.getByRole('dialog').locator('h2')).toHaveText('아이유 (IU)');
+});

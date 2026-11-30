@@ -78,7 +78,7 @@ export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(na
       query = '';
       pager.reset();
       fill();
-      sheet.showModal();
+      if (!sheet.open) sheet.showModal();
       fill(); // again, now that the modal has a height to fit rows to
     },
   };

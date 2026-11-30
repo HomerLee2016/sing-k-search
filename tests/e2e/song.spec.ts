@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { press, row, search, songSheet, titles, typeSearch } from './helpers';
+import { artistSheet, press, row, search, songSheet, typeSearch } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -32,12 +32,18 @@ for (const [how, close] of [
   });
 }
 
-test('"Same artist" searches that artist', async ({ page }) => {
+test('"Same artist" opens that artist\'s modal on the Artists tab', async ({ page }) => {
   await press(row(page, 'Flower').locator('[data-open]'));
   await press(songSheet(page).getByRole('button', { name: 'Same artist' }));
   await expect(songSheet(page)).toBeHidden();
-  await expect(search(page)).toHaveValue('아이유 (IU)');
-  expect((await titles(page)).length).toBeGreaterThan(5);
+  await expect(page).toHaveURL(/#\/artists$/);
+  await expect(page.getByRole('link', { name: 'Artists' })).toHaveAttribute('aria-current', 'page');
+  await expect(artistSheet(page)).toBeVisible();
+  await expect(artistSheet(page).locator('#artist-sheet-title')).toHaveText('아이유 (IU)');
+  expect(await artistSheet(page).locator('[data-sheet-results] .row').count()).toBeGreaterThan(2);
+  await press(artistSheet(page).getByRole('button', { name: 'Close' }));
+  await expect(artistSheet(page)).toBeHidden();
+  await expect(page).toHaveURL(/#\/artists$/);
 });
 
 test('a song with no number on the chosen machine says so', async ({ page }) => {

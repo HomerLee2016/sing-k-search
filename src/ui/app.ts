@@ -83,9 +83,11 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     songSheet.open(song);
   };
   app.openArtist = (name) => artistSheet.open(name);
+  // "Same artist": the Artists tab with that artist's modal on top. The tab change closes every sheet first.
   app.showArtist = (name) => {
-    if (app.route() !== 'search') location.hash = '#/';
-    search.setQuery(name);
+    if (app.route() === 'artists') return artistSheet.open(name);
+    window.addEventListener('hashchange', () => artistSheet.open(name), { once: true });
+    location.hash = '#/artists';
   };
 
   $<HTMLButtonElement>('[data-open-settings]').addEventListener('click', () => settingsSheet.open());
