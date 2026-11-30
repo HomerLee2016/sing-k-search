@@ -138,12 +138,14 @@ test('recent searches keep the newest six, newest first, and a chip runs its sea
     await press(songSheet(page).getByRole('button', { name: 'Close' }));
   }
   await press(page.getByRole('button', { name: 'Clear search' }));
+  await expect(page.locator('.chip')).toHaveCount(0); // clearing leaves no chips behind
+  await page.reload();
   await expect(page.locator('.chip')).toHaveText(['Spring day', 'You do that', 'That person', 'Hibernation', 'So love', 'Rapids']);
   await press(page.locator('.chip', { hasText: 'Hibernation' }));
   await expect(search(page)).toHaveValue('Hibernation');
   await expect(page.locator('#content')).toHaveAttribute('data-query', 'Hibernation');
   expect(await titles(page)).toContain('Hibernation');
-  await press(page.getByRole('button', { name: 'Clear search' }));
+  await page.reload();
   await press(page.getByRole('button', { name: 'Clear recent searches' }));
   await expect(page.locator('.chip')).toHaveCount(0);
 });

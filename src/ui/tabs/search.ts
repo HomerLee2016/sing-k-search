@@ -51,6 +51,8 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
   const busy = $<HTMLElement>('[data-busy]');
   const pager = createPager(app.rowsPerPage);
   let query = '';
+  /** Set by the first key, clear or chip. Recent-search chips show only before that, so clearing the box leaves nothing behind. */
+  let touched = false;
 
   /** The funnel and the country button. Remembered, so a redraw does not filter (and sort) again. */
   const filter = (): SongFilter => ({ machine: prefs.machine, country: prefs.country, onlyNumbered: false });
@@ -90,7 +92,7 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
 
   function view(): string | undefined {
     if (query.trim() === '') {
-      const recent = prefs.recent.length
+      const recent = prefs.recent.length && !touched
         ? `<div class="chips" aria-label="Recent searches">${prefs.recent.map((text) => `<button type="button" class="chip" data-recent="${escape(text)}">${escape(text)}</button>`).join('')}<button type="button" class="icon-button chip-clear" data-clear-recent aria-label="Clear recent searches">${icon('close')}</button></div>`
         : '';
       return notices() + recent + allSongs();
@@ -111,6 +113,7 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
   }
 
   const box = mountQueryBox(app, SEARCH_SET, (text) => {
+    touched = true;
     query = text;
     pager.reset();
     request();
@@ -118,6 +121,7 @@ export function createSearchTab(app: App, searcher: SearchClient, content: HTMLE
 
   function setQuery(text: string): void {
     box.set(text);
+    touched = true;
     query = text;
     pager.reset();
     request();
