@@ -1,7 +1,7 @@
 // Edge cases for the sheets and menus that float over a tab: the artist modal, the song sheet over it,
 // the country list and the Saved menu together, and text that must never be drawn as HTML.
 import { expect, test, type Page } from '@playwright/test';
-import { artistSheet, press, row, rows, savedCount, search, seed, songSheet, titles, typeSearch } from './helpers';
+import { artistSheet, press, row, rows, savedCount, search, seed, songSheet, typeSearch } from './helpers';
 
 const countryButton = (page: Page) => page.locator('[data-country]:visible');
 const countryMenu = (page: Page) => page.getByRole('listbox', { name: 'Country' });
@@ -52,15 +52,16 @@ test('a song opened from the artist modal shows its sheet; closing it returns to
   await expect(artistSheet(page)).toBeVisible();
 });
 
-test('"Same artist" from the artist modal goes to Search for that artist', async ({ page }) => {
+test('"Same artist" from the artist modal reopens that artist on the Artists tab, without stacking modals', async ({ page }) => {
   await openArtist(page, /^BTS, \d+ songs$/);
   await press(artistSheet(page).locator('.row', { hasText: 'Spring day' }).locator('[data-open]'));
   await press(songSheet(page).getByRole('button', { name: 'Same artist' }));
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(songSheet(page)).toBeHidden();
+  await expect(artistSheet(page)).toBeVisible();
+  await expect(artistSheet(page).locator('#artist-sheet-title')).toHaveText('BTS');
+  await expect(artistSheet(page).locator('.row', { hasText: 'Spring day' })).toBeVisible();
+  await press(artistSheet(page).getByRole('button', { name: 'Close' }));
   await expect(artistSheet(page)).toBeHidden();
-  await expect(search(page)).toHaveValue('BTS');
-  await expect(page.locator('#content')).toHaveAttribute('data-query', 'BTS');
-  expect(await titles(page)).toContain('Spring day');
 });
 
 test('the artist modal closes with Escape and on a tab change', async ({ page }) => {

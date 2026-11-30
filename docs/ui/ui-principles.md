@@ -16,7 +16,7 @@ Adapted from PaySplit's `docs/ui/ui-principles.md` and `mobile-compact.md`. Deci
 - **Header:** brand, TJ/KY switch, settings gear. Nothing else. The search box sits under it and stays on screen while the list scrolls.
 - **Rows:** title (bold) and artist (grey) on the left, the number on the right in the largest row text, ☆ at the far right. One machine at a time: the switch decides which number shows. No per-row labels.
 - **No section headings** over lists. Counts go in `aria-label` for screen readers, not on screen.
-- **Song sheet:** title, artist, Korean/English alias, the number as one key per digit (like the remote's number pad), the other machine's number in one line, then Save and Same artist side by side.
+- **Song sheet:** title, artist, Korean/English alias, the number as one key per digit (like the remote's number pad), the other machine's number in one line, then Save and Same artist (opens that artist's modal on the Artists tab) side by side.
 - **Bottom nav:** Search, Artists, Recent, Saved, always visible. Saved shows a count badge. Four tabs at most; a fifth way to browse goes inside a tab, not in the nav.
 - **Saved menu:** a kebab (⋮) at the end of the sort row opens Export and Import; both open one sheet (TJ / KY, then File or Numbers / Paste). Import only adds songs.
 - **Artists** (grouping): one row per artist with a song-count pill; a tap searches that artist on the Search tab.
