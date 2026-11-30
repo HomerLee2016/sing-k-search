@@ -38,6 +38,26 @@ that is already there.
 - A member shown with a group (`이기광(비스트)`) is left alone.
 - If the tidy would make a song repeat, keep the old artist.
 
+**Merging duplicate artists (30 Nov, owner request)**
+- Same artist under different names becomes one **main name**: the variant with more songs; if tied, the one with the smaller TJ number.
+  A name written with a bracket (`AKMU(악뮤)`) never wins over the plain name. Songs keep their ids, so Saved, Recent and
+  export / import are not affected.
+- What counts as the same artist: case, spacing or punctuation only (`BIGBANG` / `Big Bang`, `T.L.C` / `TLC`); the same credit in
+  another order (`김학래,임철우` / `임철우,김학래`); Traditional vs Simplified (`李玟` / `李 玟`, `倖田來未` / `倖田来未`); `The X` / `X`;
+  the names on one line of `aliases.csv`; one name written with its translation (`AKMU(악뮤)`); a clear typo in a well-known
+  name; the same song titles under a Latin and a Hangul name (4 or more shared titles).
+- **Not merged, list for the owner:** a member with the group (`태연(소녀시대)`), a solo name with its group (`서태지` /
+  `서태지와아이들`), short names that differ only by dots (`T.O.P` / `TOP`), and any pair where you are not about 90% sure.
+  **Same letters is not the same artist:** `ELO` (Korean rapper) and `E.L.O` (the band) look equal once dots are dropped; check
+  the song titles before merging a short name.
+- If the new name would make the same title + artist twice, keep the old name on that row and list it (the two rows are real
+  duplicates: put the KY number on the TJ row and delete the extra by hand). Do not delete rows.
+- `aliases.csv` is only needed when search cannot link the names itself. Search already ignores case, spaces and punctuation and
+  links Traditional / Simplified and the credit order, so those merges need no alias line. Cross-script names and translations do
+  (`공일오비;015B`).
+- `artists.csv`: the main name keeps its own country; if it has none, take the variant's. Rows of names that no longer have
+  songs are removed (the test `only names artists that have songs` fails otherwise). Report every country that differed.
+
 **Countries (`artists.csv`, `artist,country`)**
 - **How to pick an artist's country (owner's order, 30 Nov).** Use the first step that gives an answer:
   1. The artist's own row in `artists.csv`.
@@ -132,7 +152,8 @@ Where these rules and the code or scripts differ today (nothing was changed to f
 2. **The duplicate test is narrower than step 1.** `parseSongs` only flags the same title + artist after NFKC and
    lower-casing; it does not ignore spaces, punctuation or brackets, so `Hello (Remix)` and `HELLO REMIX` pass as two songs.
 3. **Nothing checks artist spelling.** A new artist variant (reordered duo, romanisation, Traditional/Simplified)
-   passes CI and creates a duplicate artist on the Artists tab. Only `aliases.csv` links names, by hand.
+   passes CI and creates a duplicate artist on the Artists tab. The 30 Nov merge cleaned the existing ones by a one-off script;
+   there is no repeatable check yet, so new batches must map artists first (section 4).
 4. **Blank country shows no flag, not a Global flag.** The rule is "blank = Global", but the app shows an empty slot
    (`row-flag.ts`) and only lists these songs under All countries. `ZZ` rows in `artists.csv` fall under Other.
 5. **Credits ranking uses only listed artists.** A duo with one unlisted member takes the listed member's country,
