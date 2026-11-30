@@ -45,6 +45,7 @@ that is already there.
 - Blank = unknown = Global, shown only under All countries. Fill a country only when you are about 90% sure.
 - TJ writes Chinese titles in Simplified, so the script alone cannot tell TW, HK and CN. Use the artist, not the script.
 - Rows under a comment header in `artists.csv` were inferred from TJ number ranges and may be a few percent wrong.
+- Script clue (owner rule): a name with kana is JP, with Hangul is KR. If an artist is still blank, titles count: JP or KR when at least 60% of their song titles use that script (Latin-only names need 2+ songs). Rows added this way sit under the "Inferred from song titles" header.
 
 **Aliases (`aliases.csv`, `names,related`)**
 - `names`: every spelling of one artist (Hangul, English, old and new names, Traditional/Simplified). A name sits on
