@@ -54,12 +54,14 @@ test('remembers a search once a song is opened, and the chip runs it again', asy
   await page.keyboard.press('Escape');
   await press(page.getByRole('button', { name: 'Clear search' }));
   const chip = page.getByRole('button', { name: 'friday', exact: true });
-  await expect(chip).toBeVisible();
+  await expect(chip).toBeHidden(); // clearing the box leaves nothing behind
+  await page.reload();
+  await expect(chip).toBeVisible(); // the chips are a shortcut on a fresh start
   await press(chip);
   await expect(search(page)).toHaveValue('friday');
   await expect(rows(page)).toHaveCount(1);
 
-  await press(page.getByRole('button', { name: 'Clear search' }));
+  await page.reload();
   await press(page.getByRole('button', { name: 'Clear recent searches' }));
   await expect(chip).toBeHidden();
   await page.reload();

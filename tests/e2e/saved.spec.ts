@@ -78,6 +78,9 @@ test('Saved and Recent have the funnel icon and the country button too, and Rece
   const country = page.locator('[data-country]:visible');
   for (const tab of [/Saved/, 'Recent']) {
     await press(page.getByRole('link', { name: tab }));
+    // Wait until the other tab's header row is gone, or the country button found below could be the old tab's.
+    await expect(page.locator(`[data-set="${tab === 'Recent' ? 'top' : 'saved'}"]`)).toBeVisible();
+    await expect(page.locator('[data-set]:visible')).toHaveCount(1);
     await expect(page.locator('[data-set]:visible [data-filter]')).toBeVisible();
     await expect(country).toBeVisible();
     expect(await titles(page)).toHaveLength(3);
