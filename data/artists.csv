@@ -14059,8 +14059,6 @@ dori,KR
 JiNNY(真熙),KR
 U(唯),KR
 TULA,KR
-#안녕(Prod.영화처럼),KR
-#안녕,KR
 中島美嘉,JP
 Implanted Kid,KR
 HEDY,KR
@@ -14074,7 +14072,6 @@ Nive,KR
 NieN,KR
 Oscar Dunbar,KR
 SIXC(6 crazy)(Prod. by ZICO),KR
-#안녕(Prod. 더필름),KR
 # Added for TJ 20001~30000: from the script of the artist name and song titles (Hangul = KR, kana = JP), plus 90%-sure knowledge. Spelling variants copy the existing row.
 164(Feat.GUMI),JP
 175R,JP
@@ -15254,9 +15251,6 @@ Slander (Feat. Dylan Matthew),ZZ
 Stevie B.,ZZ
 # Inferred from song titles: kana = JP, Hangul = KR (artist had no country).
 """카이스트""출연진",KR
-#안녕,KR
-#안녕(Prod. 더필름),KR
-#안녕(Prod.영화처럼),KR
 '카이스트'출연진,KR
 (Feat.폴킴(Paul Kim),KR
 0-24,KR
@@ -15988,9 +15982,6 @@ n-buna(Feat.初音ミク),JP
 후니훈(Feat.쿤타),KR
 후디(Feat.그레이),KR
 # Known artists (script clue in the name, or well-known acts); added in the Mainland China PR.
-#안녕,KR
-#안녕(Prod. 더필름),KR
-#안녕(Prod.영화처럼),KR
 2 Be 3,FR
 2Pac,US
 30 Seconds To Mars,US

@@ -23,6 +23,12 @@ describe('parseCsvLine', () => {
 });
 
 describe('parseCsv', () => {
+  it('treats #name as data, only "# " or a lone # as a comment', () => {
+    const file = parseCsv('#안녕,KR\n# note\n#\n#hash,US\n');
+    expect(file.comments).toEqual(['note', '']);
+    expect(file.rows.map((r) => r.fields[0])).toEqual(['#안녕', '#hash']);
+  });
+
   it('skips blank lines, collects comments, numbers lines from 1', () => {
     const file = parseCsv('﻿# hello\r\na,b\r\n\r\n  # second\nc,d\n');
     expect(file.comments).toEqual(['hello', 'second']);

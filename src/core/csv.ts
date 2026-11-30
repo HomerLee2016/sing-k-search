@@ -1,5 +1,5 @@
 // A small CSV reader for data/songs.csv: commas between fields, "double quotes" around a field
-// that holds a comma or a quote ("" inside quotes is one quote). Lines starting with # are comments.
+// that holds a comma or a quote ("" inside quotes is one quote). Lines starting with "# " (or a lone #) are comments; #name is data.
 
 export interface CsvLine {
   /** 1-based line number in the file, for error messages. */
@@ -54,7 +54,7 @@ export function parseCsvLine(text: string, line: number): string[] {
   return fields;
 }
 
-/** Reads a whole file. Blank lines are skipped; # lines are comments. */
+/** Reads a whole file. Blank lines are skipped; "# " lines are comments. */
 export function parseCsv(text: string): CsvFile {
   const comments: string[] = [];
   const rows: CsvLine[] = [];
@@ -65,7 +65,7 @@ export function parseCsv(text: string): CsvFile {
       const line = index + 1;
       const trimmed = raw.trim();
       if (trimmed === '') return;
-      if (trimmed.startsWith('#')) {
+      if (/^#(\s|$)/.test(trimmed)) {
         comments.push(trimmed.slice(1).trim());
         return;
       }

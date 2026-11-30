@@ -36,7 +36,7 @@ Rules:
 
 - The first row must be the header exactly as above.
 - A title or artist with a comma goes in double quotes: `"Hello, Goodbye",Artist,12345,,`
-- Lines starting with `#` are comments.
+- Lines starting with `# ` (hash and a space) are comments. A name that starts with `#`, like `#안녕`, is data.
 - A comment `# notice: your text` shows that text in a small box at the top of the app. Delete the line to hide it.
 - Same title + artist twice, or the same number twice on one machine, is an error.
 
