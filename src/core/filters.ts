@@ -3,7 +3,6 @@
 
 import { withNumber } from './browse';
 import { onlyCountry, type CountryChoice } from './countries';
-import { buildIndex, search } from './search';
 import type { Machine, Song } from './songs';
 
 export interface SongFilter {
@@ -36,12 +35,4 @@ export function rememberedFilter(): (songs: Song[], filter: SongFilter) => Song[
     last = { from: songs, key, out: filterSongs(songs, filter) };
     return last.out;
   };
-}
-
-/** The filter, then the words typed in a tab's search box: for short lists (Saved, Recent) that keep their own order. */
-export function narrowSongs(songs: Song[], filter: SongFilter, text: string): Song[] {
-  const kept = filterSongs(songs, filter);
-  if (!text.trim()) return kept;
-  const found = new Set(search(buildIndex(kept), text));
-  return kept.filter((song) => found.has(song));
 }

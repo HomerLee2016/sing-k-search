@@ -16,12 +16,12 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 
 | Folder | What it holds | May use |
 |---|---|---|
-| `src/core/` | Pure logic: CSV, songs, countries, Hangul, kana, Chinese readings, sound folding, search, typo fallback, browse (artists, Recent, sorts), filters, paging, prefs, import/export, the search session. No DOM, no `window`, no `localStorage`. | Only `core/` |
+| `src/core/` | Pure logic: CSV, songs, countries, Hangul, kana, Chinese readings, sound folding, search, typo fallback, browse (artists, Recent, sorts), filters (country, funnel), paging, prefs, import/export, the search session. No DOM, no `window`, no `localStorage`. | Only `core/` |
 | `src/worker/` | The search worker: builds the index and answers queries off the page. | Only `core/` |
 | `src/ui/components/` | Pieces several screens draw: song rows and lists, the filter set (funnel, search box, country button), sheet head, country button and list, the Saved menu, empty state, toast, menu keys. | `core/`, `ui/icons`, `ui/flags`, `ui/html`, `ui/pager`, `ui/context` (types), other components |
 | `src/ui/tabs/` | One file per tab (`search`, `artists`, `top`, `saved`), each with its own pager, view and taps. `tab.ts` is the shape app.ts expects. | components and the above; never another tab or a sheet |
 | `src/ui/sheets/` | One file per sheet (`song`, `settings`, `artist`, `transfer`). | components and the above; never a tab or another sheet |
-| `src/ui/` (top level) | `app.ts` (wiring), `context.ts` (the shared `App` object), `shell.ts` (header, nav, dialogs), `fit.ts` (rows per page), `pager.ts`, `search-client.ts`, `theme.ts`, `icons.ts`, `flags.ts`, `html.ts`, `boot.ts`. | Only `app.ts` imports tabs and sheets |
+| `src/ui/` (top level) | `app.ts` (wiring), `context.ts` (the shared `App` object), `shell.ts` (header, nav, dialogs), `fit.ts` (rows per page), `pager.ts`, `search-client.ts`, `subset-search.ts` (the box of Saved and Recent: asks the same engine, keeps the list's own order), `theme.ts`, `icons.ts`, `flags.ts`, `html.ts`, `boot.ts`. | Only `app.ts` imports tabs and sheets |
 | `src/styles/` | One CSS file per part of the screen, `NN-part.css`, imported in order by `index.css`. | Tokens from `01-tokens.css` only |
 
 ## How the parts talk
