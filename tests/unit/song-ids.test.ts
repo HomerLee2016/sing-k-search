@@ -95,3 +95,23 @@ describe('moveToCurrentIds', () => {
     expect(moveToCurrentIds({ saved: [], opens: {} }, resolve)).toEqual({ saved: [], opens: {}, changed: false });
   });
 });
+
+describe('songs with the same title and artist', () => {
+  const twins = loadSongs('title,artist,tj,ky,aliases\nSame song,Same Artist,100,,\nSame song,Same Artist,200,50,\nSame song,Same Artist,,300,\n').songs;
+  const again = createIdResolver(twins);
+
+  it('keeps each row with its own id', () => {
+    expect(twins.map((song) => song.id)).toEqual(['TJ000100', 'TJ000200', 'KY000300']);
+    expect(again('TJ000200')).toBe('TJ000200');
+    expect(again('KY000050')).toBe('TJ000200');
+  });
+
+  it('gives an old title + artist save to the first row, always the same one', () => {
+    expect(again(legacySongId('Same song', 'Same Artist'))).toBe('TJ000100');
+  });
+
+  it('saves and counts each twin on its own', () => {
+    const moved = moveToCurrentIds({ saved: ['TJ000100', 'KY000300'], opens: { TJ000200: 2 } }, again);
+    expect(moved).toEqual({ saved: ['TJ000100', 'KY000300'], opens: { TJ000200: 2 }, changed: false });
+  });
+});

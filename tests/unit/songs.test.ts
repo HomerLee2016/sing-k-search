@@ -45,23 +45,28 @@ describe('parseSongs', () => {
       'Twin ky,Y,,200,',
       'Too,many,1,2,a,b',
     );
-    expect(list.songs.map((song) => song.title)).toEqual(['Good']);
+    expect(list.songs.map((song) => song.title)).toEqual(['Good', 'Good']);
     expect(list.errors).toEqual([
       'Line 3: title is empty.',
       'Line 4: artist is empty.',
       'Line 5: needs a tj or ky number.',
       'Line 6: tj "12a" must be digits only (up to 7).',
       'Line 7: ky "12345678" must be digits only (up to 7).',
-      'Line 8: "Good" by One is already on line 2.',
       'Line 9: tj 100 is already used on line 2.',
       'Line 10: ky 200 is already used on line 2.',
       'Line 11: country "b" must be two capital letters, like KR or JP.',
     ]);
   });
 
-  it('treats the same title and artist as a twin regardless of case or width', () => {
+  it('reads the same title and artist twice as two songs when their codes differ', () => {
     expect(legacySongId('Gee', 'SNSD')).toBe(legacySongId('ＧＥＥ', 'snsd'));
-    expect(parse('Gee,SNSD,1,,', 'ＧＥＥ,snsd,2,,').errors).toEqual(['Line 3: "ＧＥＥ" by snsd is already on line 2.']);
+    const list = parse('Gee,SNSD,1,,', 'ＧＥＥ,snsd,2,,', 'Gee,SNSD,,30,');
+    expect(list.errors).toEqual([]);
+    expect(list.songs.map((song) => song.id)).toEqual(['TJ000001', 'TJ000002', 'KY000030']);
+  });
+
+  it('still refuses the same code twice', () => {
+    expect(parse('Gee,SNSD,1,,', 'Gee,SNSD,1,,').errors).toEqual(['Line 3: tj 1 is already used on line 2.']);
   });
 });
 
