@@ -46,4 +46,5 @@ Run in this order after any change (same as CI):
 # Branches and PRs
 
 - One PR per piece of work; list the issues it closes, one `Closes #N` per line.
+- Use a meaningful branch name that says the work, as `type/short-description` (e.g. `fix/clear-search-chip`, `data/tj-20000-countries`, `docs/claude-md-branch-names`). No hash or random suffixes. If the environment fixes the branch name (cloud threads are limited to `claude/project-thread-xxxx`), use it, say so in the PR description, and make the PR title carry the meaning.
 - Before pushing, check against the latest `main` and rebase if behind.
