@@ -71,9 +71,13 @@ export function parseArtists(text: string): ArtistCountries {
   return { countries, errors };
 }
 
-/** Splits a credit such as "A,B", "A & B", "A feat. B" or "A / B" into its artists. A name with no separator gives itself. */
+/** A featured artist written in brackets, `A(Feat. B)`, `A(With B)`, `A(Duet With B)`: the artist inside counts as a member of the credit. */
+const FEATURED_IN_BRACKETS = /\(\s*(?:duet\s+with|feat\.?|ft\.?|with)\s*([^)]*)\)/gi;
+
+/** Splits a credit such as "A,B", "A & B", "A feat. B", "A(Feat. B)" or "A / B" into its artists. A name with no separator gives itself. */
 export function artistMembers(artist: string): string[] {
   return artist
+    .replace(FEATURED_IN_BRACKETS, ',$1')
     .split(/\s*(?:[,，、;/&]|\s(?:feat\.?|ft\.?|with|x)\s)\s*/i)
     .map((name) => name.trim())
     .filter(Boolean);

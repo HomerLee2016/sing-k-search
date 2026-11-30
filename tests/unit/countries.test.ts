@@ -50,6 +50,9 @@ describe('credits with several artists', () => {
     expect(artistMembers('A & B / C')).toEqual(['A', 'B', 'C']);
     expect(artistMembers('A feat. B')).toEqual(['A', 'B']);
     expect(artistMembers('A x B')).toEqual(['A', 'B']);
+    expect(artistMembers('A(Feat.B & C)')).toEqual(['A', 'B', 'C']);
+    expect(artistMembers('A (Duet With B)')).toEqual(['A', 'B']);
+    expect(artistMembers('A(With B)')).toEqual(['A', 'B']);
     expect(artistMembers('Solo')).toEqual(['Solo']);
     expect(artistMembers(' , ')).toEqual([]);
   });
@@ -57,6 +60,11 @@ describe('credits with several artists', () => {
     expect(creditCountry('周杰伦,杨瑞代', countries)).toBe('TW');
     expect(creditCountry('IU & 아이유', countries)).toBe('KR');
     expect(creditCountry('周杰伦,陈奕迅', new Map([['周杰伦', 'TW'], ['陈奕迅', 'TW']]))).toBe('TW');
+  });
+  it('finds the main artist of a credit with a featured artist in brackets', () => {
+    expect(creditCountry('IU(Feat.Nobody)', countries)).toBe('KR');
+    expect(creditCountry('Nobody(Feat. 周杰伦)', countries)).toBe('TW');
+    expect(creditCountry('IU(Feat.周杰伦)', countries)).toBe('KR');
   });
   it('keeps the artist\'s own entry first and leaves unknown artists empty', () => {
     expect(creditCountry('周杰伦', countries)).toBe('TW');

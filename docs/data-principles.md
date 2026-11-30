@@ -40,7 +40,7 @@ that is already there.
 
 **Countries (`artists.csv`, `artist,country`)**
 - The country is data, never a guess in the app. A song's own `country` column overrides its artist.
-- A credit with several artists (`A,B`, `A & B`, `A feat. B`): if all known members share a country, use it; if they
+- A credit with several artists (`A,B`, `A & B`, `A feat. B`, `A(Feat. B)`): if all known members share a country, use it; if they
   differ, **KR > JP > HK > TW > CN > Global** (first listed among globals). The code does this (`creditCountry`).
 - Blank = unknown = Global, shown only under All countries. Fill a country only when you are about 90% sure.
 - TJ writes Chinese titles in Simplified, so the script alone cannot tell TW, HK and CN. Use the artist, not the script.
