@@ -43,8 +43,8 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
   const tabs: Record<Route, Tab> = {
     search,
     artists: createArtistsTab(app, content, searcher),
-    top: createTopTab(app),
-    saved: createSavedTab(app, transfer),
+    top: createTopTab(app, searcher),
+    saved: createSavedTab(app, transfer, searcher),
   };
   const tab = () => tabs[app.route()];
   const songSheet = createSongSheet(app, $<HTMLDialogElement>('#song-sheet'));

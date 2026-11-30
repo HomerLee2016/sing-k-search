@@ -102,3 +102,43 @@ test('Saved and Recent have the funnel icon and the country button too, and Rece
   await expect(box).toHaveValue('');
   expect(await titles(page)).toHaveLength(3);
 });
+
+// Saved and Recent search like the Search tab: title and artist, 초성, romanised spellings, kana readings and aliases.
+test('Saved and Recent boxes are as smart as Search (title, artist, 초성, romaji, aliases)', async ({ page }) => {
+  await page.goto('./');
+  const picks = ['Flower', 'Rapids', 'Spring day', 'Z Mystery', 'さくら'];
+  for (const title of picks) {
+    await typeSearch(page, title);
+    await press(row(page, title).getByRole('button', { name: `Save ${title}` }));
+    await press(row(page, title).locator('[data-open]'));
+    await press(songSheet(page).getByRole('button', { name: 'Close' }));
+  }
+  const cases: [string, string[]][] = [
+    ['flow', ['Flower']], // song title
+    ['rapids', ['Rapids']],
+    ['bts', ['Spring day']], // artist
+    ['ㅇㅇㅇ', ['Flower', 'Rapids']], // artist initials (초성)
+    ['ㄲ', ['Flower']], // title initials
+    ['aiyu', ['Flower', 'Rapids']], // romanised artist
+    ['sakura', ['さくら']], // kana reading
+    ['bangtan boys', ['Spring day']], // an alias of the artist (BTS)
+    ['방탄소년단', ['Spring day']],
+    ['언노운밴드', ['Flower', 'Rapids', 'Z Mystery']], // an alias of Unknown Band, which lists 아이유 as related (as in Search)
+  ];
+  for (const [tab, label] of [[/Saved/, 'Search saved songs'], ['Recent', 'Search recent songs']] as const) {
+    await press(page.getByRole('link', { name: tab }));
+    const box = page.getByRole('searchbox', { name: label });
+    await expect(box).toBeVisible();
+    for (const [text, want] of cases) {
+      await box.fill(text);
+      await expect.poll(async () => (await titles(page)).sort(), { message: `${label}: ${text}` }).toEqual([...want].sort());
+    }
+    // A typo, as in Search, and a query nothing saved matches.
+    await box.fill('flowr');
+    await expect.poll(() => titles(page), { message: 'typo' }).toEqual(['Flower']);
+    await box.fill('zzzzzz');
+    await expect(page.locator('[data-saved-no-match], [data-top-no-match]')).toBeVisible();
+    await box.fill('');
+    await expect.poll(async () => (await titles(page)).length).toBe(picks.length);
+  }
+});
