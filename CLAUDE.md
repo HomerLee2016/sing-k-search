@@ -3,6 +3,16 @@
 - Start every answer with a short TLDR in point form that directly answers the question.
 - Mark anything that needs Homer's input with **Needs your input:**, in a short list at the top.
 
+# Docs and lessons learnt
+
+For every thread and PR, check the work against the docs so lessons are kept.
+
+- Before starting, read the relevant docs: `docs/data-principles.md`, `docs/architecture.md`, `docs/uiux.md`, this file.
+- Put each lesson in the matching doc: data rules and gotchas -> `docs/data-principles.md`; UI decisions -> `docs/uiux.md`; structure -> `docs/architecture.md`; working rules -> this file.
+- Before calling a PR ready, ask: is there a new rule, bug cause, data gotcha, owner decision or mistake to avoid? Update the doc in the SAME PR.
+- Say in the PR description which doc was updated, or that there is nothing to add.
+- If the work contradicts a doc, follow the doc, or update the doc and tell Homer.
+
 # Project at a glance
 
 - Static, mobile-first TypeScript app to look up Korean karaoke (TJ / KY) song numbers. Vite, no framework, no server.
