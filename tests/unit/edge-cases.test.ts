@@ -25,7 +25,7 @@ describe('csv edge cases', () => {
     expect(parseCsvLine('  "  a  " , b ', 1)).toEqual(['a', 'b']);
   });
   it('reads a file that is only comments or only blank lines', () => {
-    expect(parseCsv('# a\n#b\n\n').rows).toEqual([]);
+    expect(parseCsv('# a\n# b\n\n').rows).toEqual([]);
     expect(parseCsv('').rows).toEqual([]);
   });
 });

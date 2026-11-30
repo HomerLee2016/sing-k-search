@@ -140,7 +140,7 @@ export function loadSongs(text: string): SongList {
     for (const raw of text.replace(/^\uFEFF/, '').split('\n')) {
       const line = raw.trim();
       if (line === '') continue;
-      if (line.startsWith('#')) {
+      if (/^#(\s|$)/.test(line)) {
         const comment = line.slice(1).trim();
         if (!notice && /^notice:/i.test(comment)) notice = comment.replace(/^notice:/i, '').trim();
         continue;

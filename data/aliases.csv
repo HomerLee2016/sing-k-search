@@ -3,7 +3,7 @@
 #   Searching any one of them also finds songs under all the others.
 # related (optional): members, units or sub-artists, split by ;. Searching the group also finds them. The other way round does not
 #   (searching a member does not list the whole group), and they rank below the group's own songs.
-# Spaces, capitals and punctuation do not matter. A name can be on one line only (the test `data/aliases.csv has no mistakes` checks).
+# Spaces, capitals and punctuation do not matter. Two artists may share a name (plain Lisa): aliases are search hints, not keys.
 names,related
 비스트;B2ST;BEAST;Highlight;하이라이트,윤두준;양요섭;이기광;용준형;손동운
 에일리;Ailee;Ailee Lee
@@ -191,7 +191,7 @@ G.E.M.邓紫棋;邓紫棋;鄧紫棋;G.E.M.;GEM;Gloria Tang;Tang Tsz Kei
 齐秦;齊秦;Qi Qin
 王杰;Dave Wong
 郑智化;鄭智化;Cheng Zhihua
-范晓萱;范曉萱;Kary Ng;Fan Xiaoxuan;Christine Fan
+范晓萱;范曉萱;Fan Xiaoxuan;Christine Fan
 王心凌;Cyndi Wang
 杨丞琳;楊丞琳;Rainie Yang
 吴克群;吳克群;Kenji Wu
@@ -199,7 +199,7 @@ G.E.M.邓紫棋;邓紫棋;鄧紫棋;G.E.M.;GEM;Gloria Tang;Tang Tsz Kei
 伍佰;Wu Bai;伍佰 & China Blue;伍佰&China Blue
 庾澄庆;庾澄慶;Harlem Yu
 范玮琪;范瑋琪;Fan Weiqi
-F4;F4飞轮海;飞轮海;飛輪海;Fahrenheit
+飞轮海;飛輪海;Fahrenheit;F4飞轮海
 南拳妈妈;南拳媽媽;Nanquan Mama
 田馥甄;Hebe;Hebe Tien;Tian Fuzhen
 孙燕姿;孫燕姿;Stefanie Sun
@@ -244,7 +244,7 @@ back number;バックナンバー;Backnumber
 Aimer;エメ;エメール
 RADWIMPS;ラッドウィンプス;ラド
 星野源;Hoshino Gen
-LiSA;リサ;Lisa
+LiSA;リサ;Lisa;LiSA (JP)
 ReoNa;レオナ
 藤井風;藤井风;Fujii Kaze
 NiziU;ニジュー;ニジユー

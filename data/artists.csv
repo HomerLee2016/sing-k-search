@@ -1135,7 +1135,7 @@ yama,JP
 五木ひろし,JP
 五木ひろし & マリエ,JP
 五木ひろしと木の実ナナ,JP
-五木ひろし이츠키 히로시,JP
+五木ひろし이츠키 히로시,KR
 井上あずみ,JP
 井上陽水,JP
 今井美樹,JP
@@ -1234,7 +1234,7 @@ yama,JP
 孙悦,CN
 孙楠,CN
 孙淑媚,TW
-孙燕姿,SG
+孙燕姿,TW
 孙耀威,HK
 孟庭苇,TW
 宇多田ヒカル,JP
@@ -1364,7 +1364,7 @@ yama,JP
 松崎しげる,JP
 松田聖子,JP
 林依晨,TW
-林俊杰,SG
+林俊杰,TW
 林子祥,HK
 林宥嘉,TW
 林忆莲,HK
@@ -1380,7 +1380,7 @@ yama,JP
 桑田佳祐,JP
 梁咏琪,HK
 梁朝伟,HK
-梁静茹,MY
+梁静茹,TW
 梅艳芳,HK
 梓みちよ,JP
 梦然,CN
@@ -1514,7 +1514,7 @@ yama,JP
 蓝心湄,TW
 蔡依林,TW
 蔡依琳,TW
-蔡健雅,SG
+蔡健雅,TW
 蔡国庆,CN
 蔡小虎,TW
 蔡幸娟,TW
@@ -1541,7 +1541,7 @@ yama,JP
 许志安,HK
 许慧欣,TW
 许景淳,TW
-许美静,MY
+许美静,HK
 许茹芸,TW
 谢金燕,TW
 谢霆锋,HK
@@ -12523,7 +12523,7 @@ TRIOLIBEL'S,ID
 金志文,CN
 花姐,CN
 白雪,CN
-陈洁仪,SG
+陈洁仪,HK
 Charles Trenet,FR
 Charles Dumont,FR
 MIKA,GB
@@ -14059,8 +14059,6 @@ dori,KR
 JiNNY(真熙),KR
 U(唯),KR
 TULA,KR
-#안녕(Prod.영화처럼),KR
-#안녕,KR
 中島美嘉,JP
 Implanted Kid,KR
 HEDY,KR
@@ -14074,7 +14072,6 @@ Nive,KR
 NieN,KR
 Oscar Dunbar,KR
 SIXC(6 crazy)(Prod. by ZICO),KR
-#안녕(Prod. 더필름),KR
 # Added for TJ 20001~30000: from the script of the artist name and song titles (Hangul = KR, kana = JP), plus 90%-sure knowledge. Spelling variants copy the existing row.
 164(Feat.GUMI),JP
 175R,JP
@@ -14420,7 +14417,7 @@ YeLLOW Generation,JP
 Yuuki Ozaki(From Galileo Galilei),JP
 ZONE,JP
 ZYYG,JP
-[[하마사키 아유미|浜崎あゆみ]],JP
+[[하마사키 아유미|浜崎あゆみ]],KR
 [iksi:d],JP
 abingdon boys school,JP
 access,JP
@@ -15252,3 +15249,1866 @@ SIMON&GARFUNKEL,US
 TLC,US
 Slander (Feat. Dylan Matthew),ZZ
 Stevie B.,ZZ
+# Inferred from song titles: kana = JP, Hangul = KR (artist had no country).
+"""카이스트""출연진",KR
+'카이스트'출연진,KR
+(Feat.폴킴(Paul Kim),KR
+0-24,KR
+1004,KR
+116년차이,KR
+1730,KR
+1999년,KR
+5월,KR
+?,KR
+ANTHEM(앤썸),KR
+AS ONE,KR
+"Ayase,R-指定",JP
+BANK,KR
+BB,KR
+BB(비비),KR
+BUCK,KR
+Brown eyes,KR
+CHAKRA(샤크라),KR
+CLICK-B,KR
+CLON,KR
+COOKI(쿠키),KR
+CRYING NUT,KR
+DAOKO X 米津玄師,JP
+DECO*27(Feat.GUMI),JP
+Dave Koz(Feat.호란),KR
+ECO,KR
+Feat.GIST(윤현선),KR
+"Fling Posse,摩天狼",JP
+GIGS,KR
+HONEY FAMILY,KR
+HYNN(박혜원)(With NILE(나일)),KR
+HoneyWorks(Feat.GUMI),JP
+"HoneyWorks(Feat.GUMI,初音ミク)",JP
+HoneyWorks(Feat.初音ミク),JP
+"HoneyWorks(Feat.鏡音リン,鏡音レン)",JP
+HoneyWorks(Feat.雨宮天),JP
+"I2I,김민정",KR
+INDIGO(인디고),KR
+INEAR(Feat.전상근),KR
+ISLAND(아일랜드),KR
+JAM Project(Feat. 福山芳樹),JP
+JAM Project(Feat.male 影山ヒロノブ 外),JP
+JAM Project(Feat.奥井雅美),JP
+JAM Project(Feat.遠藤正明),JP
+JG하모니(Feat.이나라),KR
+JIGGY DOGG(Feat.지현),KR
+JUJU 클럽,KR
+"Jo☆STARS~TOMMY,Coda,JIN~",JP
+Jump(점프),KR
+Junky(Feat.鏡音リン),JP
+K2,KR
+KOLA,KR
+King & Prince,JP
+Kristen Bell,KR
+"M1NU,래원(Layone),베이니플,빅나티(서동현)(Prod.Grene Man)",KR
+MARETU(Feat.初音ミク),JP
+MBC합창단,KR
+MC Sniper(Feat.김신의(몽니)),KR
+MC몽(Feat.HYNN(박혜원)),KR
+MC몽(Feat.MOON),KR
+MC몽(Feat.박봄),KR
+MC몽(Feat.수란),KR
+MC몽(Feat.양다일),KR
+"MC몽(Feat.쿠기,Jiselle)",KR
+MOLLY,KR
+MOON CHILD,KR
+MR.2,KR
+MUTANT,KR
+"May'n, 中島愛",JP
+NEON,KR
+NOVASONIC,KR
+OAT'S,KR
+Orangestar(Feat.IA),JP
+"PATEKO,Kid Wine",KR
+"PK헤만,도로시",KR
+RED+,KR
+REF,KR
+Ravi(라비)(VIXX),KR
+S.O.S,KR
+SCREAM,KR
+SI WHOO(시후),KR
+SKY(스카이),KR
+STYLE(라니아),KR
+SUE,KR
+SUN&LUNAR,JP
+San E(Feat.MC그리),KR
+"Sik-K,쿠기(Prod.GXXD)",KR
+"T.M.Revolution,水樹奈々",JP
+TAMMY(태미),KR
+THE S,KR
+THEME,KR
+"TOIL,Kid Wine",KR
+TOY,KR
+"The One,김연지",KR
+U-TWO,KR
+UNTITLE,KR
+UPTOWN,KR
+US(어스),KR
+VOLK(볼크),KR
+"Verbal Jint,산체스(팬텀)(Feat.LE)",KR
+"Verbal Jint,산체스(팬텀)(Feat.범키)",KR
+WHITE,KR
+Wowaka(Feat.初音ミク),JP
+"Wowaka(Feat.初音ミク,巡音ルカ)",JP
+X-TEEN,KR
+YB,KR
+can/goo,JP
+kemu(Feat.GUMI),JP
+"kemu(Feat.GUMI,鏡音リン)",JP
+milet & Aimer & 幾田りら(produced by Vaundy),JP
+"millennium parade,椎名林檎",JP
+n-buna(Feat.初音ミク),JP
+"pH-1(Feat.안병웅,오왼오바도즈)",KR
+じん(Feat.IA),JP
+じん(Feat.メイリア from GARNiDELiA),JP
+じん(Feat.初音ミク),JP
+"じん(Feat.初音ミク,IA)",JP
+じん(自然の敵P)(Feat.IA),JP
+じん(自然の敵P)(Feat.初音ミク),JP
+まふまふ(Feat.初音ミク),JP
+"まふまふ(Feat.鏡音リン,鏡音レン)",JP
+まふまふ(Feat.鏡音レン),JP
+"みきとP(Feat.GUMI,鏡音リン)",JP
+みきとP(Feat.初音ミク),JP
+みきとP(Feat.鏡音リン),JP
+ジョン カンテ,JP
+"トワ・エ・モワ,越路吹雪",JP
+ナユタン星人(Feat.初音ミク),JP
+"モーニング娘。,おとめ組",JP
+"モーニング娘。,さくら組",JP
+"五木ひろし,天童よしみ",JP
+"井上あずみ,杉並児童合唱団",JP
+"佐藤利奈,井上麻里奈,茅原実里",JP
+"佳山明生,貴美",JP
+"加山雄三,谷村新司",JP
+"北島三郎,中村美津子",JP
+"堀内孝雄,桂銀淑",JP
+"増位山太志郎,日野美歌",JP
+大能人,JP
+安室奈美恵 with スーパーモンキーズ,JP
+"宮野真守,水樹奈々",JP
+"小川知子,谷村新司",JP
+"小林幸子,北大路欣也",JP
+"小林幸子,美樹克彦",JP
+"平尾昌晃,畑中葉子",JP
+"平野綾,茅原実里,後藤邑子",JP
+"忌野清志郎,井上陽水",JP
+"早見沙織,東山奈央",JP
+林原めぐみ，奥井雅美,JP
+"椎名林檎,椎名純平",JP
+"渡哲也,いしだあゆみ",JP
+"石原裕次郎,八代亜紀",JP
+"石原裕次郎,牧村旬子",JP
+"神田沙也加,松たか子",JP
+"神田沙也加,津田英佑",JP
+"神田沙也加,稲葉菜月,諸星すみれ",JP
+"花澤香菜,前野智昭,小野大輔,井上喜久子",JP
+"蒼井翔太,武内駿輔",JP
+"藤山一郎,奈良光枝",JP
+遠藤正明 & 影山ヒロノブ,JP
+"都はるみ,五木ひろし",JP
+"鈴木聖美,鈴木雅之",JP
+鈴木雅之(Feat.伊原六花),JP
+"青木カレン,ハセガワダイスケ",JP
+"高橋真梨子,玉置浩二",JP
+가비엔제이(Feat.힙잡),KR
+가이스,KR
+강,KR
+강성범(수다맨),KR
+"강예슬,하유비",KR
+"강인원,김현식,권인하",KR
+강태석,KR
+"강현준,양홍원(Young B),윤훼이,저스디스",KR
+개구장이,KR
+경기민요,KR
+고애원,KR
+고요태,KR
+고준영,KR
+고지아,KR
+"공기남(Feat.1ho,Chan)",KR
+공기남(Feat.백선),KR
+"구준엽, 엄정화, 홍경민",KR
+구하라 (Feat. 기리보이),KR
+권순일(With 김민석),KR
+권진영,KR
+규리,KR
+그래미-T,KR
+"그레이(Feat.Dok2,크러쉬)",KR
+그레이(Feat.MOON),KR
+그레이(Feat.로꼬),KR
+"그레이(Feat.자이언티,크루셜스타)",KR
+그레이(Gray),KR
+"그루비룸,릴러말즈",KR
+글렘,KR
+금지,KR
+기리보이(Feat.빅나티(서동현)),KR
+"기리보이(Feat.영비,윤훼이,강현준,한요한,저스디스,스윙스)",KR
+기리보이(Feat.윤훼이),KR
+"기리보이(Feat.윤훼이, Jhnovr,저스디스)",KR
+기리보이(Feat.재키와이),KR
+기리보이(Feat.프롬),KR
+"기리보이,수퍼비(Prod. By 기리보이)",KR
+"기리보이,오르내림(OLNL),최엘비,김승민",KR
+길미(Feat.리사),KR
+"김나영,양다일",KR
+"김남주,육성재",KR
+김동우,KR
+"김동이,지연이",KR
+김무스,KR
+"김민우, SHAICE",KR
+"김민종, 손지창",KR
+김선경,KR
+김선영,KR
+김승기.이미키,KR
+김승우,KR
+김연실,KR
+김연우.강유진,KR
+"김영국,이치환",KR
+김영군,KR
+김영문,KR
+김영숙,KR
+김요만,KR
+"김원준, 나현희",KR
+김월녀,KR
+김유정,KR
+김윤아(Feat.올티),KR
+김은정,KR
+"김재성,안혜경",KR
+김정수와 급행열차,KR
+김정욱,KR
+"김종서, 이덕진, 신성",KR
+"김준규,주현미",KR
+김창남,KR
+김창환,KR
+"김태희,신채연",KR
+김현정(Feat.외계인),KR
+김현철(Feat.박원),KR
+김홍주,KR
+김효은(Feat.릴러말즈),KR
+나우탄,KR
+나즈카,KR
+나플라(Feat.후디),KR
+"나현히,김현범",KR
+남기오,KR
+남명수,KR
+내 노래에 날개가 있다면,KR
+내일은늦으리,KR
+노땐스,KR
+노사연(With 김종환),KR
+노지훈(Feat.쇼리),KR
+노찾사,KR
+뉴리안,KR
+니나(NINA),KR
+니엘(Feat.주니엘),KR
+다이나믹 듀오(Feat.페노메코),KR
+다크루&리오케이코아,KR
+더 클래식,KR
+"더 필름,정동원",KR
+더붐,KR
+더블루,KR
+더원,KR
+더콰이엇(The Quiett),KR
+데믹스,KR
+"도끼(Feat.빈지노,The Quiett)",KR
+"도끼,마이크로닷",KR
+독촉가,KR
+두리두리자매,KR
+드라마 합창곡,KR
+들고양이,KR
+디베이스,KR
+디에이드(Feat.적재),KR
+디지털마스타,KR
+딕펑스(Feat.마이크로닷),KR
+딘딘(Feat.린),KR
+뚜이에무아,KR
+라수빈,KR
+라애심,KR
+락왕극단,KR
+랩젠(Feat.은희),KR
+량현향하,KR
+로얄제리,KR
+"로이킴,배다해",KR
+"류시원,엄정화",KR
+류정석,KR
+리경숙,KR
+리미트(Limit),KR
+리쌍 (Feat.미우),KR
+린(With 죠지),KR
+"마마무,에스나",KR
+마미손(Feat.유진박),KR
+마요네즈,KR
+만화,KR
+만화영화(박상민),KR
+"만화영화(홍종명,TULA)",KR
+만화영화주제곡,KR
+만화주제곡,KR
+매드클라운(Feat.Jerry.K),KR
+"매드클라운(Feat.화나,오지은)",KR
+명국호스,KR
+"모트,용주",KR
+몽키헤드,KR
+무드,KR
+미국민요,KR
+미스터걸,KR
+민요,KR
+민지희,KR
+"민해경,강인원",KR
+"민해경,김현준",KR
+민현준,KR
+"바이브,4MEN,벤(Ben),임세준,미(MIIII)",KR
+박경(블락비)(Feat.제이레빗),KR
+박경수,KR
+박노섭,KR
+박동환,KR
+"박명수,소찬휘",KR
+박미,KR
+박봄(Feat.치타),KR
+"박봄,산다라박",KR
+박선규,KR
+박승건,KR
+"박은태,옥주현",KR
+박일우,KR
+박재범(Feat.Ugly Duck),KR
+박정훈&박준하&김민우,KR
+박지란,KR
+박지민,KR
+"박지윤,이장원,박혜나,정상윤,Cast Of Frozen2",KR
+"박진영(Feat.이진아,지존)",KR
+박진영(Feat.제시),KR
+"박혜나,조영경",KR
+배치기(Feat.솔지(EXID)),KR
+배치기(Feat.펀치),KR
+백지영(With 송유빈),KR
+"백청강(Feat.김성수,Faith Rookies)",KR
+백호빈,KR
+뱃사공(Feat.YDG)(Prod.iDeal),KR
+뱃사공(Feat.제이통),KR
+뱅크(BANK),KR
+벅(BUCK),KR
+베이빌론(Feat.수지)(Prod.아르마딜로),KR
+베이식(Feat.거미),KR
+별셋,KR
+"보이비,개코,최자,지구인,그레이,크러쉬,원슈타인,마미손,지올팍,샘김",KR
+복음송,KR
+북한가요,KR
+브라더수(Feat.기리보이),KR
+브라더수(Feat.러비),KR
+블락비(박경 Solo)(With 조현아),KR
+블랙넛(Feat.175.211.*.*),KR
+블랙넛(Feat.제시),KR
+"블랙넛,한요한,스윙스",KR
+"비,소유",KR
+비와이(Feat.씨잼),KR
+빅나티(서동현)(Feat.기리보이),KR
+"빅나티(서동현)(Feat.버벌진트,빈지노)",KR
+빅나티(서동현)(Feat.쿠기),KR
+빈첸(이병재)(Feat.김하온),KR
+사 라,KR
+사라지고 있어 (Last Scene),KR
+사랑과 평화,KR
+"사야(SAya),재연",KR
+사월과 오월,KR
+사이다,KR
+"서범석,김우형,임혜영,김병희",KR
+서수남과하청일,KR
+서영춘,KR
+서울시스터,KR
+"서은광(비투비), 미유",KR
+서인영(Feat.릴보이),KR
+서인영(Feat.칸토),KR
+서정열,KR
+서정욱,KR
+서희(성인가요),KR
+석찬,KR
+선우윤,KR
+성류빈,KR
+성시,KR
+"성시경, 아이유",KR
+성지훈,KR
+세부엉이,KR
+세부영,KR
+"세븐,김승대",KR
+세상에 남긴 슬픔,KR
+세셈트리오,KR
+소규모아카시아밴드,KR
+소나기,KR
+"소란(Feat.권정열,정수완)",KR
+소유(Feat.적재),KR
+소지섭(Feat.소울다이브)(Prod. DJ Juice),KR
+소화,KR
+손경희,KR
+손정한,KR
+"손지창, 김민종",KR
+손현우,KR
+솔로,KR
+송기욱,KR
+송기현,KR
+"송민도,원방현",KR
+"송민호,지코,팔로알토",KR
+송성훈,KR
+송승호,KR
+"송유빈,김나영",KR
+송은희,KR
+송하예(Feat.수호),KR
+술탄오브더디스코(Feat.뱃사공),KR
+스물 한 살,KR
+스웨덴세탁소(Feat.이민혁),KR
+스카이,KR
+스코틀랜드민요,KR
+스탠딩에그(With Windy),KR
+스탠딩에그(With 고현욱),KR
+스탠딩에그(With 크리스티나러브리),KR
+스텔라장(Feat.폴킴),KR
+스페이스 에이,KR
+스페이스A,KR
+"슬리피,송지은",KR
+시너지,KR
+신계명,KR
+신노미카,KR
+신대철,KR
+신민요,KR
+신민혁,KR
+신보라(Feat.VASCO),KR
+신예찬,KR
+신용,KR
+신윤미,KR
+신윤정,KR
+신윤철,KR
+신촌블르스,KR
+"신현대,백미현",KR
+"써니(소녀시대),옥탑방작업실",KR
+썰물,KR
+씨스타(Feat.매드클라운),KR
+안경현,KR
+안문식,KR
+안성민,KR
+안전밸트,KR
+안정훈,KR
+알이에프(R.ef),KR
+앙리,KR
+애리자,KR
+애즈원,KR
+애창곡,KR
+앤덥(Feat.브라더수),KR
+"앤씨아,HYNN(박혜원)(Narr.SBS",KR
+얌야밍,KR
+"양다일,강민희(Feat.San E)",KR
+"양다일,빈센트블루",KR
+"양희은(Feat.타이미,김규리)",KR
+어니온스,KR
+어쿠루브(Feat.한올),KR
+"어쿠루브(Feat.한올,리와인)",KR
+엄선생,KR
+에메랄드케슬,KR
+에스,KR
+에스디,KR
+에이알티,KR
+에일리(Feat.버벌진트),KR
+에즈원(Feat.이대휘),KR
+에픽하이(Feat.하동균),KR
+엑스,KR
+엑스투,KR
+엔알지,KR
+"엘시(은정),K.Will",KR
+염수현,KR
+영준(Feat.개리),KR
+영턱스,KR
+오반(Feat.이바다),KR
+"오석준, 장필순",KR
+오성아,KR
+오오츠카 아이,KR
+오윤주,KR
+오태호.이승환,KR
+오투포,KR
+옥슨,KR
+올스타밴드,KR
+왁스,KR
+왁스(WAX),KR
+왕성상,KR
+외국,KR
+"용준형,허가윤",KR
+원+원,KR
+원.오.원,KR
+원정수,KR
+웬디(Red Velvet)(With 육지담),KR
+유.그.사,KR
+유빈(Feat.윤미래),KR
+"유세윤(With 해용(알맹),다혜(베스티))",KR
+유승우(Feat.루이),KR
+유지원,KR
+유진아,KR
+"유한별,김진석",KR
+유현국,KR
+유희정,KR
+육성재(Feat.박혜수),KR
+"육지담,샤넌",KR
+"윤건,메이(May),박선주",KR
+윤도현외 3명,KR
+윤명운,KR
+"윤민수,송가인,치타",KR
+"윤민수,치타,백호",KR
+"윤민수,치타,송가인,백호",KR
+"윤비,김승민,윤훼이,도넛맨(Feat.키드밀리,스윙스)(Prod.BOYCOLD)",KR
+"윤사라, 임하영",KR
+윤일상,KR
+윤종신(With 루싸이트 토끼),KR
+윤종신(With 에디킴),KR
+윤진하,KR
+윤하(Feat.두번째달),KR
+윤혜진,KR
+은지원(Feat.제례미),KR
+이경주,KR
+이기찬외다수,KR
+이루(With 주희(8Eight)),KR
+이루펀트(Feat.소유),KR
+이문세(Feat.김광민),KR
+이문세(Feat.나얼),KR
+이바다(Feat.페노메코)(Prod.그루비룸),KR
+"이범룡,한명훈",KR
+이석훈(Feat.소향),KR
+이씨스터즈,KR
+"이연실, 김영균",KR
+이영경,KR
+이영미,KR
+이예선,KR
+이우(Feat.구구단 해빈),KR
+이원민,KR
+이윤선,KR
+이은재,KR
+이익현,KR
+이장우.윤손하,KR
+"이적, 김동률",KR
+이적.김동률,KR
+"이정석,조갑경",KR
+이주호,KR
+이지라이프(Feat.나오미),KR
+이지훈외 다수,KR
+"이진아,박진영",KR
+"이진우(Feat.행주,Webster B)(Prod. by Padi)",KR
+이진주와어린이,KR
+이찬민,KR
+이탈리아 민요,KR
+이티,KR
+이필월,KR
+"이현,박보람",KR
+"이협,황윤성,주창욱,김동윤,김민서,이성준",KR
+"이혜진,주영훈",KR
+"인크레더블,타블로,지누션",KR
+인피니트 H(Feat.산체스(팬텀)),KR
+임도미,KR
+"임슬옹,윤보미",KR
+임재‎승,KR
+"임재범,태연",KR
+임지호,KR
+"임철우,김학래",KR
+입셋노래하나,KR
+잉공위성,KR
+"자메즈,앤덥,송민호(Feat.팔로알토)",KR
+"자이언티,콜드",KR
+작은거인들,KR
+"장나라,성시경",KR
+장동건.구본승,KR
+"장사익,슬기둥",KR
+"장필순, 김현철",KR
+장헤진,KR
+장현승(Feat.기리보이),KR
+"저스디스,키드밀리,양홍원(Young B),스윙스",KR
+전래민요,KR
+"전인권,한상원",KR
+전찬미,KR
+전홍재,KR
+정규련,KR
+정기고(Feat.주헌(몬스타엑스)),KR
+정미경,KR
+"정미애,두리",KR
+정석한,KR
+"정수라,장재현",KR
+"정승환,박진영",KR
+정연옥,KR
+정유석,KR
+정유희,KR
+"정재은,한민",KR
+"정준일,권진아",KR
+정태준,KR
+"정태춘,박은옥",KR
+제갈민과울랄라,KR
+제동헌,KR
+제로,KR
+제시카(Feat.기리보이),KR
+제이엠(JM),KR
+젝키,KR
+젠키,KR
+젤리,KR
+조,KR
+조규찬.조규만.조규천,KR
+조동욱,KR
+"조성모,이지훈",KR
+조영래,KR
+"조원선,윤상",KR
+조유리(아이즈원),KR
+조정원,KR
+"존박,박정현",KR
+"종현,태민(샤이니)",KR
+주니어 리퍼블릭,KR
+"주비(써니힐),거미",KR
+"주비(써니힐),장이정(히스토리)",KR
+"주영(서린동아이들),조권",KR
+"주헌(몬스타엑스), 매드클라운",KR
+줄라이모닝,KR
+지누션(Feat.장한나),KR
+지미,KR
+"지아,이현",KR
+"지조,래원(Layone),리뷰어",KR
+지코(Feat.다운),KR
+"지코(Feat.재키와이,염따)",KR
+"지코,소진(걸스데이)",KR
+진선민,KR
+징검다리2,KR
+차니미니,KR
+찬송가,KR
+창작동요,KR
+채연(Feat.허인창),KR
+"청하,마미손",KR
+"최민수,김태우",KR
+최병훈,KR
+"최엘비,김승민(Feat.죠지)",KR
+최영수,KR
+최영준과 노찾사,KR
+최원석&앤,KR
+쵸코렛,KR
+"추상미, 송시현",KR
+춘부라더쓰,KR
+"치열,리싸",KR
+"치즈,pH-1",KR
+"치타,에일리(Prod. By MC몽)",KR
+칼맨,KR
+캐치티니핑,KR
+캔(CAN),KR
+캔디,KR
+컨츄리코코,KR
+컬트 트리플,KR
+컬트트리플,KR
+컬트틀리플,KR
+"켄(빅스),하니(EXID)",KR
+쿰바,KR
+크러쉬(Feat.DPR LIVE),KR
+크러쉬(Feat.자이언티),KR
+크루셜스타(Feat.jeebanoff),KR
+크림,KR
+클로이,KR
+키스,KR
+키썸(Feat.주영),KR
+"키썸,릴샴,제이스,보라(씨스타),아둥가",KR
+"키썸,창민,이현",KR
+타이거 JK(Feat.윤미래),KR
+타이거 JK(Feat.진실),KR
+타이미(Feat.박수민),KR
+타이미(Feat.수빈(달샤벳)),KR
+탁이준이,KR
+테라,KR
+토미키타,KR
+통크나이,KR
+투에이스,KR
+투엘슨(Feat.에릭남),KR
+투코리안즈,KR
+트로트보이스,KR
+트리퍼즈,KR
+트위폴리오,KR
+"팔로알토(Feat.제네더질라,Sway D,수퍼비)",KR
+패티김.조영남,KR
+패티킴,KR
+펀치넬로(Feat.권정열),KR
+펀치넬로(Feat.백예린)(Prod. by WOOGIE),KR
+"펀치넬로(Feat.페노메코,샘김)(Prod.millic)",KR
+"펀치넬로,도넛맨",KR
+펄시스터지,KR
+펄씨스터즈,KR
+페인트,KR
+포맨,KR
+포지션(Position),KR
+폭풍,KR
+"폴킴,적재(가수)",KR
+"폴킴,헤이즈,픽보이",KR
+퓨즈,KR
+"프라이머리(Feat.김범수,개코)",KR
+프라이머리(Feat.박정현),KR
+"프라이머리(Feat.빈지노,수란)",KR
+프라이머리(Feat.오혁),KR
+프라이머리(Feat.정기고),KR
+"프라이머리(Feat.정인,최자,행주,지구인)",KR
+"프라이머리(Feat.초아,아이언)",KR
+"프라이머리(Feat.팔로알토, 화사(마마무))",KR
+"프라이머리,오혁(Feat.김예림)",KR
+"플라스틱(Feat.션리,다인)",KR
+플라이투더스카이(Fly To The Sky),KR
+"피슈,조승호",KR
+핑  클,KR
+하니비(Honeybee),KR
+"하동균,김필",KR
+"하동균,윤종신",KR
+"하수빈, 선우민",KR
+하영숙,KR
+"한올,리와인",KR
+한요한(Feat.조현아),KR
+한혜진(Feat.후니용이),KR
+"한혜진,기안84(Han Hye Jin,Gian84)",KR
+행사곡,KR
+"허각,정인",KR
+허대운,KR
+허벅,KR
+허병욱,KR
+허준호외 6명,KR
+헤이즈(Feat.크러쉬),KR
+헨리(Feat.로코베리),KR
+현경과영예,KR
+현아(Feat.권정열),KR
+현아(Feat.정일훈(비투비)),KR
+현진영과와와,KR
+"혜은이,최문정",KR
+홍노경,KR
+"홍서범, 조갑경",KR
+"화사(마마무),WOOGIE",KR
+황소'82,KR
+"황소윤,수민(SUMIN)",KR
+황승호세,KR
+황재영,KR
+"황태지(광희,태양,G-DRAGON)",KR
+"효린,지코,팔로알토",KR
+후니훈(Feat.쿤타),KR
+후디(Feat.그레이),KR
+# Known artists (script clue in the name, or well-known acts); added in the Mainland China PR.
+2 Be 3,FR
+2Pac,US
+30 Seconds To Mars,US
+50 Cent,US
+A Fine Frenzy,US
+A-Teens,SE
+AJ Mitchell,US
+ANDY WILLIANS,US
+ASH ISLAND(Feat.블루(BLOO)),KR
+"ASH ISLAND,릴러말즈,제네더질라",KR
+AURORA,NO
+Aaliyah,US
+Accept,DE
+Acid House Kings,SE
+Adele,GB
+Against The Current,US
+Akon,US
+Al Green,US
+Al Jarreau,US
+Alex Clare,GB
+Alida Chelli,IT
+Alison Krauss,US
+Alizee,FR
+All Saints,GB
+All Time Low,US
+All-American Rejects,US
+Alphaville,DE
+Alter Bridge,US
+Amerie,US
+Ami Stewart,US
+Amy Grant,US
+Anastacia,US
+Andra day,US
+Andrew Lloyd Webber,GB
+Andrew Sisters,US
+Angela Bofill,US
+Anita Ward,US
+Annie Lennox,GB
+Aretha Franklin,US
+Arizona Zervas,US
+Armani White,US
+Art Garfunkel,US
+Ashlee Simpson,US
+Ashnikko,GB
+At Vance,DE
+Atc,DE
+Atomic Kitten,GB
+Audio Bullys,GB
+Audioslave,US
+Avantasia,DE
+Avril Lavigne,CA
+B-Witched,IE
+B.J.THOMAS,US
+B.O.B,US
+B2K,US
+BABBY VINTON,US
+BABRRA STREISAND,US
+BAD ENGLISH,GB
+BATTE MIDLER,US
+BAY CITY ROLLERS,GB
+BECK,US
+BENEE,NZ
+BERLIN,US
+BIG MOUNTAIN,US
+BILL HALLEY,US
+BILLY IDOL,GB
+BONE THUGS N HARMONY,US
+BOYS 2 MEN,US
+BOYZ II MAN,US
+BOYZ TO MEN,US
+BOZ SCAGGS,US
+BRITNEY SPERRS,US
+BROERYPESULIMA,ID
+BRUCE SPRINGSTEE,US
+Bad Company,GB
+Badfinger,GB
+Baha Men,BS
+Bambang S,ID
+Barenaked Ladies,CA
+Bastille,GB
+Beastie Boys,US
+Bebe Rexha,US
+Becky G,US
+Beda Kumala,ID
+Bella Poarch,US
+Benny Benassi,IT
+Beverley Craven,GB
+Bic Runga,NZ
+Bill Nighy,GB
+Billy Ocean,GB
+Billy Preston,US
+Billy Squier,US
+Billy ldol,GB
+Bishop Briggs,GB
+Bjork,IS
+Black Eyed Peas,US
+Blackstreet,US
+Blake Shelton,US
+Blink 182,US
+Blu Cantrell,US
+Bob Seger,US
+Bobby Bare,US
+Bobby Brown,US
+Bobby Caldwell,US
+Bobby Goldsboro,US
+Bobby Lewis,US
+Bonnie Tyler,GB
+Bosson,SE
+Boys Like Girls,US
+Boyz 2 Men,US
+Brett Eldredge,US
+Bridgit Mendler,US
+Britt Nicole,US
+Brown Eyes&박정,KR
+Bruno Major,GB
+Buggles,GB
+Bump of Chicken(Feat.初音ミク),JP
+Busted,GB
+Buster Poindexter,US
+C.AGUILERA,US
+CARL PERKINS,US
+CAROLE KING,US
+CHAKRA(사크라),KR
+CHELSIA CHAN,HK
+CHRIS DE BURGH,GB
+CHRISTINA MILIAN,US
+CHUBBY CHECKER,US
+CNBLUE(Feat.휘인(마마무)),KR
+CYNDIE LAUPER,US
+Calum Scott,GB
+Calvin Harris,GB
+Cam'ron,US
+Camel,GB
+Capital Cities,US
+Carla Bruni,FR
+Carrie Underwood,US
+Casey James,US
+Cash Cash,US
+Cassie,US
+Cee Lo Green,US
+Charice,PH
+Charlene,US
+Charlie Wilson,US
+Cheap Trick,US
+Cher Lloyd,GB
+Cheryl Cole,GB
+Childish Gambino,US
+Children Of Bodom,FI
+Chris Cornell,US
+Chris Norman,GB
+Chrisette Michele,US
+Christina Perri,US
+"Christopher,청하",KR
+Chumbawamba,GB
+Châu Khải Phong,VN
+City Boy,GB
+Clay Aiken,US
+CoCo Lee,HK
+Cody Simpson,US
+Colbie Caillat,US
+Collective Soul,US
+Color Me Badd,US
+Commitments,IE
+Compay Segundo,CU
+Connie Talbot,GB
+Conor Maynard,GB
+Conway Twitty,US
+Corrinne May,SG
+Counting Crows,US
+Craig David,GB
+Creed,US
+Culture Beat,DE
+Cutting Crew,GB
+CyCLo(씨클로),KR
+D-12,US
+DARYL HALL,US
+DAUGHTRY,US
+DECO*27(Feat.初音ミク),JP
+DESTINY'S CHILD,US
+DEVO,US
+DIANA ROSE,US
+DJ.DOC,KR
+DOLLY PARTON,US
+DORIS DAY,US
+DURAN DURAN,GB
+Daft Punk,US
+Damien Rice,IE
+Dan Fogelberg,US
+Dan Hill,CA
+Dan Seals,US
+Dan+Shay,US
+Dana Glover,US
+Dana Winner,BE
+Darius,GB
+Darlene Love,US
+Dave Matthews Band,US
+David Archuleta,US
+David Benoit,US
+David Gates,US
+David Pomeranz,US
+DeFranco Family,CA
+Dead Or Alive,GB
+Deana Carter,US
+Death Cab For Cutie,US
+Debbie Gibson,US
+Debbie Reynolds,US
+Debelah Morgan,US
+Demi Lovato,US
+Depeche Mode,GB
+Dev,US
+Diana King,JM
+Diana Ross,US
+Diana Vickers,GB
+Dishwalla,US
+Disturbed,US
+Dixie Chicks,US
+Dnce,US
+Dominic Cooper,GB
+Drifters,US
+Dru Hill,US
+Dschinghis Khan,DE
+"Dua Lipa,블랙핑크",KR
+Duffy,GB
+Duncan James,GB
+Dusty Springfield,GB
+E.L.O,GB
+EDDIE COCHRAN,US
+EDDIE MURPHY,US
+EK(Feat.저스디스),KR
+"ELO,페노메코(Feat.그레이)",KR
+EMILIACONTESA,ID
+ENRIQUE LGLESIAS,ES
+Eagle Eye Cherry,SE
+Echosmith,US
+"Ed Sheeran (Feat. 제시, 선미)",KR
+Eddie Floyd,US
+Eddy Arnold,US
+Eddy Effendi,ID
+Edguy,DE
+Edwin Mccain,US
+El De Barge,US
+Electric Six,US
+Ella Henderson,GB
+Ella Mai,GB
+Ellie Goulding,GB
+Emma Bunton,GB
+Emmy Rossum,US
+Emmylou Harris,US
+Escape Club,GB
+Eurythmics,GB
+Evan Rachel Wood,US
+Evanescence,US
+Expose,US
+FATS DOMINO,US
+FENTYNUR,ID
+FLY TO TNE SKY,KR
+FOUR MEN,KR
+FOUR SEASONS,US
+Falco,AT
+Fantasia,US
+Fantasia Barrino,US
+"Far East Movement,Marshmello(Feat.찬열(EXO),Tinashe)",KR
+Feeder,GB
+Fergie,US
+Fetty Wap,US
+Fifth Harmony,US
+Finch,US
+Finn Askew,GB
+Fiona Apple,US
+Five For Fighting,US
+Florida Georgia Line,US
+Flyleaf,US
+Foo Fighters,US
+Foster The People,US
+Fra Lippo Lippi,NO
+Frankie Vaughan,GB
+Franz Ferdinand,GB
+Freddie Mercury,GB
+Frente!,AU
+Fun.,US
+Future,US
+GERALD JOLING,NL
+GILBERT O' SULLIVAN,IE
+GLEN CAMBELL,US
+GLENN CAMBLE,US
+GOOMBAY DANCE BAND,DE
+GUN N'ROSES,US
+GUN'N'ROSES,US
+Gabrielle,GB
+Gareth Gates,GB
+Garth Brooks,US
+Gavin DeGraw,US
+Gavin James,IE
+Gayle,US
+Gene Kelly,US
+Geri Halliwell,GB
+Gilbert O'Sullivan,IE
+Giorgio Moroder,IT
+Girls Aloud,GB
+Glass Animals,GB
+Glen Hansard,IE
+Glenn Frey,US
+Gloria Gaynor,US
+Gnarls Barkley,US
+Goldfinger,US
+Goo Goo Dolls,US
+Good Charlotte,US
+Gorillaz,GB
+Gracie Abrams,US
+Griff,GB
+H.I.M.,FI
+H.O.T,KR
+HARRY NILSON,US
+HERRY BELAFONTE,US
+HETTYKOESENDANG,ID
+HRVY,GB
+HUEY LEWIS,US
+HammerFall,SE
+Hank Williams,US
+Harry Connick Jr,US
+Hilary Duff,US
+Hoa Vinh,VN
+Hollies,GB
+Honey Drippers,US
+Hoobastank,US
+Hot Chelle Rae,US
+House of Pain,US
+Houston,US
+Hues Corporation,US
+Hugh Grant,GB
+Hugh Grant . Drew Barrymore,GB
+Hunter Hayes,US
+Hương Giang,VN
+IINBERLINA,ID
+Impellitteri,US
+In Flames,SE
+Incubus,US
+India Arie,US
+Irvan Mansyur S,ID
+J.DENVER,US
+J.GEILS BAND,US
+JAMES TAYLOR,US
+JEAN FRANCOIS MAURICE,FR
+JEFFERSON STARSHIP,US
+JERRY LEE LEWIS,US
+JESUS JONES,GB
+JIM CROCE,US
+JOANNE(조앤),KR
+JOE COCKER,GB
+JOHN COUGAR,US
+JOHN COUGAR MELLENCAMP,US
+JOY ENRIQUEZ,US
+JP Saxe,US
+JULIET ROBERTS,GB
+Ja Rule,US
+Jack Johnson,US
+Jack Wagner,US
+Jackie Deshannon,US
+Jackson 5,US
+Jake Bugg,GB
+Jake Miller,US
+Jake Owen,US
+Jamelia,GB
+James Blunt,GB
+James Brown,US
+James Ingram,US
+James Smith,GB
+Jamie Foxx,US
+Jamiroquai,GB
+Janie Fricke,US
+Jason Derulo,US
+Jason Donovan,AU
+Jason Mraz,US
+Jaykii,VN
+Jaykii - Sara,VN
+Jennifer Hudson,US
+Jennifer Love Hewitt,US
+Jennifer Paige,US
+Jeremy Zucker,US
+Jerry Bock,US
+Jesse McCartney,US
+Jessica Andrews,US
+Jet,AU
+Jigsaw,GB
+Jim Brickman,US
+Jimi Hendrix,US
+Jimmy Cliff,JM
+Jimmy Osmond,US
+Jo Stafford,US
+JoJo,US
+Joanna Wang,TW
+Jodi Benson,US
+Joey Mclntyre,US
+John Farnham,AU
+Johnny Cash,US
+Johnny Gill,US
+Johnny Hates Jazz,GB
+Johnny Horton,US
+Jon Secada,US
+Jonathan Groff,US
+Jonathan Rhys Meyers,IE
+Joni Mitchell,CA
+Jordin Sparks,US
+Joss Stone,GB
+Judy Garland,US
+Juice WRLD,US
+Julia Michaels,US
+KAHITNA,ID
+KAJAGOOGOO,GB
+KIM CARNES,US
+KING CRIMSON,GB
+KINKS,GB
+KLYMAXX,US
+KT Tunstall,GB
+KYLIE MINOGUE,AU
+Kalapana,US
+Kamelot,US
+Kandi,US
+Karmin,US
+Karyn White,US
+Kasabian,GB
+Kate Bush,GB
+Kate Shindle,US
+Kavana,GB
+Ke$ha,US
+Keane,GB
+Keira Knightley,GB
+Keith Urban,AU
+Kelis,US
+Kelly Rowland,US
+Kenny Rankin,US
+Kent,SE
+Keyshia Cole,US
+Kiiara,US
+Kiki Dee,GB
+Kings Of Leon,US
+Kingston Trio,US
+Kodak Black,US
+Kodaline,IE
+Kris Allen,US
+Kris Kross,US
+LED ZEPPLINE,GB
+LEOWALDY,ID
+LIPPS INC,US
+LL Cool J,US
+LMFAO,US
+La Roux,GB
+Lady Antebellum,US
+Latto,US
+Laura Fygi,NL
+Lauryn Hill,US
+Ledisi,US
+"Leellamarz,TOIL(릴러말즈,토일)",KR
+Leif Garrett,US
+Leona Lewis,GB
+Leslie Cheung,HK
+Lighthouse Family,GB
+Lil Dicky,US
+Lil Mosey,US
+Lil Pump,US
+Lil Wayne,US
+Lim Kim,KR
+Limahl,GB
+Linda Eder,US
+Lindsay Lohan,US
+Lisa Ono,JP
+Lola Young,GB
+Lorde,NZ
+Loren Allred,US
+Lostprophets,GB
+Lou Bega,DE
+Loverboy,US
+Luciano Pavarotti,IT
+Ludacris,US
+Luke Bryan,US
+Lupe Fiasco,US
+Luther Vandross,US
+Lutricia Mcneal,US
+M.BOLTON,US
+MARIE OSMOND,US
+MARTY BALIN,US
+MC Hammer,US
+MC Sniper(Feat.비도승우),KR
+MELANIE SAFKA,US
+MELOH(Feat.보이비)(Prod.WOOGIE),KR
+MICHEL BOLTON,US
+MICHIAL JACKSON,US
+MIMMIE RIPERTON,US
+MINOGUE KYLIE,AU
+MORRISSEY,GB
+MUCHTARB,ID
+Mae Muller,GB
+Magic!,CA
+Mandy Moore,US
+Manhattan Transfer,US
+Manowar,US
+Marc Anthony,US
+Maren Morris,US
+Marian Hill,US
+Marianne Faithful,GB
+Marie Digby,US
+Mario,US
+Mario Winans,US
+Marmalade,GB
+Martika,US
+Marvin Gaye,US
+Mary Chapin Carpenter,US
+Mary J. Blige,US
+Masked Wolf,AU
+Massive Attack,GB
+Matthew Fisher,GB
+Maureen Mcgovern,US
+Maxwell,US
+McCoys,US
+McFly,GB
+Meat Loaf,US
+Melanie Martinez,US
+Melissa Manchester,US
+Meredith Brooks,US
+Miami Sound Machine,US
+Michael Ball,GB
+Michael Franks,US
+Michael Holm,DE
+Michael Johnson,US
+Michael Martin Murphey,US
+Michael Sembello,US
+Michelle Branch,US
+Miguel,US
+Mike Oldfield,GB
+Mike Posner,US
+Minnie Riperton,US
+Mis-Teeq,GB
+Missy Elliott,US
+Mr. Siro,VN
+Musiq Soulchild,US
+My Chemical Romance,US
+N'SYNC,US
+N.E.R.D.,US
+N.EX.T,KR
+NCT 2021,KR
+"NCT U(Sung by 태일,도영,재현,해찬)",KR
+NEIL SEDACA,US
+NET KING COLE,US
+NEW CHRISTY MINSTRELS,US
+NEW ORDER,GB
+NIGHT RANGER,US
+NSYNC,US
+Naked Eyes,GB
+Nas,US
+Natalie Cole,US
+Natalie Imbruglia,AU
+Natasha Bedingfield,GB
+Natasha Thomas,DK
+Nathan Evans,GB
+Nathan Sykes,GB
+Nelly,US
+Neon Trees,US
+New Edition,US
+New Trolls,IT
+Niall Horan,IE
+Nick Carter,US
+Nick Jonas,US
+Nick Lachey,US
+Nickelback,CA
+Nightwish,FI
+Nikki Yanofsky,CA
+Nine Inch Nails,US
+Nolans,IE
+Noo Phước Thịnh,VN
+OTIS REDDING,US
+OTown,US
+Ocean Colour Scene,GB
+Oleta Adams,US
+Oliver Tree,US
+Olly Murs,GB
+Omi,JM
+Opus,AT
+Our lady peace,CA
+Outkast,US
+P!nk,US
+P.O.D.,US
+PAT BONNE,US
+PATRICK HERNANDEZ,FR
+PATRICK SWAYZE,US
+PLACIDO DOMINGO,ES
+POTRET,ID
+Panic! At The Disco,US
+Papa Roach,US
+Paper Lace,GB
+Paramore,US
+Paris Hilton,US
+Passenger,GB
+Patti Austin,US
+Peabo Bryson,US
+Peach Tree Rascals,US
+Pet Shop Boys,GB
+Peter Gabriel,GB
+Pharrell Williams,US
+Phillip Phillips,US
+Pink Floyd,GB
+Pink Martini,US
+Pink Sweat$,US
+Pitbull,US
+Pixie Lott,GB
+Pixies,US
+Placebo,GB
+Plumb,US
+Pointer Sisters,US
+Poison,US
+Polo G,US
+Pop Smoke,US
+Portugal. The Man,US
+Presidents of the United States of America,US
+Puddle of mudd,US
+Pussycat Dolls,US
+Quincy Jones,US
+R Sound Design(Feat.初音ミク),JP
+R1SE,CN
+RAGE AGAINST THE MACHINE,US
+RANDY VAN WARMER,US
+RATT,US
+REO Speedwagon,US
+RICHID VALENS,US
+RICK JAMES,US
+RICK SPRINGFIELD,AU
+ROLLING STONE,GB
+RONETTER,US
+RORY BLOCK,US
+ROSEMARY CLOONEY,US
+ROXY MUSIC,GB
+Rachel Platten,US
+Rae Sremmurd,US
+Raiders,US
+Rainbow,GB
+Rammstein,DE
+Randy Edelman,US
+Ray Conniff,US
+Ray Parker Jr.,US
+Red Hot Chili Peppers,US
+Redfoo,US
+Rene Froger,NL
+Rex Smith,US
+Rich Brian,ID
+Rick Price,AU
+Rick Ross,US
+Rickie Lee Jones,US
+Rihanna,BB
+Rita Ora,GB
+Rixton,GB
+Rob Halford,GB
+Rob Thomas,US
+Robert Plant,GB
+Robin Gibb,GB
+Robin Thicke,US
+Robyn,SE
+Roddy Ricch,US
+Ronan Keating,IE
+Ronettes,US
+Ruben Studdard,US
+S Club 7,GB
+SAINt JHN,US
+SAM BROWN,GB
+SMASH MOUTH,US
+SPENDAU BALLET,GB
+SR-71,US
+STEIVE WONDER,US
+STEVE WONDER,US
+STRATOVARUS,FI
+STRAY CATS,US
+SUPREMES,US
+SUZI QUATRO,US
+Saliva,US
+Samantha Barks,GB
+San E(Feat.백예린),KR
+San E(Feat.정인),KR
+Seal,GB
+Sean Kingston,US
+Sebastian Yatra,CO
+Selena,US
+Serebro,RU
+Sergio Mendes,BR
+Shaggy,US
+Shaun Cassidy,US
+Shayne Ward,GB
+Sheryl Crow,US
+Shontelle,BB
+Sia,AU
+Silento,US
+Simple Plan,CA
+Simply Red,GB
+Sinead O'Connor,IE
+Sisqo,US
+Sixpence None The Richer,US
+Skye Sweetnam,CA
+Slipknot,US
+Smokey Robinson,US
+Snoop Dogg,US
+Snow Patrol,GB
+Solomon Burke,US
+Sonata Arctica,FI
+Soobin Hoàng Sơn,VN
+Soulja Boy,US
+Spagna,IT
+Spandau Ballet,GB
+Spin Doctors,US
+Stacie Orrico,US
+Starland Vocal Band,US
+Starsailor,GB
+Starship,US
+Steely Dan,US
+Stefflon Don,GB
+Stephanie Mills,US
+Stephanie Poetri,ID
+Stephen Collins Foster,US
+Stephen Sanchez,US
+Stephen Speaks,US
+Steve Lacy,US
+Stone Temple Pilots,US
+Styx,US
+Sue Thompson,US
+Sugababes,GB
+Sugar Ray,US
+Sum 41,CA
+Surfaces,US
+Susan Boyle,GB
+Suzanne Vega,US
+Swing Out Sister,GB
+Switchfoot,US
+Symphony X,US
+System of a down,US
+T-Square,JP
+T.I.,US
+T.Rex,GB
+THE ANIMALS,GB
+THE ASSOCIATION,US
+THE BROTHERS FOUR,US
+THE CRANBERERRIES,IE
+THE DOOLEYS,GB
+THE EVERLY BROTHERS,US
+THE FOUR TOPS,US
+THE KINGSTON TRIO,US
+THE LETTERMEN,US
+THE SEARCHERS,GB
+THE SWINGINGJ BLUE JEANS,GB
+TITIEK,ID
+TITIEKSANDHORA,ID
+TITOSUMARSONO,ID
+TONEY BANNETT,US
+TOTOARIO,ID
+"TUBE,シンスンフン",JP
+Taio Cruz,US
+Tal Bachman,CA
+Talking Heads,US
+Tamia,CA
+Temptations,US
+Tenacious D,US
+Terry Jacks,CA
+Tevin Campbell,US
+The Band Perry,US
+The Beatles,GB
+The Black Crowes,US
+The Calling,US
+The Cardigans,GB
+The Carpenters,US
+The Cascades,US
+The Culture Club,GB
+The Foundations,GB
+The Fray,US
+The Guess Who,CA
+The Jets,US
+The Killers,US
+The Kooks,GB
+The Lightning Seeds,GB
+The Lonely Island,US
+The Lumineers,US
+The Nolans,IE
+The Outfield,GB
+The Rasmus,FI
+The Red Jumpsuit Apparatus,US
+The Rembrandts,US
+The Script,IE
+The Strokes,US
+The Swinging Blue Jeans,GB
+The Ting Tings,GB
+The Union Underground,US
+The Used,US
+The Vapors,GB
+The Verve,GB
+The Wanted,GB
+Third Eye Blind,US
+Tiago Iorc,BR
+Tiffany,US
+Tim McGraw,US
+Timbaland,US
+Timi Yuro,US
+Timmy Thomas,US
+Tina Arena,AU
+Titiek Puspa,ID
+Tokio Hotel,DE
+Tom Grennan,GB
+Tommy Bolin,US
+Tommy Roe,US
+Tones And I,AU
+Train,US
+Travie McCoy,US
+Travis,GB
+Travis Scott,US
+Trevor Daniel,US
+Trey Songz,US
+Trisha Yearwood,US
+Trịnh Đình Quang,VN
+Turtles,US
+Tyga,US
+UB40,GB
+UDINJACKTA,ID
+UFO,GB
+UMI,US
+UPSAHL,US
+USA FOR AFRICA,US
+Ugly Kid Joe,US
+Uriah Heep,GB
+Usher,US
+Vanessa Carlton,US
+Vanilla Fudge,US
+Velvet Revolver,US
+"Verbal Jint(Feat.강민경,산체스)",KR
+Vesta Williams,US
+WHITESNAKE,GB
+WOODZ,KR
+Walk The Moon,US
+Walker Hayes,US
+Warrant,US
+Weezer,US
+Wet Wet Wet,GB
+Wild Cherry,US
+Wilson Phillips,US
+Wonder Girls,KR
+Y.G.FAMILY,KR
+YEG(예지),KR
+Yellowcard,US
+Yes,GB
+Ylvis,NO
+Yngwie J.Malmsteen,SE
+Yvonne Elliman,US
+ZZ TOP,US
+blackbear,US
+doa,JP
+offspring,US
+psy,KR
+"salem ilese, 투모로우바이투게더 (Feat. Alan Walker)",KR
+t.A.T.u,RU
+will.i.am,US
+みきとP(Feat.GUMI),JP
+万芳,TW
+严爵,TW
+中国广播艺术团合唱,CN
+二手玫瑰乐队,CN
+何洁,CN
+八三夭乐团,TW
+关之琳,HK
+关喆,CN
+刘家昌,TW
+刘福助,TW
+刘雨昕,CN
+区瑞强,HK
+单依纯,CN
+卢冠廷,HK
+古力娜扎,CN
+古天乐,HK
+叶佳修,TW
+叶瑗菱,TW
+叶蕴仪,HK
+周云蓬,CN
+周林枫,CN
+唐朝,CN
+唐磊,CN
+大张伟,CN
+孟美岐,CN
+尤长靖,CN
+巫启贤 梅艳芳,HK
+希林娜依高,CN
+庄心妍,CN
+张一山,CN
+张信哲 刘嘉玲,HK
+张善为,TW
+张国荣 许冠杰,HK
+张娜拉,KR
+张学友 湯銅如,HK
+张德兰,HK
+张智霖,HK
+张洪量,TW
+张震岳,TW
+徐若萱,TW
+戴佩妮,TW
+戴军,CN
+戴爱玲,TW
+房东的猫,CN
+摩登兄弟刘宇宁,CN
+文夏,TW
+新裤子,CN
+方怡萍,TW
+方瑞娥,TW
+施文彬,TW
+朱孝天,TW
+朴树,CN
+李宗盛,TW
+李恕权,TW
+李昀锐,CN
+李明洋 龙千玉,TW
+杜德伟 苏慧伦,HK
+杨洪基,CN
+杨玉莹,TW
+杨臣刚,CN
+林强,TW
+林心如,TW
+林隆璇,TW
+柯以敏,HK
+梁弘志,TW
+梁文音,TW
+欧得洋,TW
+殷秀梅,CN
+水木年华,CN
+江惠,TW
+汤兰花,TW
+汤灿,CN
+沈以诚,CN
+沈小岑,TW
+洪百慧,TW
+浜崎あゆみ & keiko,JP
+浪花兄弟 周杰伦,TW
+海来阿木,CN
+潘嘉丽,TW
+潘安邦,TW
+王源,CN
+"田中好子,五木ひろし",JP
+秀兰玛雅,TW
+程琳,CN
+简弘亦,TW
+織田裕二 with マキシ・プリースト,JP
+胡瓜,TW
+腾格尔,CN
+艾敬,CN
+花儿乐团,CN
+苏小明,CN
+苏打绿,TW
+萧闳仁,TW
+葛东琪,CN
+蔡振南,TW
+蔡旻佑,TW
+薛凯琪,HK
+许仁杰,TW
+许嵩,CN
+谭晶,CN
+赵咏华,TW
+达明一派,HK
+邓超,CN
+郑伊健,HK
+郭品超,TW
+郭顶,CN
+郭颂,CN
+金佩姗,TW
+金城武,TW
+金素梅,TW
+锺镇涛,HK
+闪亮三姐妹,TW
+阮妍霏,CN
+阿云嘎,CN
+阿信,TW
+阿吉仔,TW
+阿桑,TW
+陈冠希,HK
+陈势安,TW
+陈珊妮,TW
+陈秋霞,HK
+陈美龄,HK
+陈雪凝,CN
+鞠婧祎,CN
+韦礼安,TW
+韩雪,CN
+飞儿乐团,TW
+马健涛,CN
+高以爱 潘玮柏,TW
+高枫,CN
+鹿晗,CN
+黄龄,CN
+黑豹,CN
+강남(Feat.San E),KR
+"강현준,빅나티(서동현)(Feat.릴러말즈)",KR
+경음,KR
+경음악,KR
+글로리아 에스테판,KR
+"김범수,아이비,럼블피쉬,선우,한희준,소정",KR
+"김성규(Feat.타블로,김종완)",KR
+김아토,KR
+"김조한, 명호",KR
+김태우(Feat.박재범),KR
+"나플라,루피,이영지,송민재",KR
+노윤하(Roh Yun Ha),KR
+논스탑,KR
+"다이나믹 듀오(Feat.팔로알토,나플라,첸슬러)",KR
+"도끼(Feat.The Quiett,라도)",KR
+도끼(Feat.자이언티),KR
+디보(Dbo)(Feat.저스디스),KR
+딘딘(Feat.스텔라장),KR
+레드벨벳(Red Velvet),KR
+"로꼬(Feat.그레이,DJ Pumkin)",KR
+"로꼬(Feat.박재범,GRAY)",KR
+리듬파워(Feat.쏠),KR
+릴러말즈(Feat.Hannah),KR
+"릴러말즈,APRO(Feat.페노메코)",KR
+"릴보이,로꼬,박재범",KR
+무,KR
+미료(Feat.가인),KR
+밀릭(Feat.CLUBESKIMO),KR
+"박재범(Feat.로꼬,그레이)",KR
+"박진영(Feat.수퍼비,비비(BIBI))",KR
+백예린(Feat.루피),KR
+베라(VeRa),KR
+베이식(Feat.마마무),KR
+베이식(Feat.바스코),KR
+"베이식,마이크로닷,블랙넛(Feat.San E,Verbal Jint)",KR
+보아(Feat.개코),KR
+보아(Feat.에디킴),KR
+보아(Feat.크러쉬),KR
+"볼빨간사춘기,웬(WH3N)",KR
+브라운 아이드 소울(Feat.쏠),KR
+브랜디(가수),KR
+블랙넛(Feat.천재노창),KR
+"블랙넛,Verbal Jint,San E",KR
+비코즈,KR
+빈지노(Feat.Dbo)(Prod. By PEEJAY),KR
+사람사람,KR
+"사이먼 도미닉(Feat.MOON,우원재,재키와이)",KR
+사이먼 도미닉(Feat.박재범),KR
+사이먼 도미닉(Feat.염따),KR
+"상주나(정준하,윤상)(Feat.효린)",KR
+서태지와 아이들,KR
+"소지섭(Feat.소울다이브,Newday)(Prod. DJ Juice)",KR
+"송민호,지코",KR
+신승훈외 다수,KR
+"신지민,이승협(J.DON)",KR
+"아웃사이더(Feat.2Tak,Tymee,Bewhy,Kuan)",KR
+아이언(Feat.바빌론),KR
+"안병웅,칠린호미,The Quiett(Prod.The Quiett)",KR
+"애즈원,QJ,주석",KR
+양홍원(Young B)(Feat.Osshun gum),KR
+양홍원(Young B)(Feat.저스디스),KR
+어반자카파(Feat.빈지노),KR
+엄정화외 다수,KR
+"에디킴,솔라(마마무)",KR
+에릭남(Feat.Jamie(제이미)),KR
+에릭남(Feat.Marc E. Bassy),KR
+염따(Feat.사이먼 도미닉)(Prod. By UNTITLEDS),KR
+"염따,딥플로우,팔로알토,The Quiett,사이먼 도미닉",KR
+"염따,창모(Feat.Zoorumpug)",KR
+오션,KR
+오왼,KR
+오왼(Owen)(Feat.루피),KR
+우미진,KR
+원타임,KR
+원타임(1TYM),KR
+윤종신(With 빈지노),KR
+은가은(Feat.Kidstep),KR
+은지원(Feat.길미),KR
+이노베이터(Feat.이하이),KR
+이석진,KR
+이태리가곡,KR
+"이현도,스퀘어(Square)",KR
+인재욱,KR
+"일리네어레코즈(Feat.Sean2slow,MC Meta)",KR
+"임영웅,영탁,이찬원,정동원,김호중,장민호,김희재(LimYoungWoong,YoungTak,LeeChanWon,Jeo...)",KR
+임창정&훌리오이글레시아스,KR
+장국영,KR
+장우혁(Feat.베이빌론),KR
+저스디스(Feat.개리),KR
+전진(Feat.에릭),KR
+정기고(Feat.빈지노),KR
+정엽(Feat.유니크노트),KR
+제이(J),KR
+제이워크,KR
+제이위,KR
+조PD(Feat.바다),KR
+조규찬&Brian Mcknight,KR
+"주영(Feat.매드클라운,웨일)",KR
+지코(Feat.Sik-K),KR
+지코(Feat.페노메코),KR
+창모(Feat.청하),KR
+천재노창(Feat.타블로),KR
+"천재노창,스윙스,기리보이,씨잼",KR
+최다비,KR
+카밀라 카베요,KR
+카밀라 카베요 (Feat. Ed Sheeran),KR
+카밀라 카베요 (Feat. Young Thug),KR
+칸소네,KR
+"칸토,AB6IX(에이비식스),강민희,요다영,BDC",KR
+캐롤(Carol),KR
+캡틴퓨쳐,KR
+케이팝,KR
+쿠기(Feat.pH-1),KR
+"크러쉬(Feat.Joyce Wrice,Devin Morrison)",KR
+크러쉬(Feat.딘),KR
+크러쉬(Feat.지코),KR
+클릭비(Click-B),KR
+키썸(Feat.인순이),KR
+"타블로,Joey Bada$$",KR
+티,KR
+"팔로알토(Feat.Los,창모,Owell Mood)",KR
+팔로알토(Feat.바빌론),KR
+팡파레,KR
+"펀치넬로(Feat.행주,비와이)(Prod.비와이)",KR
+"펀치넬로,짱유,ZENE THE ZILLA,맥대디(Prod.millic)]]",KR
+페노메코(Feat.나플라),KR
+페리,KR
+포스트맨(Feat.허타),KR
+프니엘(Feat.빈지노),KR
+"프라이머리(Feat.권진아,랩몬스터)",KR
+"프라이머리,오혁",KR
+"프라이머리,오혁(Feat.개코)",KR
+프랭크 시나트라,KR
+플라이 투 더 스카이,KR
+피제이(With 빈지노),KR
+하니비,KR
+하와이민요,KR
+한희준(With 티파니),KR
+행주(리듬파워)(Feat.개코),KR
+"행주,미연((여자)아이들)",KR
+헤이즈(Feat.콜드),KR
+황소윤(Feat.재키와이),KR
+히든,KR
+히든(Hidden),KR

@@ -36,7 +36,7 @@ Rules:
 
 - The first row must be the header exactly as above.
 - A title or artist with a comma goes in double quotes: `"Hello, Goodbye",Artist,12345,,`
-- Lines starting with `#` are comments.
+- Lines starting with `# ` (hash and a space) are comments. A name that starts with `#`, like `#안녕`, is data.
 - A comment `# notice: your text` shows that text in a small box at the top of the app. Delete the line to hide it.
 - Same title + artist twice, or the same number twice on one machine, is an error.
 
@@ -55,7 +55,7 @@ Leave it empty when you do not know: those songs show under All countries only. 
 
 - `names`: every way people write the same artist. Searching any one finds songs under all of them (also on the Artists tab). Spaces, capitals and punctuation do not matter.
 - `related` (optional): members or units. Searching the group also lists their songs (matched in the artist only, ranked after the group's own songs). Searching a member does not list the group. At least 2 letters each.
-- A name may be on one line only. A mistake fails the test `data/aliases.csv has no mistakes` with its line number.
+- A name may be on several lines (two artists can share an alias such as `Lisa`): aliases are search hints, never keys. A mistake fails the test `data/aliases.csv has no mistakes` with its line number.
 
 If a row is wrong, the unit test `data/songs.csv has no mistakes` fails and names the line, for example `Line 12: tj "3l874" must be digits only (up to 7).`
 

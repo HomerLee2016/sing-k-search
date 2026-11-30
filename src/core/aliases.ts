@@ -17,8 +17,9 @@ export interface AliasGroup {
   related: string[];
 }
 
-/** Normalized name -> its group. */
-export type Aliases = ReadonlyMap<string, AliasGroup>;
+/** Normalized name -> its groups. A name may be in several groups (plain `Lisa` is LiSA and also BLACKPINK's Lisa): aliases are
+ * search hints, not identity keys. */
+export type Aliases = ReadonlyMap<string, readonly AliasGroup[]>;
 
 /** What a search looks for besides the typed words. `names` are searched everywhere, like the typed words, and score the same.
  * `related` are searched in the artist only, and rank below the artist's own songs. */
@@ -38,7 +39,7 @@ function split(field: string | undefined): string[] {
 
 /** Reads data/aliases.csv. Lines with mistakes are left out and described in `errors`, with their line number. */
 export function parseAliases(text: string): ParsedAliases {
-  const aliases = new Map<string, AliasGroup>();
+  const aliases = new Map<string, AliasGroup[]>();
   const errors: string[] = [];
   let file;
   try {
@@ -52,7 +53,6 @@ export function parseAliases(text: string): ParsedAliases {
   if (heading !== expected && heading !== ALIAS_COLUMNS[0]) {
     return { aliases, errors: [`The first row must be the header: ${expected}`] };
   }
-  const seen = new Map<string, number>();
   for (const { line, fields } of rows) {
     if (fields.length > ALIAS_COLUMNS.length) {
       errors.push(`Line ${line}: has ${fields.length} fields, expected at most ${ALIAS_COLUMNS.length}. Split names and related with ; (a semicolon).`);
@@ -66,14 +66,9 @@ export function parseAliases(text: string): ParsedAliases {
     for (const name of related) {
       if (normalize(name).length < MIN_RELATED_LENGTH) errors.push(`Line ${line}: related "${name}" is too short to look for. Use at least ${MIN_RELATED_LENGTH} letters.`);
     }
-    for (const [key, name] of names) {
-      const twin = seen.get(key);
-      if (twin) errors.push(`Line ${line}: "${name}" is already on line ${twin}. A name can be on one line only.`);
-    }
     if (errors.length > before) continue;
-    for (const [key] of names) seen.set(key, line);
     const group = { names: names.map(([, name]) => name), related };
-    for (const [key] of names) aliases.set(key, group);
+    for (const [key] of names) aliases.set(key, [...(aliases.get(key) ?? []), group]);
   }
   return { aliases, errors };
 }
@@ -94,13 +89,14 @@ export function expandQuery(aliases: Aliases | undefined, query: string): Expans
   const wanted = normalize(query);
   const whole = aliases.get(wanted);
   const at = whole ? -1 : words.findIndex((word) => aliases.has(normalize(word)));
-  const group = whole ?? (at >= 0 ? aliases.get(normalize(words[at])) : undefined);
-  if (!group) return undefined;
+  const groups = whole ?? (at >= 0 ? aliases.get(normalize(words[at])) : undefined);
+  if (!groups) return undefined;
   const swap = (name: string): string => (whole ? name : words.map((word, i) => (i === at ? name : word)).join(' '));
   const own = whole ? wanted : normalize(words[at]);
+  const unique = (names: string[]): string[] => [...new Map(names.map((name) => [normalize(name), name])).values()];
   return {
-    names: group.names.filter((name) => normalize(name) !== own).map(swap),
+    names: unique(groups.flatMap((group) => group.names)).filter((name) => normalize(name) !== own).map(swap),
     // A member is looked for on its own, so only a query that is just the alias brings the members.
-    related: whole ? group.related : [],
+    related: whole ? unique(groups.flatMap((group) => group.related)) : [],
   };
 }

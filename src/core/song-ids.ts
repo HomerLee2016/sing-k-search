@@ -15,8 +15,9 @@ function sameArtist(old: string, current: string, aliases: Aliases | undefined):
   const b = normalize(current);
   if (a === b) return true;
   if (a.length >= MIN_PART && b.length >= MIN_PART && (a.includes(b) || b.includes(a))) return true;
-  const group = aliases?.get(a);
-  return group !== undefined && group === aliases?.get(b);
+  const groups = aliases?.get(a);
+  const others = aliases?.get(b);
+  return groups !== undefined && others !== undefined && others.some((group) => groups.includes(group));
 }
 
 /** Turns any id ever stored into the song's current id, or `undefined` when no song matches.

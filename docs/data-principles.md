@@ -39,16 +39,25 @@ that is already there.
 - If the tidy would make a song repeat, keep the old artist.
 
 **Countries (`artists.csv`, `artist,country`)**
+- **How to pick an artist's country (owner's order, 30 Nov).** Use the first step that gives an answer:
+  1. The artist's own row in `artists.csv`.
+  2. The country of some of the artist's songs (a song's own `country` column).
+  3. A hint in the name: kana means JP, Hangul means KR (Hangul in the name wins even for a foreign artist, such as 장국영 or 카밀라 카베요).
+  4. A hint in their song titles: kana means JP, Hangul means KR (60% of titles, see below).
+  If several countries come up (a credit with many artists, or one artist with songs in several countries), the tie-break is
+  **KR > JP > HK > TW > CN > blank**. This is a K-system, so Korea comes first.
 - The country is data, never a guess in the app. A song's own `country` column overrides its artist.
 - A credit with several artists (`A,B`, `A & B`, `A feat. B`, `A(Feat. B)`): if all known members share a country, use it; if they
   differ, **KR > JP > HK > TW > CN > Global** (first listed among globals). The code does this (`creditCountry`).
 - Blank = unknown = Global, shown only under All countries. Fill a country only when you are about 90% sure.
 - TJ writes Chinese titles in Simplified, so the script alone cannot tell TW, HK and CN. Use the artist, not the script.
 - Rows under a comment header in `artists.csv` were inferred from TJ number ranges and may be a few percent wrong.
+- Script clue (owner rule): a name with kana is JP, with Hangul is KR, and with both KR wins (a K-system: KR > JP, same as the credits rank). If an artist is still blank, titles count: JP or KR when at least 60% of their song titles use that script (Latin-only names need 2+ songs). Rows added this way sit under the "Inferred from song titles" header.
 
 **Aliases (`aliases.csv`, `names,related`)**
-- `names`: every spelling of one artist (Hangul, English, old and new names, Traditional/Simplified). A name sits on
-  one line only. `related`: members or units; the group lists their songs, not the other way round.
+- `names`: every spelling of one artist (Hangul, English, old and new names, Traditional/Simplified). `related`: members or units; the group lists their songs, not the other way round.
+- Aliases are search hints, never identity keys. Two artists may share an alias (plain `Lisa` is LiSA and BLACKPINK's Lisa), so
+  never drop or dedupe an alias because another artist has it. Remove an alias only when it is factually wrong (`Kary Ng` is not 范晓萱).
 - Add a line when you meet an artist written two ways. The test checks the file and names the line.
 
 ## 4. How not to duplicate when adding songs
