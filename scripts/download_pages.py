@@ -1,11 +1,15 @@
 """Save the HTML of a list of web pages (e.g. the Namu Wiki TJ / KY song-list pages) so they can be parsed offline.
 
-    python scripts/download_pages.py scripts/urls/namu-tj.txt [--out namu-html] [--mode auto|http|browser]
+    python scripts/download_pages.py scripts/urls/namu-tj.txt [--root namu-html] [--mode auto|http|browser]
                                      [--delay 4] [--retries 3] [--headed] [--limit 10] [--start 1]
 
 urls file: one URL per line; blank lines and lines starting with # are ignored.
-Output: <out>/<name from the URL>/page.html, one folder per URL. A page already saved is skipped, so you can stop and
-start again. The default folder `namu-html/` is in .gitignore: never commit downloaded pages.
+Output: each run has its own timestamped folder, `namu-html/run-YYYYMMDD-HHMMSS/`, holding <name from the URL>/page.html
+(one folder per URL) and progress.csv. `namu-html/` is in .gitignore: never commit downloaded pages.
+
+Continuing: if a run folder from the last 24 hours exists, the script shows its progress and asks whether to continue
+it (Enter or y) or start a new run folder (n). `--resume` / `--new` answer for you (for scripts). Without a terminal and
+without either flag it continues. `--out FOLDER` skips all this and uses exactly that folder.
 
 Re-runnable, in batches: every result is written to <out>/progress.csv (time, status, folder, url), and a page already
 saved is skipped. So run it as often as you like. `--limit 10` saves at most 10 NEW pages and then stops (batch 1, 2, 3
@@ -113,10 +117,43 @@ class Browser:
         self._pw.stop()
 
 
+def find_recent_run(root: Path, hours: int = 24):
+    """The newest run-* folder under root made in the last `hours`, or None."""
+    cutoff = time.time() - hours * 3600
+    runs = sorted((d for d in root.glob("run-*") if d.is_dir() and d.stat().st_mtime >= cutoff),
+                  key=lambda d: d.stat().st_mtime, reverse=True)
+    return runs[0] if runs else None
+
+
+def saved_count(run: Path, urls: list) -> int:
+    return sum(1 for u in urls if (run / folder_name(u) / "page.html").exists())
+
+
+def choose_out(args, urls: list) -> Path:
+    if args.out:
+        return Path(args.out)
+    root = Path(args.root)
+    new_run = root / ("run-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+    recent = None if args.new else find_recent_run(root)
+    if recent is None:
+        return new_run
+    done = saved_count(recent, urls)
+    age = int((time.time() - recent.stat().st_mtime) / 60)
+    print(f"Found a run from {age} min ago: {recent} ({done} of {len(urls)} pages saved).")
+    if args.resume or not sys.stdin.isatty():
+        print("Continuing it.")
+        return recent
+    answer = input("Continue from it? [Y/n] ").strip().lower()
+    return new_run if answer.startswith("n") else recent
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Save the HTML of each URL in a list.")
     ap.add_argument("urls_file")
-    ap.add_argument("--out", default="namu-html")
+    ap.add_argument("--root", default="namu-html", help="folder that holds the timestamped run folders")
+    ap.add_argument("--out", help="use exactly this folder (no run folders, no question)")
+    ap.add_argument("--resume", action="store_true", help="continue the run from the last 24 hours without asking")
+    ap.add_argument("--new", action="store_true", help="start a new run folder without asking")
     ap.add_argument("--mode", choices=["auto", "http", "browser"], default="auto")
     ap.add_argument("--delay", type=float, default=4.0, help="seconds between pages")
     ap.add_argument("--retries", type=int, default=3)
@@ -126,9 +163,9 @@ def main() -> int:
     ap.add_argument("--headed", action="store_true", help="show the browser window (browser mode)")
     args = ap.parse_args()
 
-    out = Path(args.out)
     urls = [l.strip() for l in Path(args.urls_file).read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.strip().startswith("#")]
+    out = choose_out(args, urls)
     progress = out / "progress.csv"
 
     def record(status: str, name: str, url: str) -> None:
