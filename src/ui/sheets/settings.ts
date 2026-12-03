@@ -1,4 +1,4 @@
-// The settings sheet: Appearance and Text size as icon tiles, then the disclaimer and the data credit.
+// The settings sheet: Appearance and Text size as icon tiles, then the date the song list was last updated, the disclaimer and the data credit.
 
 import { TEXT_SIZES, THEMES, type TextSize, type Theme } from '../../core/prefs';
 import { closeOnBackdrop, sheetHead } from '../components/sheet';
@@ -34,6 +34,7 @@ export function createSettingsSheet(app: App, sheet: HTMLDialogElement): { open(
           ${TEXT_SIZES.map((size) => `<button type="button" class="tile" role="radio" data-size-choice="${size}" aria-checked="${prefs.textSize === size}">${icon(SIZE_TILE[size].icon)}<span>${SIZE_TILE[size].label}</span></button>`).join('')}
         </div>
         <div class="about" data-about>
+          <p data-data-updated>Song list updated ${__DATA_UPDATED__}</p>
           <p>Unofficial, non-commercial fan tool. Not affiliated with TJ Media or Keumyoung (KY).</p>
           <p>Numbers come from community sources such as Namu Wiki (CC BY-NC-SA 2.0 KR) and may be wrong or out of date. Check on the machine or in the official TJ / KY app.</p>
           <p>Please do not scrape or bulk-copy the song list. Reuse of the Namu Wiki data must follow its licence: credit, non-commercial, share alike.</p>
