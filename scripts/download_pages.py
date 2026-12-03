@@ -1,0 +1,192 @@
+"""Save the HTML of a list of web pages (e.g. the Namu Wiki TJ / KY song-list pages) so they can be parsed offline.
+
+    python scripts/download_pages.py scripts/urls/namu-tj.txt [--out namu-html] [--mode auto|http|browser]
+                                     [--delay 4] [--retries 3] [--headed]
+
+urls file: one URL per line; blank lines and lines starting with # are ignored.
+Output: <out>/<name from the URL>/page.html, one folder per URL. A page already saved is skipped, so you can stop and
+start again. The default folder `namu-html/` is in .gitignore: never commit downloaded pages.
+
+Modes:
+  http     plain request (standard library only).
+  browser  Playwright Chromium (pip install playwright; playwright install chromium). With --headed a window opens
+           and keeps its own profile in <out>/.profile: if the site shows a "verify you are human" check, a person
+           clicks it once and the script carries on.
+  auto     (default) try http, and use the browser if http is blocked.
+
+Polite by design: a pause between pages (--delay seconds plus a random bit), retries with growing waits, one request
+at a time. It does NOT try to get around bot protection (no disguised browser, no solver service). If the site blocks
+it, the script says so and stops. Then save the pages by hand (Ctrl+S), see docs/data-principles.md.
+"""
+
+import argparse
+import random
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+BLOCK_MARKERS = re.compile(r"Just a moment|cf-chrome-challenge|challenge-platform|cf_chl_|Attention Required", re.I)
+
+
+class Blocked(Exception):
+    """The site served a bot check instead of the page."""
+
+
+def folder_name(url: str) -> str:
+    """'.../w/TJ미디어/노래방%20수록%20목록/1~999' -> 'TJ미디어_노래방 수록 목록_1~999'."""
+    parsed = urlparse(url)
+    path = unquote(re.sub(r"^/(w/)?", "", parsed.path))
+    name = "_".join(p for p in path.split("/") if p)
+    name = re.sub(r'[\\:*?"<>|\x00-\x1f]', "-", name)[:120]
+    return name or parsed.netloc
+
+
+def looks_blocked(status: int, html: str) -> bool:
+    return status in (403, 429, 503) or bool(BLOCK_MARKERS.search(html[:20000]))
+
+
+def fetch_http(url: str) -> str:
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "sing-k-search/0.1 (personal song-list download script)",
+        "Accept-Language": "ko,en;q=0.8",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            status, html = res.status, res.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        status, html = e.code, e.read().decode("utf-8", "replace")
+    if looks_blocked(status, html):
+        raise Blocked(f"HTTP {status}: the site served a bot check")
+    if status != 200:
+        raise RuntimeError(f"HTTP {status}")
+    return html
+
+
+class Browser:
+    def __init__(self, out: Path, headed: bool, chrome_path: str | None = None):
+        from playwright.sync_api import sync_playwright  # imported late: only browser mode needs it
+
+        self.headed = headed
+        self._pw = sync_playwright().start()
+        out.mkdir(parents=True, exist_ok=True)
+        try:
+            self.context = self._pw.chromium.launch_persistent_context(
+                str(out / ".profile"), headless=not headed, executable_path=chrome_path)
+        except Exception:
+            self._pw.stop()  # otherwise the next attempt fails with "Sync API inside the asyncio loop"
+            raise
+
+    def fetch(self, url: str) -> str:
+        page = self.context.new_page()
+        try:
+            res = page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            status = res.status if res else 200
+            html = page.content()
+            # If a check shows, give a person up to 2 minutes (headed) or 20 seconds (headless) to pass it.
+            deadline = time.time() + (120 if self.headed else 20)
+            told = False
+            while looks_blocked(status, html) and time.time() < deadline:
+                if self.headed and not told:
+                    print("  A check is showing. Please complete it in the browser window.")
+                    told = True
+                time.sleep(2)
+                status = 200  # the status belongs to the first load; judge by the page text from now on
+                html = page.content()
+            if looks_blocked(status, html):
+                raise Blocked("the browser was stopped by the site's bot check")
+            return html
+        finally:
+            page.close()
+
+    def close(self):
+        self.context.close()
+        self._pw.stop()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Save the HTML of each URL in a list.")
+    ap.add_argument("urls_file")
+    ap.add_argument("--out", default="namu-html")
+    ap.add_argument("--mode", choices=["auto", "http", "browser"], default="auto")
+    ap.add_argument("--delay", type=float, default=4.0, help="seconds between pages")
+    ap.add_argument("--retries", type=int, default=3)
+    ap.add_argument("--chrome-path", help="use this Chrome/Chromium/Edge program instead of the one Playwright installs")
+    ap.add_argument("--headed", action="store_true", help="show the browser window (browser mode)")
+    args = ap.parse_args()
+
+    out = Path(args.out)
+    urls = [l.strip() for l in Path(args.urls_file).read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.strip().startswith("#")]
+    print(f"{len(urls)} URLs, saving to {out}/ (mode {args.mode}, delay {args.delay}s)")
+
+    browser = None
+
+    def download(url: str):
+        nonlocal browser
+        if args.mode != "browser":
+            try:
+                return fetch_http(url), "http"
+            except Blocked as e:
+                if args.mode == "http":
+                    raise
+                print(f"  http blocked ({e}); trying the browser")
+        if browser is None:
+            browser = Browser(out, args.headed, args.chrome_path)
+        return browser.fetch(url), "browser"
+
+    saved = skipped = 0
+    failed = []
+    requested = False
+    try:
+        for i, url in enumerate(urls, 1):
+            name = folder_name(url)
+            target = out / name / "page.html"
+            label = f"[{i}/{len(urls)}] {name}"
+            if target.exists():
+                print(f"{label}: already saved, skipped")
+                skipped += 1
+                continue
+            if requested:
+                time.sleep(args.delay + random.random())
+            requested = True
+            for attempt in range(1, args.retries + 1):
+                try:
+                    html, how = download(url)
+                except Blocked as e:
+                    print(f"{label}: BLOCKED, {e}.")
+                    print("The site does not allow automated downloads from here, and this script will not try to get around that.")
+                    print("Options: run with --mode browser --headed on your own computer and complete the check yourself,")
+                    print("or save each page by hand (Ctrl+S in your browser). Stopping so the site is not hit again.")
+                    print(f"Done so far: {saved} saved, {skipped} skipped.")
+                    return 2
+                except Exception as e:  # network error, HTTP 404, timeout
+                    print(f"{label}: attempt {attempt}/{args.retries} failed: {e}")
+                    if attempt < args.retries:
+                        time.sleep(args.delay * 2 ** attempt)
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(html, encoding="utf-8")
+                print(f"{label}: saved ({how}, {len(html) // 1024} KB)")
+                saved += 1
+                break
+            else:
+                failed.append(url)
+    finally:
+        if browser:
+            browser.close()
+
+    print(f"Done: {saved} saved, {skipped} skipped, {len(failed)} failed.")
+    if failed:
+        print("Failed URLs (run again to retry just these):")
+        for u in failed:
+            print(f"  {u}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
