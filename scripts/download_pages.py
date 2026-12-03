@@ -1,11 +1,15 @@
 """Save the HTML of a list of web pages (e.g. the Namu Wiki TJ / KY song-list pages) so they can be parsed offline.
 
     python scripts/download_pages.py scripts/urls/namu-tj.txt [--out namu-html] [--mode auto|http|browser]
-                                     [--delay 4] [--retries 3] [--headed]
+                                     [--delay 4] [--retries 3] [--headed] [--limit 10] [--start 1]
 
 urls file: one URL per line; blank lines and lines starting with # are ignored.
 Output: <out>/<name from the URL>/page.html, one folder per URL. A page already saved is skipped, so you can stop and
 start again. The default folder `namu-html/` is in .gitignore: never commit downloaded pages.
+
+Re-runnable, in batches: every result is written to <out>/progress.csv (time, status, folder, url), and a page already
+saved is skipped. So run it as often as you like. `--limit 10` saves at most 10 NEW pages and then stops (batch 1, 2, 3
+...); `--start 31` begins at line 31 of the list (counting URLs only). Failed pages are retried on the next run.
 
 Modes:
   http     plain request (standard library only).
@@ -20,6 +24,8 @@ it, the script says so and stops. Then save the pages by hand (Ctrl+S), see docs
 """
 
 import argparse
+import csv
+import datetime
 import random
 import re
 import sys
@@ -114,6 +120,8 @@ def main() -> int:
     ap.add_argument("--mode", choices=["auto", "http", "browser"], default="auto")
     ap.add_argument("--delay", type=float, default=4.0, help="seconds between pages")
     ap.add_argument("--retries", type=int, default=3)
+    ap.add_argument("--limit", type=int, default=0, help="stop after saving this many new pages (0 = no limit)")
+    ap.add_argument("--start", type=int, default=1, help="begin at this URL number in the list (1 = first)")
     ap.add_argument("--chrome-path", help="use this Chrome/Chromium/Edge program instead of the one Playwright installs")
     ap.add_argument("--headed", action="store_true", help="show the browser window (browser mode)")
     args = ap.parse_args()
@@ -121,6 +129,17 @@ def main() -> int:
     out = Path(args.out)
     urls = [l.strip() for l in Path(args.urls_file).read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.strip().startswith("#")]
+    progress = out / "progress.csv"
+
+    def record(status: str, name: str, url: str) -> None:
+        out.mkdir(parents=True, exist_ok=True)
+        new = not progress.exists()
+        with progress.open("a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["time", "status", "folder", "url"])
+            w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), status, name, url])
+
     print(f"{len(urls)} URLs, saving to {out}/ (mode {args.mode}, delay {args.delay}s)")
 
     browser = None
@@ -143,6 +162,11 @@ def main() -> int:
     requested = False
     try:
         for i, url in enumerate(urls, 1):
+            if i < args.start:
+                continue
+            if args.limit and saved >= args.limit:
+                print(f"Batch limit of {args.limit} reached; run again for the next batch.")
+                break
             name = folder_name(url)
             target = out / name / "page.html"
             label = f"[{i}/{len(urls)}] {name}"
@@ -157,6 +181,7 @@ def main() -> int:
                 try:
                     html, how = download(url)
                 except Blocked as e:
+                    record("blocked", name, url)
                     print(f"{label}: BLOCKED, {e}.")
                     print("The site does not allow automated downloads from here, and this script will not try to get around that.")
                     print("Options: run with --mode browser --headed on your own computer and complete the check yourself,")
@@ -170,10 +195,12 @@ def main() -> int:
                     continue
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(html, encoding="utf-8")
+                record("saved", name, url)
                 print(f"{label}: saved ({how}, {len(html) // 1024} KB)")
                 saved += 1
                 break
             else:
+                record("failed", name, url)
                 failed.append(url)
     finally:
         if browser:

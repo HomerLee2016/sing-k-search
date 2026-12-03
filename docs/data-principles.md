@@ -14,7 +14,7 @@ allowed and kept).
   blocked by the site's bot check, so do not try to fetch them from the cloud (tried 2026-12-03: plain HTTP gets 403 and
   headless Chromium stalls on the check; the check is not bypassed). `scripts/download_pages.py` (Python) reads a URL list
   (`scripts/urls/namu-tj.txt`) and saves each page to `namu-html/` (git-ignored, never commit). Run it (`python scripts/download_pages.py scripts/urls/namu-tj.txt --mode browser --headed`, after `pip install playwright` and `playwright install chromium`, or add `--chrome-path` to use your Edge/Chrome) on Homer's own
-  computer so a person can pass the check once; it stops when blocked. Ranges after
+  computer so a person can pass the check once; it stops when blocked. It is re-runnable: it logs every page to `namu-html/progress.csv` and skips pages already saved; `--limit 10` saves 10 new pages per run (batches), `--start N` begins at URL N. Ranges after
   1~999 in the list are unchecked guesses. Which TJ and KY ranges are in is listed in `README.md`
   ("Song list sources"); Homer says which pages are still to come.
 - `data/songs.csv` is Homer's file. Do not add required columns without asking.
