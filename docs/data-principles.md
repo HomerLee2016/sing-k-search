@@ -11,7 +11,11 @@ allowed and kept).
 ## 1. Sources and ownership
 
 - Song numbers come from Namu Wiki pages (CC BY-NC-SA 2.0 KR) that Homer saves as HTML and uploads. Cloud tools are
-  blocked by the site's bot check, so do not try to fetch them. Which TJ and KY ranges are in is listed in `README.md`
+  blocked by the site's bot check, so do not try to fetch them from the cloud (tried 2026-12-03: plain HTTP gets 403 and
+  headless Chromium stalls on the check; the check is not bypassed). `scripts/download-pages.mjs` reads a URL list
+  (`scripts/urls/namu-tj.txt`) and saves each page to `namu-html/` (git-ignored, never commit). Run it on Homer's own
+  computer with `--mode browser --headed` so a person can pass the check once; it stops when blocked. Ranges after
+  1~999 in the list are unchecked guesses. Which TJ and KY ranges are in is listed in `README.md`
   ("Song list sources"); Homer says which pages are still to come.
 - `data/songs.csv` is Homer's file. Do not add required columns without asking.
 - TJ and KY are different catalogues. A TJ page gives TJ-numbered rows; a KY page only *fills* the `ky` of a row that
