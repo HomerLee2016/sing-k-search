@@ -7,3 +7,4 @@ test-results/
 *.png.tmp
 dist-e2e/
 namu-html/
+__pycache__/
