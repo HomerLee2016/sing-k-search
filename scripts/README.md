@@ -25,8 +25,8 @@ python scripts/download_pages.py scripts/urls/namu-tj.txt --mode browser --heade
 
 KY pages: the same command with `scripts/urls/namu-ky.txt`.
 
-A browser window opens. If a "verify you're human" box shows, click it yourself; the script waits up to 2 minutes and
-then carries on.
+A browser window opens. If a "verify you're human" box shows, click it yourself; the script carries on within a second of the check clearing. It waits at most 30 seconds (`--check-wait 60` for
+longer) and then stops with BLOCKED.
 
 Try it small first with `--limit 3`, which saves 3 pages and stops.
 
@@ -59,6 +59,7 @@ namu-html/run-20261203-211538/
 | `--mode auto\|http\|browser` | `auto` | `http` is a plain request; `browser` uses Playwright; `auto` tries http, then the browser if blocked |
 | `--headed` | off | Show the browser window (needed to click the check yourself) |
 | `--chrome-path PATH` | none | Use this Edge / Chrome / Chromium program |
+| `--check-wait N` | `30` | Most seconds to wait for a bot check to clear |
 | `--delay N` | `4` | Seconds to wait between pages (plus a random bit) |
 | `--retries N` | `3` | Tries per page, with growing waits |
 | `--limit N` | no limit | Stop after N new pages |

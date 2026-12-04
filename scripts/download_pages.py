@@ -19,7 +19,7 @@ Modes:
   http     plain request (standard library only).
   browser  Playwright Chromium (pip install playwright; playwright install chromium). With --headed a window opens
            and keeps its own profile in <out>/.profile: if the site shows a "verify you are human" check, a person
-           clicks it once and the script carries on.
+           clicks it and the script carries on within a second (it waits up to --check-wait seconds, default 30).
   auto     (default) try http, and use the browser if http is blocked.
 
 Polite by design: a pause between pages (--delay seconds plus a random bit), retries with growing waits, one request
@@ -79,10 +79,11 @@ def fetch_http(url: str) -> str:
 
 
 class Browser:
-    def __init__(self, out: Path, headed: bool, chrome_path: str | None = None):
+    def __init__(self, out: Path, headed: bool, chrome_path: str | None = None, check_wait: int = 30):
         from playwright.sync_api import sync_playwright  # imported late: only browser mode needs it
 
         self.headed = headed
+        self.check_wait = check_wait
         self._pw = sync_playwright().start()
         out.mkdir(parents=True, exist_ok=True)
         try:
@@ -98,14 +99,14 @@ class Browser:
             res = page.goto(url, wait_until="domcontentloaded", timeout=45000)
             status = res.status if res else 200
             html = page.content()
-            # If a check shows, give a person up to 2 minutes (headed) or 20 seconds (headless) to pass it.
-            deadline = time.time() + (120 if self.headed else 20)
+            # If a check shows, wait up to check_wait seconds for it to clear (a person clicks it; usually about 5 seconds).
+            deadline = time.time() + self.check_wait
             told = False
             while looks_blocked(status, html) and time.time() < deadline:
                 if self.headed and not told:
                     print("  A check is showing. Please complete it in the browser window.")
                     told = True
-                time.sleep(2)
+                time.sleep(1)
                 status = 200  # the status belongs to the first load; judge by the page text from now on
                 html = page.content()
             if looks_blocked(status, html):
@@ -161,6 +162,7 @@ def main() -> int:
     ap.add_argument("--retries", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0, help="stop after saving this many new pages (0 = no limit)")
     ap.add_argument("--start", type=int, default=1, help="begin at this URL number in the list (1 = first)")
+    ap.add_argument("--check-wait", type=int, default=30, help="seconds to wait for a bot check to clear (default 30)")
     ap.add_argument("--chrome-path", help="use this Chrome/Chromium/Edge program instead of the one Playwright installs")
     ap.add_argument("--headed", action="store_true", help="show the browser window (browser mode)")
     args = ap.parse_args()
@@ -193,7 +195,7 @@ def main() -> int:
                     raise
                 print(f"  http blocked ({e}); trying the browser")
         if browser is None:
-            browser = Browser(out, args.headed, args.chrome_path)
+            browser = Browser(out, args.headed, args.chrome_path, args.check_wait)
         return browser.fetch(url), "browser"
 
     saved = skipped = 0
