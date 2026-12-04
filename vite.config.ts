@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { dataUpdatedDate } from './scripts/data-date.ts';
 import { songReadings } from './scripts/readings-plugin.ts';
 
 export default defineConfig({
@@ -9,6 +10,8 @@ export default defineConfig({
   worker: { format: 'es', plugins: () => [songReadings(resolve(process.env.SONGS_CSV ?? 'data/songs.csv'))] },
   // Relative paths, so the built site works from any folder (GitHub Pages, Netlify, a phone's file server).
   base: './',
+  // The day the song data last changed, shown in Settings (scripts/data-date.ts).
+  define: { __DATA_UPDATED__: JSON.stringify(dataUpdatedDate()) },
   // assetsInlineLimit 0: data/songs.csv always stays its own file (never a data: URL inside the code), even when it is small.
   build: { target: 'es2022', assetsInlineLimit: 0 },
   // Browser tests build with a small fixed song list (SONGS_CSV), so they do not change when data/songs.csv grows.

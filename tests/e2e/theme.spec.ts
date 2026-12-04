@@ -78,3 +78,9 @@ test('Large text still fits the width and keeps the nav on screen', async ({ pag
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.getByRole('link', { name: 'Saved' })).toBeInViewport();
 });
+
+test('Settings shows the day the song list was last updated', async ({ page }) => {
+  await page.goto('./');
+  await press(page.getByRole('button', { name: 'Settings' }));
+  await expect(settingsSheet(page).locator('[data-data-updated]')).toHaveText(/^Song list updated \d{4}-\d{2}-\d{2}$/);
+});
