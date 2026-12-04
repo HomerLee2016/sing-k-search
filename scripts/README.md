@@ -66,9 +66,11 @@ namu-html/run-20261203-211538/
 
 ### URL lists
 
-`scripts/urls/namu-tj.txt` and `scripts/urls/namu-ky.txt`: one URL per line, `#` lines are ignored. Only `1~999` (TJ)
-and `101~1000` (KY) are known to be real page names. The other ranges follow the pattern and are unchecked; a wrong one
-shows up as a failed URL in `progress.csv`.
+`scripts/urls/namu-tj.txt` and `scripts/urls/namu-ky.txt`: one URL per line, `#` lines are ignored. Each has 100 pages. The
+list comes from the page links on the saved Namu Wiki pages themselves (checked 2026-12-04), so the names are real.
+The page sizes are not even: TJ runs `1~999`, `1000~1999` ... `10000~10999`, then `11000~12000`, `12001~13000` ...
+`99001~99999`; KY runs `101~1000`, `1001~2000` ... `99001~99985`. If Namu Wiki renames a page, it shows up as a failed
+URL in `progress.csv`.
 
 ## `update-readings.mjs`
 
