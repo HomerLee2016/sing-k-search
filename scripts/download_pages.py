@@ -39,7 +39,9 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-BLOCK_MARKERS = re.compile(r"Just a moment|cf-chrome-challenge|challenge-platform|cf_chl_|Attention Required", re.I)
+# Markers of Cloudflare's check page. NOT "challenge-platform": Cloudflare puts that script link on normal pages too
+# (it is in the real Namu Wiki pages), so it made good pages look blocked.
+BLOCK_MARKERS = re.compile(r"<title>\s*(Just a moment|Attention Required)|cf-chrome-challenge|cf_chl_opt|id=\"challenge-form\"", re.I)
 
 
 class Blocked(Exception):
