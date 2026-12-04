@@ -35,10 +35,15 @@ Try it small first with `--limit 3`, which saves 3 pages and stops.
 Each run has its own timestamped folder, which holds one folder per page and a progress record:
 
 ```
-namu-html/run-20261203-211538/
-  TJ미디어_노래방 수록 목록_1~999/page.html
-  progress.csv        time, status (saved / failed / blocked), folder, url
+namu-html/
+  .profile/           the browser's own data (cookies). Private: never zip, upload or share it
+  run-20261203-211538/
+    TJ미디어_노래방 수록 목록_1~999/page.html
+    progress.csv      time, status (saved / failed / blocked), folder, url
 ```
+
+The browser profile is stored once under `namu-html/`, not inside a run folder. A run folder is safe to zip and share.
+A check you passed is remembered between runs.
 
 `namu-html/` is in `.gitignore`. Never commit downloaded pages.
 
@@ -72,6 +77,27 @@ list comes from the page links on the saved Namu Wiki pages themselves (checked 
 The page sizes are not even: TJ runs `1~999`, `1000~1999` ... `10000~10999`, then `11000~12000`, `12001~13000` ...
 `99001~99999`; KY runs `101~1000`, `1001~2000` ... `99001~99985`. If Namu Wiki renames a page, it shows up as a failed
 URL in `progress.csv`.
+
+## `extract_songs.py`: boil the saved pages down to one small CSV
+
+A saved page is 1 to 2 MB, but only about 35 KB of it is song text (the rest is page code). This script reads the saved
+pages and writes just the songs, so you can check them and send a small file (about 50 KB per page) instead of the pages.
+It needs only Python, no extra packages.
+
+```sh
+python scripts/extract_songs.py namu-html/run-20261204-230808 namu-html/run-20261204-232546
+```
+
+Give one or more run folders (for example a TJ run and a KY run). With none, it uses the newest run folder. Output goes
+to `namu-html/extracted-<time>.csv` (change with `--out`), with a `.report.txt` beside it:
+
+- CSV columns: `source` (tj or ky), `page` (for example `1001~2000`), `number`, `title`, `artist`, `sheet` (`악보` or empty),
+  `note` (a date, a note such as `60시리즈 이상 모델 적용`, or a footnote like `[1]`). Text is kept as on the page.
+- Rows whose title and artist are `-` are empty number slots. They are not written, only counted in the report.
+- The report lists, per page: songs found, empty slots, numbers missing from the page, rows with an unexpected number of
+  columns, numbers outside the page's range, and a number that has two songs.
+
+It does not touch `data/songs.csv`. Merging into it follows `docs/data-principles.md`.
 
 ## `update-readings.mjs`
 

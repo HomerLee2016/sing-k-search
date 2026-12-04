@@ -18,7 +18,8 @@ saved is skipped. So run it as often as you like. `--limit 10` saves at most 10 
 Modes:
   http     plain request (standard library only).
   browser  Playwright Chromium (pip install playwright; playwright install chromium). With --headed a window opens
-           and keeps its own profile in <out>/.profile: if the site shows a "verify you are human" check, a person
+           and keeps its own profile in <root>/.profile (outside the run folders, so a run folder is safe to zip):
+           if the site shows a "verify you are human" check, a person
            clicks it and the script carries on within a second (it waits up to --check-wait seconds, default 30).
   auto     (default) try http, and use the browser if http is blocked.
 
@@ -79,16 +80,16 @@ def fetch_http(url: str) -> str:
 
 
 class Browser:
-    def __init__(self, out: Path, headed: bool, chrome_path: str | None = None, check_wait: int = 30):
+    def __init__(self, profile: Path, headed: bool, chrome_path: str | None = None, check_wait: int = 30):
         from playwright.sync_api import sync_playwright  # imported late: only browser mode needs it
 
         self.headed = headed
         self.check_wait = check_wait
         self._pw = sync_playwright().start()
-        out.mkdir(parents=True, exist_ok=True)
+        profile.mkdir(parents=True, exist_ok=True)
         try:
             self.context = self._pw.chromium.launch_persistent_context(
-                str(out / ".profile"), headless=not headed, executable_path=chrome_path)
+                str(profile), headless=not headed, executable_path=chrome_path)
         except Exception:
             self._pw.stop()  # otherwise the next attempt fails with "Sync API inside the asyncio loop"
             raise
@@ -171,6 +172,9 @@ def main() -> int:
             if l.strip() and not l.strip().startswith("#")]
     out = choose_out(args, urls)
     progress = out / "progress.csv"
+    # The browser profile (cookies, so a passed check is remembered) lives once under --root, NOT inside a run folder:
+    # a run folder is safe to zip and share, a profile is not.
+    profile_dir = (Path(args.root) if not args.out else out.parent) / ".profile"
 
     def record(status: str, name: str, url: str) -> None:
         out.mkdir(parents=True, exist_ok=True)
@@ -195,7 +199,7 @@ def main() -> int:
                     raise
                 print(f"  http blocked ({e}); trying the browser")
         if browser is None:
-            browser = Browser(out, args.headed, args.chrome_path, args.check_wait)
+            browser = Browser(profile_dir, args.headed, args.chrome_path, args.check_wait)
         return browser.fetch(url), "browser"
 
     saved = skipped = 0
