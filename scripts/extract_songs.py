@@ -2,10 +2,11 @@
 
     python scripts/extract_songs.py [RUN_FOLDER ...] [--out namu-html/extracted-DATE.csv]
 
-RUN_FOLDER: a run folder made by download_pages.py (namu-html/run-.../). Give several (for example a TJ run, a KY run and
+RUN_FOLDER: a run folder made by download_pages.py (namu-html/run-.../), or any folder or .html file you saved by hand
+(Ctrl+S). The format is found from the page itself (its address and its tables), not from the file name. Give several (for example a TJ run, a KY run and
 an artist-pages run) to get one CSV. With none, the newest run folder under namu-html/ is used.
 
-Three kinds of page, told apart by the page's folder name and shown in the `source` column:
+Three kinds of page, told apart by the page's own address (the Namu Wiki page name) and shown in the `source` column:
   tj, ky   the number lists ("TJ미디어/노래방 수록 목록/1000~1999", "금영엔터테인먼트/..."): rows start with the song number,
            then title, artist, sheet and note.
   artist   one artist's page ("<artist>/노래방 수록 목록", e.g. back number or BEAST): a table whose header row has
@@ -34,6 +35,7 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 
 class TableParser(HTMLParser):
@@ -242,6 +244,36 @@ def page_range(folder_name: str):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+def page_name_from_html(html: str, fallback: str) -> str:
+    """The Namu Wiki page name from the page's own address (canonical link), written like a download folder name:
+    '.../w/TJ%EB%AF%B8.../1~999' -> 'TJ미디어_노래방 수록 목록_1~999'. Falls back to the <title>, then to `fallback`."""
+    m = re.search(r'rel="canonical"\s+href="([^"]+)"', html) or re.search(r'property="og:url"\s+content="([^"]+)"', html)
+    if m:
+        path = unquote(urlparse(m.group(1)).path)
+        path = re.sub(r"^/w/", "", path)
+        name = "_".join(p for p in path.split("/") if p)
+        if name:
+            return name
+    m = re.search(r"<title>(.*?)</title>", html, re.S)
+    if m:
+        title = re.sub(r"\s*-\s*나무위키\s*$", "", m.group(1).strip())
+        name = "_".join(p for p in title.split("/") if p)
+        if name:
+            return name
+    return fallback
+
+
+def find_pages(paths: list) -> list:
+    """Every saved .html under the given folders or files. Skips browser asset folders (`..._files`)."""
+    found = []
+    for path in paths:
+        if path.is_file():
+            found.append(path)
+        else:
+            found += [f for f in path.rglob("*.html") if not any(part.endswith("_files") or part.startswith(".") for part in f.relative_to(path).parts)]
+    return sorted(set(found))
+
+
 def find_newest_run(root: Path):
     runs = sorted((d for d in root.glob("run-*") if d.is_dir()), key=lambda d: d.stat().st_mtime, reverse=True)
     return runs[0] if runs else None
@@ -265,9 +297,9 @@ def main() -> int:
     out = Path(args.out) if args.out else Path(args.root) / f"extracted-{datetime.datetime.now():%Y%m%d-%H%M%S}.csv"
     report_path = out.with_suffix("").with_name(out.stem + ".report.txt")
 
-    pages = sorted(p for run in runs for p in run.glob("*/page.html"))
+    pages = find_pages(runs)
     if not pages:
-        print("No page.html files found in those folders.")
+        print("No .html files found in those folders.")
         return 1
 
     report = []
@@ -278,9 +310,10 @@ def main() -> int:
         w = csv.writer(f)
         w.writerow(["source", "page", "artist", "title", "tj", "ky", "album", "sheet", "note"])
         for page in pages:
-            name = page.parent.name
-            source, rng = source_of(name), page_range(name)
             html = page.read_text(encoding="utf-8", errors="replace")
+            fallback = page.parent.name if page.name == "page.html" else page.stem
+            name = page_name_from_html(html, fallback)
+            source, rng = source_of(name), page_range(name)
             kept = empty = 0
             numbers = []
             notes = []

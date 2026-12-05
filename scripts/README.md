@@ -112,10 +112,12 @@ It needs only Python, no extra packages.
 python scripts/extract_songs.py namu-html/run-20261204-230808 namu-html/run-20261204-232546
 ```
 
-Give one or more run folders (for example a TJ run, a KY run and an artist-pages run). With none, it uses the newest run
-folder. Output goes to `namu-html/extracted-<time>.csv` (change with `--out`), with a `.report.txt` beside it.
+Give one or more run folders (for example a TJ run, a KY run and an artist-pages run), or any folder or `.html` file you
+saved by hand with Ctrl+S. File names do not matter: the script finds the page's own address (its Namu Wiki page name)
+inside the HTML and picks the right reader. Browser asset folders (`..._files`) are skipped. With none, it uses the newest
+run folder. Output goes to `namu-html/extracted-<time>.csv` (change with `--out`), with a `.report.txt` beside it.
 
-Three kinds of page, told apart by the page's folder name and shown in the `source` column:
+Three kinds of page, told apart by the page's own address and shown in the `source` column:
 
 | `source` | Pages | How the rows are read |
 | --- | --- | --- |
@@ -138,6 +140,8 @@ CSV columns: `source`, `page` (the range such as `1001~2000`, or the artist page
 
 Checked on your saved pages: the 18 TJ / KY pages give the same 17,366 rows as before. On BEAST the script finds 48 TJ and
 43 KY numbers, which are the totals the page itself shows (`총 수록곡 수`). back number gives 26 TJ and 15 KY.
+
+A page with no song table (for example an index page of links) is listed in the report as "no song table found".
 
 It does not touch `data/songs.csv`. Merging into it follows `docs/data-principles.md`.
 
