@@ -23,7 +23,21 @@ TJ pages (Windows, using Edge; change the path if yours is different):
 python scripts/download_pages.py scripts/urls/namu-tj.txt --mode browser --headed --chrome-path "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
 
-KY pages: the same command with `scripts/urls/namu-ky.txt`.
+The same command works for each URL list. Change only the file name (`scripts/urls/namu-tj.txt` above):
+
+| Pages | URL list | How many |
+| --- | --- | --- |
+| TJ number lists | `scripts/urls/namu-tj.txt` | 100 |
+| KY number lists | `scripts/urls/namu-ky.txt` | 100 |
+| Per-artist pages (Korean, J-pop, Western, themes) | `scripts/urls/namu-artist-pages.txt` | 247 |
+
+For example, the artist pages, 5 at a time as a test:
+
+```sh
+python scripts/download_pages.py scripts/urls/namu-artist-pages.txt --mode browser --headed --limit 5 --chrome-path "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+```
+
+Then read what you saved with `python scripts/extract_songs.py` (see below).
 
 A browser window opens. If a "verify you're human" box shows, click it yourself; the script carries on within a second of the check clearing. It waits at most 30 seconds (`--check-wait 60` for
 longer) and then stops with BLOCKED.
