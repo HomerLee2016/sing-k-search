@@ -248,3 +248,9 @@ Run through this before opening the PR, and put the screenshots in the thread (n
 - **Search:** unchanged. Rows are searched by their joined names, so `林俊杰` finds the duet, and an alias line still works on names.
 - **Left as is:** the Artists tab no longer lists an artist under a country only because one song of theirs has that country (a Korean artist's one Japanese-language song). It lists them under their own country.
 - **Screenshots for this PR:** `/mnt/project-files/artist-ids/` (phone light and dark, small phone with large text, desktop).
+
+## Saved hidden by the country button (5 Dec)
+
+- **Owner report:** the Saved badge said 18 but the list showed no songs; it came back after changing things in Search. Cause (reproduced): the country button is shared by every tab, so with one country chosen, Saved showed "No match" for songs from other countries while the badge counted all of them. It looked like the saves were lost.
+- **Rule:** when the country button alone hides every saved song (no search text), the Saved tab says "Hidden by country: N saved songs are hidden by the country button" and a **Show all countries** link sets the button to All. The badge still counts all saved songs.
+- Screenshots for this PR: `/mnt/project-files/saved-hidden/`.
