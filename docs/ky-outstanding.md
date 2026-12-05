@@ -4001,4 +4001,6 @@ Rule used: the name with more songs is the main name (tie: the spelling we alrea
 
 Country differed (main kept): [['Gloria Estefan', 'US', '글로리아 에스테판', 'KR'], ['디바', 'KR', 'DIVA', 'JP']].
 
-Not merged, for Homer to decide (the two sources use these names for what may be the same artist): 김창완 / 산울림, 해오라기 / 해바라기, 윤미래 / T / 티, 천사 / 1004, 오월 / 5월, 사랑과 평화 / 김태화, 루키 / ST.ROOKIE, Kiss / 키스, 칼라 / 컬러, and single-word names such as RED / 레드, WHITE / 화이트, FLOWER / 플라워, SEVEN / 세븐, RICH / 리치, J / 제이, S / 에스, CAN / 캔, ART / 에이알티, ECO / 에코, DANA / 다나, TINY / 티니, TERRA / 테라.
+**Second pass (owner: "you decide"):** the pairs above were judged by the songs under each name (a shared title, on top of the same KY number) and merged with the same rule. Merged: 윤미래 ← T, 티; 천사 ← 1004; 오월 ← 5월; 루키 ← ST.ROOKIE; 레드 ← RED; 화이트 ← WHITE; 플라워 ← FLOWER; 세븐 ← SEVEN; 리치 ← RICH; J ← 제이; S ← 에스; CAN ← 캔; ART ← 에이알티; 에코 ← ECO; 다나 ← DANA; 티니 ← TINY; 레이지본 ← Lazybone; 해바라기 ← 해오라기; 만화영화주제가 ← 만화영화주제곡, 만화주제곡; 경음악 ← 경음, Light Music; 이태리가곡 ← Italian Folk Song; 하와이민요 ← Hawaiian Folk Song.
+
+**Still not merged** (not enough evidence, or two artists mixed in one name): 김창완 / 산울림 (solo vs his band), 사랑과 평화 / 김태화 (band vs member), Kiss / 키스 (`Kiss` already mixes the American band and a Korean act, so it needs a split first), 칼라 / 컬러 and TERRA / 테라 (no shared song), 한국 / 대한민국, 아일랜드 민요 / 외국곡, 게임 / GAME (generic labels).
