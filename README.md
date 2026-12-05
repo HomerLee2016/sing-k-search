@@ -44,7 +44,7 @@ Rules:
 
 The flag button filters by country. Two places set it:
 
-- [`data/artists.csv`](data/artists.csv): `artist,country`, one line per artist, e.g. `YOASOBI,JP`. The artist must be written exactly as in `songs.csv` (case and width are ignored). Use a two-letter code: `KR`, `JP`, `CN`, `HK`, `TW`; any other code (`US`, `GB`, `PH`...) shows under Other.
+- [`data/artists.csv`](data/artists.csv): `artist,country,id`, one line per artist, e.g. `YOASOBI,JP,A000123`. The `id` is `A` and six digits, unique and never reused; a new artist takes the next free number. The artist must be written exactly as in `songs.csv` (case and width are ignored). Use a two-letter code: `KR`, `JP`, `CN`, `HK`, `TW`; any other code (`US`, `GB`, `PH`...) shows under Other.
 - An optional sixth column `country` in `songs.csv` (header `title,artist,tj,ky,aliases,country`) for one song that differs from its artist, e.g. a Korean artist's Japanese-language song.
 
 Leave it empty when you do not know: those songs show under All countries only. A bad code or a repeated artist fails the test `data/artists.csv has no mistakes` with its line number.

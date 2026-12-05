@@ -27,6 +27,8 @@ export interface Song {
   aliases: string[];
   /** Two-letter country code, from the song's own `country` column or its artist (see countries.ts). Empty when unknown. */
   country: string;
+  /** More countries when a song has several artists from different countries (the song shows under each flag). Unset for most songs. */
+  otherCountries?: string[];
 }
 
 export interface SongList {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { artistKey, artistMembers, assignCountries, creditCountry, choiceOf, COUNTRY_CHOICES, COUNTRY_NAME, inCountry, onlyCountry, parseArtists } from '../../src/core/countries';
+import { artistKey, artistMembers, assignCountries, creditCountries, creditCountry, choiceOf, COUNTRY_CHOICES, COUNTRY_NAME, inCountry, onlyCountry, parseArtists } from '../../src/core/countries';
 import { parseSongs, type Song } from '../../src/core/songs';
 
 const song = (artist: string, country = ''): Song => ({ id: artist, title: 'T', artist, tj: '1', ky: '', aliases: [], country });
@@ -14,7 +14,7 @@ describe('parseArtists', () => {
   });
 
   it('needs the header first', () => {
-    expect(parseArtists('').errors).toEqual(['The first row must be the header: artist,country']);
+    expect(parseArtists('').errors).toEqual(['The first row must be the header: artist,country,id']);
     expect(parseArtists('name,country\nIU,KR').errors).toHaveLength(1);
   });
 
@@ -115,5 +115,45 @@ describe('data/artists.csv', () => {
     const artists = new Set(parseSongs(readFileSync('data/songs.csv', 'utf8')).songs.map((item) => artistKey(item.artist)));
     const unused = [...parseArtists(readFileSync('data/artists.csv', 'utf8')).countries.keys()].filter((key) => !artists.has(key));
     expect(unused.slice(0, 5)).toEqual([]);
+  });
+});
+
+describe('songs with artists from several countries', () => {
+  const countries = parseArtists('artist,country\n林俊杰,TW\n蔡卓妍,HK\nS.E.S(SES),KR\nDr.Dre,US').countries;
+  it('splits Chinese-script names joined by a dot, not dots inside Latin names', () => {
+    expect(artistMembers('林俊杰.蔡卓妍')).toEqual(['林俊杰', '蔡卓妍']);
+    expect(artistMembers('F.I.R.信乐团')).toEqual(['F.I.R', '信乐团']);
+    expect(artistMembers('S.E.S')).toEqual(['S.E.S']);
+    expect(artistMembers('Dr.Dre')).toEqual(['Dr.Dre']);
+  });
+  it('lists every country of a credit once, best ranked first', () => {
+    expect(creditCountries('林俊杰.蔡卓妍', countries)).toEqual(['HK', 'TW']);
+    expect(creditCountries('林俊杰.林俊杰', countries)).toEqual(['TW']);
+    expect(creditCountries('S.E.S(SES)', countries)).toEqual(['KR']);
+    expect(creditCountries('Nobody', countries)).toEqual([]);
+  });
+  it('keeps the other countries on the song and shows it under each flag', () => {
+    const songs = [song('林俊杰.蔡卓妍'), song('林俊杰'), song('林俊杰.蔡卓妍', 'TW')];
+    assignCountries(songs, countries);
+    expect(songs.map((item) => item.country)).toEqual(['HK', 'TW', 'TW']);
+    expect(songs[0].otherCountries).toEqual(['TW']);
+    expect(songs[1].otherCountries).toBeUndefined();
+    expect(songs[2].otherCountries).toBeUndefined();
+    expect(onlyCountry(songs, 'HK').map((item) => item.artist)).toEqual(['林俊杰.蔡卓妍']);
+    expect(onlyCountry(songs, 'TW').length).toBe(3);
+    expect(inCountry(songs[0], 'JP')).toBe(false);
+  });
+});
+
+describe('artist ids', () => {
+  it('reads files with an id column and rejects a bad or repeated id', () => {
+    expect(parseArtists('artist,country,id\nIU,KR,A000001\n周杰伦,TW,A000002').errors).toEqual([]);
+    const bad = parseArtists('artist,country,id\nIU,KR,A000001\nBTS,KR,A000001\nJay,TW,7\nX,JP');
+    expect(bad.errors).toEqual([
+      'Line 3: id A000001 is already on line 2.',
+      'Line 4: id "7" must be A and six digits, like A000001.',
+      'Line 5: has 2 fields, expected 3. Put an artist with a comma in "double quotes".',
+    ]);
+    expect([...bad.countries.keys()]).toEqual(['iu']);
   });
 });
