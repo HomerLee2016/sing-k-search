@@ -185,3 +185,10 @@ Where these rules and the code or scripts differ today (nothing was changed to f
 - Fill a country only when a source is about that exact artist (check a song title matches). A source for a similar name (陈淑桦 vs 陈淑华, 林依轮 vs 林依伦) is not enough; leave blank and list it.
 - Web look-ups by helpers fill only about 10% of obscure Chinese-name artists; most stay blank because nothing is found. Keep the source of every filled row (outside the repo) so the owner can check it.
 - Helpers tend to skip artists silently: ask for one search per artist and a row per artist saying "not found" or "not searched".
+
+## Owner decisions, 5 Dec (search experience beats perfect accuracy)
+
+- The app helps users find codes; it is not a 100% accurate catalogue. When unsure, pick the more related country or the better search experience.
+- Chinese-script artists with no kana/Hangul and no known country default to **CN**. Exceptions stay blank: `佚名` (unknown), `外国歌曲`, `群星` (various). Fix known TW/HK/KR acts by name as the owner spots them (e.g. F.I.R.信乐团 TW, 林俊杰 TW; for a credit of two artists from different countries the tie-break KR > JP > HK > TW > CN applies).
+- A KY-only song whose source artist is a real artist is filled onto the matching TJ row (same artist, same title) instead of a new row. Only a really unknown artist gets `미상`.
+- Sound-effect and ceremony tracks are not added (clutter in search). Latin-name artists with no country stay blank (shown under All countries); no more online look-ups.
