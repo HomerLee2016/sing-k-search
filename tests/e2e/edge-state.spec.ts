@@ -82,9 +82,9 @@ test('remembered settings, Saved and Recent survive a reload; saved songs no lon
   await expect(page.getByRole('button', { name: 'flower', exact: true })).toBeVisible(); // recent chip
   // Saved and Recent follow the country button like every list: Japan hides these Korean songs until All countries is chosen.
   await press(page.getByRole('link', { name: 'Saved' }));
-  await expect(page.locator('[data-saved-no-match]')).toBeVisible();
-  await press(page.locator('[data-country]:visible'));
-  await press(page.getByRole('listbox', { name: 'Country' }).getByRole('option', { name: 'All countries' }));
+  await expect(page.locator('[data-saved-hidden]')).toContainText('1 saved song is hidden by the country button');
+  await press(page.locator('[data-saved-show-all]'));
+  await expect(page.locator('[data-country]:visible')).toHaveAccessibleName('Country: All countries');
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Flower']);
   await press(page.getByRole('link', { name: 'Recent' }));
   await expect(page.locator('[data-results] .row-title')).toHaveText(['Rapids']);

@@ -33,6 +33,12 @@ export function createSavedTab(app: App, transfer: { handle(target: Element): bo
       if (all.length === 0) return menuRow + empty({ attr: 'data-saved-empty', icon: 'star', title: 'Nothing saved', text: 'Tap ☆ on a song to keep it here.' });
       const { prefs } = app;
       const items = subset.narrow(filterSongs(all, { machine: prefs.machine, country: prefs.country, onlyNumbered: false }));
+      // Saved follows the country button like every list. When that alone hides everything, say so and offer a way out
+      // (5 Dec: the badge said 18 while the list said "No match", and it looked like the saves were lost).
+      if (items.length === 0 && query.trim() === '' && prefs.country !== 'all') {
+        const hidden = `${all.length} saved song${all.length === 1 ? ' is' : 's are'} hidden by the country button.`;
+        return menuRow + empty({ attr: 'data-saved-hidden', icon: 'star', title: 'Hidden by country', text: `${hidden}<br><button type="button" class="text-button" data-saved-show-all>Show all countries</button>` });
+      }
       if (items.length === 0) return menuRow + empty({ attr: 'data-saved-no-match', title: 'No match', text: 'Nothing saved matches.' });
       return songList(app, pager, {
         key: `saved:${prefs.country}:${query}`,
@@ -42,6 +48,14 @@ export function createSavedTab(app: App, transfer: { handle(target: Element): bo
         after: savedMenuHtml(),
       });
     },
-    click: (target) => transfer.handle(target),
+    click(target) {
+      if (target.closest('[data-saved-show-all]')) {
+        app.prefs.country = 'all';
+        app.persist();
+        app.render();
+        return true;
+      }
+      return transfer.handle(target);
+    },
   };
 }

@@ -82,6 +82,11 @@ export function mountCountry(app: App, changed: () => void): CountryControl {
 
   return {
     sync() {
+      // The buttons too, so a country changed from somewhere else (Saved's "Show all countries") shows on every tab.
+      root.querySelectorAll<HTMLElement>('[data-country]').forEach((button) => {
+        button.innerHTML = flag(prefs.country);
+        button.setAttribute('aria-label', `Country: ${COUNTRY_NAME[prefs.country]}`);
+      });
       menu.querySelectorAll<HTMLElement>('[data-country-choice]').forEach((option) => {
         option.setAttribute('aria-selected', String(option.dataset.countryChoice === prefs.country));
       });
