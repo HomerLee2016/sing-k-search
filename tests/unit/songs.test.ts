@@ -118,21 +118,11 @@ describe('the optional country column', () => {
   });
 });
 
-describe('data/songs.csv', () => {
-  // Fails CI when a hand edit breaks the song list. The message names the line to fix.
-  const artists = parseArtists(readFileSync('data/artists.csv', 'utf8')).artists;
-  it('has no mistakes', () => {
-    const list = parseSongs(readFileSync('data/songs.csv', 'utf8'), artists);
-    expect(list.errors).toEqual([]);
-    expect(list.songs.length).toBeGreaterThan(0);
-  });
-});
-
 describe('loadSongs (the fast reader the app uses)', () => {
-  const artists = parseArtists(readFileSync('data/artists.csv', 'utf8')).artists;
-  const text = readFileSync('data/songs.csv', 'utf8');
+  const artists = parseArtists(readFileSync('tests/fixtures/artists.csv', 'utf8')).artists;
+  const text = readFileSync('tests/fixtures/songs.csv', 'utf8');
 
-  it('gives the same songs as parseSongs for the real song list', () => {
+  it('gives the same songs as parseSongs for the test song list', () => {
     expect(loadSongs(text, artists)).toEqual(parseSongs(text, artists));
   });
 

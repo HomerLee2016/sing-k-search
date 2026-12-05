@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { expandQuery, loadAliases, parseAliases } from '../../src/core/aliases';
-import { parseArtists } from '../../src/core/artists';
-import { parseSongs } from '../../src/core/songs';
 import { normalize } from '../../src/core/songlist';
 
 const HEADER = 'names,related';
@@ -88,24 +85,5 @@ describe('expandQuery', () => {
   it('swaps an alias inside a longer query, without the members', () => {
     expect(expandQuery(aliases, 'b2st you')).toEqual({ names: ['비스트 you', 'BEAST you'], related: [] });
     expect(expandQuery(aliases, 'you 에일리')).toEqual({ names: ['you Ailee'], related: [] });
-  });
-});
-
-describe('data/aliases.csv', () => {
-  // Fails CI when a hand edit breaks the alias list. The message names the line to fix.
-  it('has no mistakes', () => {
-    const list = parseAliases(readFileSync('data/aliases.csv', 'utf8'));
-    expect(list.errors).toEqual([]);
-    expect(list.aliases.size).toBeGreaterThan(0);
-  });
-
-  it('only lists artists that have songs', () => {
-    const songs = parseSongs(readFileSync('data/songs.csv', 'utf8'), parseArtists(readFileSync('data/artists.csv', 'utf8')).artists).songs;
-    const artists = songs.map((song) => normalize(song.artist)).join('\n');
-    const unused = new Set<string>();
-    for (const group of new Set([...parseAliases(readFileSync('data/aliases.csv', 'utf8')).aliases.values()].flat())) {
-      if (!group.names.some((name) => artists.includes(normalize(name)))) unused.add(group.names[0]);
-    }
-    expect([...unused]).toEqual([]);
   });
 });

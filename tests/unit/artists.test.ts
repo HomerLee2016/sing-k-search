@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARTIST_ID_PATTERN, artistKey, loadArtists, parseArtists } from '../../src/core/artists';
-import { inCountry } from '../../src/core/countries';
-import { loadSongs, parseSongs } from '../../src/core/songs';
+import { artistKey, loadArtists, parseArtists } from '../../src/core/artists';
 
 describe('parseArtists', () => {
   it('reads id, name and country, ignoring comments; the country may be empty', () => {
@@ -42,8 +40,8 @@ describe('parseArtists', () => {
 });
 
 describe('loadArtists (the fast reader the app uses)', () => {
-  it('gives the same artists as parseArtists for the real list', () => {
-    const text = readFileSync('data/artists.csv', 'utf8');
+  it('gives the same artists as parseArtists for the test artist list', () => {
+    const text = readFileSync('tests/fixtures/artists.csv', 'utf8');
     expect(loadArtists(text)).toEqual(parseArtists(text).artists);
   });
 
@@ -57,31 +55,5 @@ describe('loadArtists (the fast reader the app uses)', () => {
 
   it('falls back to parseArtists for a broken file', () => {
     expect(loadArtists('artist,country,id\n"Open,KR\n').size).toBe(0);
-  });
-});
-
-describe('data/artists.csv', () => {
-  // Fails CI when a hand edit breaks the artist list. The message names the line to fix.
-  it('has no mistakes', () => {
-    const list = parseArtists(readFileSync('data/artists.csv', 'utf8'));
-    expect(list.errors).toEqual([]);
-    expect(list.artists.size).toBeGreaterThan(0);
-    expect([...list.artists.keys()].every((id) => ARTIST_ID_PATTERN.test(id))).toBe(true);
-  });
-
-  it('only lists artists that have songs', () => {
-    const artists = parseArtists(readFileSync('data/artists.csv', 'utf8')).artists;
-    const used = new Set(parseSongs(readFileSync('data/songs.csv', 'utf8'), artists).songs.flatMap((song) => song.artists.map((artist) => artist.id)));
-    const unused = [...artists.values()].filter((artist) => !used.has(artist.id)).map((artist) => `${artist.id} ${artist.name}`);
-    expect(unused.slice(0, 5)).toEqual([]);
-  });
-});
-
-describe('owner example: a duet of two artists from two countries (5 Dec)', () => {
-  it('finds 小酒窝 (TJ 88510, 林俊杰 TW + 蔡卓妍 HK) under HK, TW and no filter', () => {
-    const artists = loadArtists(readFileSync('data/artists.csv', 'utf8'));
-    const song = loadSongs(readFileSync('data/songs.csv', 'utf8'), artists).songs.find((item) => item.tj === '88510')!;
-    expect(song.artists.map((artist) => artist.name)).toEqual(['林俊杰', '蔡卓妍']);
-    expect(['all', 'HK', 'TW'].map((choice) => inCountry(song, choice as 'all' | 'HK' | 'TW'))).toEqual([true, true, true]);
   });
 });

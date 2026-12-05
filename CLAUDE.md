@@ -28,7 +28,7 @@ For every thread and PR, check the work against the docs so lessons are kept.
 Run in this order after any change (same as CI):
 
 - `npm run typecheck`
-- `npm run test:coverage`: Vitest; coverage of `src/core/` must stay 100%. Every new core function needs a test.
+- `npm run test:coverage`: Vitest; coverage of `src/core/` must stay 100%. Every new core function needs a test. Unit tests (`tests/unit/`) never read the real data in `data/`: they use inline text or `tests/fixtures/`. Checks on the real files (`data/*.csv has no mistakes`, owner examples) live in `tests/data/` and run in the same command (owner rule, 5 Dec).
 - `npm run build`
 - `npx playwright test`: phone (Pixel 7) and desktop projects. Add a test for every new screen, sheet or way to do a job.
 - Report each result. If tests fail, show the failing tests.
