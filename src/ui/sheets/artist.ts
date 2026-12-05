@@ -3,7 +3,6 @@
 
 import { filterSongs } from '../../core/filters';
 import { buildIndex, search as searchSongs } from '../../core/search';
-import { normalize } from '../../core/songlist';
 import type { Song } from '../../core/songs';
 import { empty } from '../components/empty';
 import { filterIcon, searchBox } from '../components/search-row';
@@ -14,7 +13,7 @@ import { sheetRows } from '../fit';
 import { escape } from '../html';
 import { createPager } from '../pager';
 
-export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(name: string): void } {
+export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(id: string): void } {
   const { prefs, songs } = app;
   const pager = createPager(() => sheetRows(sheet));
   let artist: { name: string; songs: Song[]; index: ReturnType<typeof buildIndex> } | undefined;
@@ -72,8 +71,9 @@ export function createArtistSheet(app: App, sheet: HTMLDialogElement): { open(na
   });
 
   return {
-    open(name) {
-      const own = songs.filter((song) => normalize(song.artist) === normalize(name));
+    open(id) {
+      const own = songs.filter((song) => song.artists.some((credit) => credit.id === id));
+      const name = own[0]?.artists.find((credit) => credit.id === id)?.name ?? '';
       artist = { name, songs: own, index: buildIndex(own) };
       query = '';
       pager.reset();

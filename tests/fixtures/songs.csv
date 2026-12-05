@@ -1,29 +1,30 @@
 # Sing-K song list. How to edit: see README.md ("Updating the song list").
 # One song per line: title,artist,tj,ky,aliases (aliases are extra search words, split by ;)
-title,artist,tj,ky,aliases,country
-I feel sorry for you,아이유 (IU),31276,86212,
-Autumn morning,아이유 (IU),96499,49673,가을 아침
-Rapids,아이유 (IU),96551,90564,
-Hibernation,아이유 (IU),80967,28615,겨울잠
-I'll be the audience,아이유 (IU),86048,53273,관객이 될게
-That person,아이유 (IU),24525,27244,그 사람
-I hate him so much,아이유 (IU),35356,87252,
-It's you ⊙,아이유 (IU),33116,47157,
-You do that,아이유 (IU),31253,46680,
-So love,아이유 (IU),49499,90137,
-See you on Friday,아이유 (IU),37815,48312,금요일에 만나요
-Take the train,아이유 (IU),31874,86349,기차를 타고
-Stray puppy,아이유 (IU),35068,,
-Flower,아이유 (IU),38767,87983,꽃
-Kungttari shabara,아이유 (IU),47014,5932,쿵따리 샤바라
-Spring day,BTS,90001,90002,
-十年,陳奕迅,60001,,,
-さくら,森山直太朗,60003,,,
-Z Idol,아이유 (IU),70001,,,JP
-Z Love song,BTS,70002,,,HK
-Z Sunny day,BTS,70003,,,TW
-Z Hello Beijing,아이유 (IU),70004,,,CN
-Z Yesterday,BTS,70005,,,GB
-Z Mystery,Unknown Band,70006,,,
-Twin Echo,Unknown Band,71001,,,
-Twin Echo,Unknown Band,71002,,,
+title,artist_ids,tj,ky,aliases,country
+I feel sorry for you,A000001,31276,86212,
+Autumn morning,A000001,96499,49673,가을 아침
+Rapids,A000001,96551,90564,
+Hibernation,A000001,80967,28615,겨울잠
+I'll be the audience,A000001,86048,53273,관객이 될게
+That person,A000001,24525,27244,그 사람
+I hate him so much,A000001,35356,87252,
+It's you ⊙,A000001,33116,47157,
+You do that,A000001,31253,46680,
+So love,A000001,49499,90137,
+See you on Friday,A000001,37815,48312,금요일에 만나요
+Take the train,A000001,31874,86349,기차를 타고
+Stray puppy,A000001,35068,,
+Flower,A000001,38767,87983,꽃
+Kungttari shabara,A000001,47014,5932,쿵따리 샤바라
+Spring day,A000002,90001,90002,
+十年,A000003,60001,,,
+さくら,A000004,60003,,,
+Z Idol,A000001,70001,,,JP
+Z Love song,A000002,70002,,,HK
+Z Sunny day,A000002,70003,,,TW
+Z Hello Beijing,A000001,70004,,,CN
+Z Yesterday,A000002,70005,,,GB
+Z Mystery,A000005,70006,,,
+Twin Echo,A000005,71001,,,
+Twin Echo,A000005,71002,,,
+Z Duet,A000002;A000006,70007,,,

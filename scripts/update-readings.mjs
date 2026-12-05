@@ -6,7 +6,7 @@
 //
 // Output: one line per character, tab separated: character, Mandarin (pinyin, no tone), Cantonese (Jyutping, no tone),
 // Korean reading, Simplified form, Traditional form. The first reading of each kind is kept.
-// Characters: the common sets (Big5, GB 2312, JIS X 0208/0213, KS X 1001) plus every character in data/songs.csv.
+// Characters: the common sets (Big5, GB 2312, JIS X 0208/0213, KS X 1001) plus every character in data/songs.csv and data/artists.csv (artist names live there since the artist-id migration).
 // Unihan data is under the Unicode License v3 (see data/hanzi-readings.LICENSE.txt).
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ for (const file of ['Unihan_OtherMappings.txt', 'Unihan_IRGSources.txt', 'Unihan
     }
   }
 }
-for (const char of readFileSync('data/songs.csv', 'utf8')) {
+for (const char of readFileSync('data/songs.csv', 'utf8') + readFileSync('data/artists.csv', 'utf8')) {
   if (/[㐀-䶿一-鿿豈-﫿]/.test(char)) wanted.add(`U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
 }
 

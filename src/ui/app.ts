@@ -82,11 +82,11 @@ export function startApp(root: HTMLElement, list: SongList, searcher: SearchClie
     app.persist();
     songSheet.open(song);
   };
-  app.openArtist = (name) => artistSheet.open(name);
+  app.openArtist = (id) => artistSheet.open(id);
   // "Same artist": the Artists tab with that artist's modal on top. The tab change closes every sheet first.
-  app.showArtist = (name) => {
-    if (app.route() === 'artists') return artistSheet.open(name);
-    window.addEventListener('hashchange', () => artistSheet.open(name), { once: true });
+  app.showArtist = (id) => {
+    if (app.route() === 'artists') return artistSheet.open(id);
+    window.addEventListener('hashchange', () => artistSheet.open(id), { once: true });
     location.hash = '#/artists';
   };
 

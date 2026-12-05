@@ -20,7 +20,7 @@ test('the artist modal opens fresh for each artist: empty box, funnel off, first
   await press(page.getByRole('button', { name: /^BTS, \d+ songs$/ }));
   await expect(artistSheet(page).locator('h2')).toHaveText('BTS');
   await expect(artistSheet(page).getByRole('searchbox')).toHaveValue('');
-  await expect(artistSheet(page).locator('[data-sheet-results] .row-sub')).toHaveText(Array(4).fill('BTS'));
+  await expect(artistSheet(page).locator('[data-sheet-results] .row-sub')).toHaveText([...Array(4).fill('BTS'), 'BTS, Duo Star']); // Z Duet has two artists
 });
 
 test('the artist modal finds songs by 초성 and by number', async ({ page }) => {

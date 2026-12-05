@@ -1,7 +1,8 @@
 // Turns data/songs.csv into songs, and lists every mistake with its line number
 // so a hand edit that breaks the file fails CI with a clear message.
 
-import { COUNTRY_PATTERN } from './countries';
+import { artistCountries, COUNTRY_PATTERN } from './countries';
+import type { Artist } from './artists';
 import { CsvError, parseCsv, parseCsvLine } from './csv';
 
 export type Machine = 'tj' | 'ky';
@@ -10,7 +11,7 @@ export const MACHINE_LABEL: Record<Machine, string> = { tj: 'TJ', ky: 'KY' };
 export const MACHINE_NAME: Record<Machine, string> = { tj: 'TJ 태진', ky: 'KY 금영' };
 
 /** Column names, in the order the header row must list them. The `country` column after them is optional. */
-export const COLUMNS = ['title', 'artist', 'tj', 'ky', 'aliases', 'country'] as const;
+export const COLUMNS = ['title', 'artist_ids', 'tj', 'ky', 'aliases', 'country'] as const;
 const REQUIRED_COLUMNS = COLUMNS.length - 1;
 
 /** Song numbers are digits only, at most this long. */
@@ -20,14 +21,17 @@ export interface Song {
   /** Stable id: `TJ007000`, or `KY012345` when the song has no TJ number (see `songId`). */
   id: string;
   title: string;
+  /** The song's artists, in credit order (from the `artist_ids` column). At least one. */
+  artists: Artist[];
+  /** The artists' names joined with ", ": what the rows show and search reads. */
   artist: string;
   tj: string;
   ky: string;
   /** Extra search words: English title, nickname, romanization. */
   aliases: string[];
-  /** Two-letter country code, from the song's own `country` column or its artist (see countries.ts). Empty when unknown. */
+  /** Two-letter country code, from the song's own `country` column or its artists (see countries.ts). Empty when unknown. */
   country: string;
-  /** More countries when a song has several artists from different countries (the song shows under each flag). Unset for most songs. */
+  /** More countries when a song has several artists from different countries (the song shows under each flag). Unset for most songs; unset when the song has its own `country`. */
   otherCountries?: string[];
 }
 
@@ -57,6 +61,20 @@ export function legacySongId(title: string, artist: string): string {
   return `${title}\u0000${artist}`.normalize('NFKC').toLowerCase();
 }
 
+/** Separates the ids in the `artist_ids` column. */
+const ID_SEPARATOR = ';';
+
+function splitIds(value: string): string[] {
+  return value.split(ID_SEPARATOR).map((id) => id.trim()).filter(Boolean);
+}
+
+/** The country fields of a song from its own column or its artists: `country` is the main one. */
+function countriesOf(country: string, artists: Artist[]): Pick<Song, 'country' | 'otherCountries'> {
+  if (country) return { country };
+  const [main = '', ...others] = artistCountries(artists);
+  return others.length ? { country: main, otherCountries: others } : { country: main };
+}
+
 const CODE_PATTERN = new RegExp(`^\\d{1,${MAX_CODE_DIGITS}}$`);
 
 function checkCode(code: string, column: Machine, line: number, errors: string[]): void {
@@ -65,8 +83,8 @@ function checkCode(code: string, column: Machine, line: number, errors: string[]
   }
 }
 
-/** Parses the file. Rows with mistakes are left out and described in `errors`. */
-export function parseSongs(text: string): SongList {
+/** Parses the file; `artists` is the artist list (data/artists.csv) the ids point at. Rows with mistakes are left out and described in `errors`. */
+export function parseSongs(text: string, artists: ReadonlyMap<string, Artist>): SongList {
   const errors: string[] = [];
   let file;
   try {
@@ -94,10 +112,16 @@ export function parseSongs(text: string): SongList {
       errors.push(`Line ${line}: has ${fields.length} fields, expected at most ${COLUMNS.length}. Put a title with a comma in "double quotes".`);
       continue;
     }
-    const [title = '', artist = '', tj = '', ky = '', aliases = '', country = ''] = fields;
+    const [title = '', artistIds = '', tj = '', ky = '', aliases = '', country = ''] = fields;
     const before = errors.length;
     if (!title) errors.push(`Line ${line}: title is empty.`);
-    if (!artist) errors.push(`Line ${line}: artist is empty.`);
+    const credit: Artist[] = [];
+    if (splitIds(artistIds).length === 0) errors.push(`Line ${line}: artist_ids is empty.`);
+    for (const id of splitIds(artistIds)) {
+      const artist = artists.get(id);
+      if (artist) credit.push(artist);
+      else errors.push(`Line ${line}: artist ${id} is not in data/artists.csv.`);
+    }
     if (!tj && !ky) errors.push(`Line ${line}: needs a tj or ky number.`);
     checkCode(tj, 'tj', line, errors);
     checkCode(ky, 'ky', line, errors);
@@ -114,22 +138,28 @@ export function parseSongs(text: string): SongList {
     songs.push({
       id: songId(tj, ky),
       title,
-      artist,
+      artists: credit,
+      artist: credit.map((artist) => artist.name).join(', '),
       tj,
       ky,
       aliases: aliases
         .split(';')
         .map((alias) => alias.trim())
         .filter(Boolean),
-      country,
+      ...countriesOf(country, credit),
     });
   }
   return { songs, notice, errors };
 }
 
+/** Stops the fast reader at an artist id it does not know, so `parseSongs` reports the line. */
+function fail(id: string): never {
+  throw new Error(`unknown artist ${id}`);
+}
+
 /** Reads the song file for the app, quickly: no checks (the test `data/songs.csv has no mistakes` already made them in CI).
  * Gives the same songs as `parseSongs` for a file without mistakes. A file it cannot read goes to `parseSongs` for the messages. */
-export function loadSongs(text: string): SongList {
+export function loadSongs(text: string, artists: ReadonlyMap<string, Artist>): SongList {
   const songs: Song[] = [];
   let notice = '';
   let sawHeader = false;
@@ -147,11 +177,22 @@ export function loadSongs(text: string): SongList {
         continue;
       }
       const fields = line.includes('"') ? parseCsvLine(line, 0) : line.split(',').map((field) => field.trim());
-      const [title = '', artist = '', tj = '', ky = '', aliases = '', country = ''] = fields;
-      songs.push({ id: songId(tj, ky), title, artist, tj, ky, aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean), country });
+      const [title = '', artistIds = '', tj = '', ky = '', aliases = '', country = ''] = fields;
+      const credit = splitIds(artistIds).map((id) => artists.get(id) ?? fail(id));
+      if (credit.length === 0) fail('');
+      songs.push({
+        id: songId(tj, ky),
+        title,
+        artists: credit,
+        artist: credit.map((artist) => artist.name).join(', '),
+        tj,
+        ky,
+        aliases: aliases === '' ? [] : aliases.split(';').map((alias) => alias.trim()).filter(Boolean),
+        ...countriesOf(country, credit),
+      });
     }
   } catch {
-    return parseSongs(text);
+    return parseSongs(text, artists);
   }
   return { songs, notice, errors: [] };
 }

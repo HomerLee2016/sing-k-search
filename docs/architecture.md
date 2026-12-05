@@ -16,7 +16,7 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 
 | Folder | What it holds | May use |
 |---|---|---|
-| `src/core/` | Pure logic: CSV, songs, countries, Hangul, kana, Chinese readings, sound folding, search, typo fallback, browse (artists, Recent, sorts), filters (country, funnel), paging, prefs, import/export, the search session. No DOM, no `window`, no `localStorage`. | Only `core/` |
+| `src/core/` | Pure logic: CSV, songs, artists (`artists.ts`: `artist,country,id`), countries, Hangul, kana, Chinese readings, sound folding, search, typo fallback, browse (artists, Recent, sorts), filters (country, funnel), paging, prefs, import/export, the search session. No DOM, no `window`, no `localStorage`. | Only `core/` |
 | `src/worker/` | The search worker: builds the index and answers queries off the page. | Only `core/` |
 | `src/ui/components/` | Pieces several screens draw: song rows and lists, the filter set (funnel, search box, country button), sheet head, country button and list, the Saved menu, empty state, toast, menu keys. | `core/`, `ui/icons`, `ui/flags`, `ui/html`, `ui/pager`, `ui/context` (types), other components |
 | `src/ui/tabs/` | One file per tab (`search`, `artists`, `top`, `saved`), each with its own pager, view and taps. `tab.ts` is the shape app.ts expects. | components and the above; never another tab or a sheet |
@@ -33,6 +33,7 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 - **A tab** (`src/ui/tabs/tab.ts`) gives `view()` (markup for the page area, or `undefined` to keep the screen
   while a search answer is on its way), its `pager`, and optional `click` and `input` handlers. `app.ts` sends a tap
   to the tab first, then to the shared row handling (star, open), then to the tab's pager.
+- **Songs and artists are two files.** `songs.csv` points at artists by id (`artist_ids`), so `loadSongs(text, artists)` needs `loadArtists(text)` first, on the page and in the worker (`init` carries both texts). A `Song` has `artists` (objects) and `artist` (their names joined). The Artists tab and the artist modal use artist ids (`ArtistGroup.id`, `app.openArtist(id)`).
 - **The search** goes through `SearchClient` (`src/ui/search-client.ts`): query and how many results in, places and
   a match count out, from the worker or the page. `src/core/search-session.ts` asks one question at a time and keeps
   the last answer on screen. Artists asks the same worker (`target: 'artists'`, one entry per artist). The UI never calls the search index directly, except the artist modal, which
@@ -45,7 +46,8 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 | Change | Files |
 |---|---|
 | New search trick (a spelling, a script) | `src/core/` (a new file if it is a new idea), plus its unit test. No UI change. |
-| New column in a CSV | `src/core/songs.ts` or `countries.ts` and their tests; ask Homer first (see CLAUDE.md). |
+| New column in a CSV | `src/core/songs.ts` or `artists.ts` and their tests; ask Homer first (see CLAUDE.md). |
+| New artist, or another artist on a song | No code: a row in `data/artists.csv` (next free id), then its id in the song's `artist_ids`. |
 | New songs, artists or countries in the CSVs | No code. Follow [`data-principles.md`](data-principles.md) (no duplicates, conflicts go to an issue). |
 | New remembered setting | `src/core/prefs.ts` (one line in `Prefs`, `DEFAULT_PREFS` and `loadPrefs`) and its test. |
 | New filter | `src/core/filters.ts`, then the tab that shows its button. |

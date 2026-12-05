@@ -1,7 +1,7 @@
 # Data principles
 
 Rules for `data/songs.csv`, `data/artists.csv` and `data/aliases.csv`, so any thread or person edits the song list the
-same way. The file formats are in `README.md`; this page is the *why* and the *how*. Based on PRs 20, 22, 23 and 26,
+same way. Since 5 Dec, songs point at artists **by id**: `songs.csv` has `artist_ids` (`A000012;A000013`) and `artists.csv` is `artist,country,id` (section 3, "Artist ids"). The file formats are in `README.md`; this page is the *why* and the *how*. Based on PRs 20, 22, 23 and 26,
 issue 27 and `docs/ky-outstanding.md`.
 
 **Golden rules:** never invent a number; never guess when unsure (list it for Homer); do not add a second row for a song
@@ -36,7 +36,18 @@ allowed and kept).
 
 ## 3. Artist rules
 
-**Names (`songs.csv`)**
+**Artist ids (5 Dec, owner request: one song can have several artists, each with its own country)**
+- Every artist is one row of `artists.csv` with an id (`A000001`...) Ids are never reused or changed: a rename, a merge of two spellings or a country fix touches one row and every song follows. A new artist takes the next free number.
+- A song lists its artists in credit order in `artist_ids`, split by `;`. The row shows their names joined by `, ` (`BTS, Duo Star`). The Artists tab and the artist modal work per id, so a song with two artists is under both.
+- A song's country is its own `country` column, else the countries of its artists: the best ranked is the main one (the flag on the row), the others are extra, so the song shows under each country's filter. The Artists tab puts an artist under their own country only.
+- Two artists may not share a name (case and width ignored; the test names the line). If two real artists have one name, spell one so they differ and add an alias.
+- Split a credit into artists only when it is really two or more artists. A band name with `&` or `,` (`Earth, Wind & Fire`, `Hall & Oates`, `AC/DC`) is ONE artist. The one-off migration (`scripts/migrate_artist_ids.py`) split Hangul, kana and Han credits and plain commas, slashes and `feat.`, but kept every Latin `&` credit that has its own row, and every Latin credit with both `,` and `&`, whole (173, listed for the owner; some are really two artists, e.g. `Bill Medley & Jennifer Warnes`). To split one later: add the member artists, change that song's `artist_ids`, delete the credit's row (the test fails on a row with no songs).
+- A member of a split credit with no country of its own took the credit's country only when every credit it appears in agreed (the script lists conflicts); a still-blank member got a country from its script (Hangul KR, kana JP, Chinese script CN; 佚名, 外国歌曲, 群星 stay blank). The same script rule gave a country to every artist that had no row in `artists.csv` yet (mostly Hangul-named artists of the KY-only songs: about 5,250 KR, 300 JP). Unverified by hand: the owner skims `country-by-script`; artists whose credits disagree are left blank (`country-conflicts`).
+- Saved, Recent and export / import are unchanged: they use song ids and numbers, never artist ids.
+- `aliases.csv` still works on names (search hints). Search reads a song's joined artist names; the Artists tab searches artist names, one entry per id.
+- `Song.artist` (the joined names) is what rows show and search reads; `Song.artists` holds the artist objects. The search worker is given both files (`songs.csv` and `artists.csv`) and the Chinese-readings build reads both, because Han names now live in `artists.csv`.
+
+**Names**
 - One main display name per artist. `(Feat. X)`, `(Duet With X)`, `(With X)` leave the artist and go to the song's
   `aliases` column (still searchable).
 - Variants that differ only by case, spacing or punctuation use the most common spelling in the file.
@@ -60,10 +71,9 @@ allowed and kept).
 - `aliases.csv` is only needed when search cannot link the names itself. Search already ignores case, spaces and punctuation and
   links Traditional / Simplified and the credit order, so those merges need no alias line. Cross-script names and translations do
   (`공일오비;015B`).
-- `artists.csv`: the main name keeps its own country; if it has none, take the variant's. Rows of names that no longer have
-  songs are removed (the test `only names artists that have songs` fails otherwise). Report every country that differed.
+- `artists.csv`: the main name keeps its own country; if it has none, take the variant's. When two artist rows are merged, move the songs' `artist_ids` to the surviving id and delete the other row (the test `only lists artists that have songs` fails otherwise). Report every country that differed.
 
-**Countries (`artists.csv`, `artist,country`)**
+**Countries (`artists.csv`, `artist,country,id`)**
 - **How to pick an artist's country (owner's order, 30 Nov).** Use the first step that gives an answer:
   1. The artist's own row in `artists.csv`.
   2. The country of some of the artist's songs (a song's own `country` column).
@@ -72,8 +82,7 @@ allowed and kept).
   If several countries come up (a credit with many artists, or one artist with songs in several countries), the tie-break is
   **KR > JP > HK > TW > CN > blank**. This is a K-system, so Korea comes first.
 - The country is data, never a guess in the app. A song's own `country` column overrides its artist.
-- A credit with several artists (`A,B`, `A & B`, `A feat. B`, `A(Feat. B)`): if all known members share a country, use it; if they
-  differ, **KR > JP > HK > TW > CN > Global** (first listed among globals). The code does this (`creditCountry`).
+- A song with several artists: the code takes each artist's country, best ranked **KR > JP > HK > TW > CN > Global** (first listed among globals) first (`artistCountries`); the song shows under all of them. Set each artist's country on their own row.
 - Blank = unknown = Global, shown only under All countries. Fill a country only when you are about 90% sure.
 - TJ writes Chinese titles in Simplified, so the script alone cannot tell TW, HK and CN. Use the artist, not the script.
 - Rows under a comment header in `artists.csv` were inferred from TJ number ranges and may be a few percent wrong.
@@ -91,13 +100,13 @@ Do this for every new song, in order. Matching is by **title + mapped artist**, 
 
 1. **Normalise the title**: ignore case, spaces, punctuation and brackets (`Hello (Remix)` ~ `HELLO REMIX`). Keep
    version markers like `PART2`, `1998`, `Remix` in mind: they may be a different song.
-2. **Map the artist to an existing artist first** (compare artists as a sorted *set*, with spaces removed). Look in `aliases.csv` and `artists.csv`, then try: reordered duos
+2. **Map the artist to an existing artist first** (find the row in `artists.csv`, use its id; compare artists as a sorted *set*, with spaces removed). Look in `aliases.csv` and `artists.csv`, then try: reordered duos
    (`임철우,김학래` = `김학래,임철우`), romanisation (`Park Hyo Shin` = `박효신`), Traditional vs Simplified, case and
    width, `한글(English)`, feat/duet text, a group written with its member.
 3. **Search the song list** for the normalised title under that artist (and under its aliases). Also look at rows
    with the same title and a *different* artist spelling: that is usually the same song.
 4. **One match:** fill only the missing `tj` or `ky` on that row. Never overwrite a number that is already there.
-5. **No match:** append a new row, using the existing artist's spelling (not the source page's). Leave unknown
+5. **No match:** append a new row with the existing artist's id (not the source page's spelling); a new artist first gets a row in `artists.csv`. Leave unknown
    numbers empty.
 6. **Anything unclear:** do not guess. Add it to a list for Homer (section 5).
 7. Run `npm run test:coverage` (the data tests catch repeated rows and numbers) and say how many rows were
@@ -184,8 +193,7 @@ Where these rules and the code or scripts differ today (nothing was changed to f
    there is no repeatable check yet, so new batches must map artists first (section 4).
 4. **Blank country shows no flag, not a Global flag.** The rule is "blank = Global", but the app shows an empty slot
    (`row-flag.ts`) and only lists these songs under All countries. `ZZ` rows in `artists.csv` fall under Other.
-5. **Credits ranking uses only listed artists.** A duo with one unlisted member takes the listed member's country,
-   which may be wrong. `artistMembers` also splits on `x` and `with`, which can split a real name.
+5. **Credits are split once, at migration (5 Dec).** After that a credit is whatever `artist_ids` says; nothing splits names in the app any more (`artistMembers` is gone). A new row with two artists must list both ids by hand. 173 Latin `&` credits were kept as one artist and may really be two (see section 3).
 6. **KY-only rows are never auto-merged.** Until Homer merges them by hand, a song can appear twice (once with TJ,
    once with KY). There is no list of likely pairs apart from the "Same title in list" column of `ky-outstanding.md`.
 7. **Remaining TJ pages** are not yet in; the README source list says which ranges are done.

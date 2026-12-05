@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildIndex, compareSongs, createIndex, createSearcher, listSongs, extendIndex, isIndexComplete, normalize, search, searchTop, smallest } from '../../src/core/search';
 import { parseAliases } from '../../src/core/aliases';
-import { parseSongs } from '../../src/core/songs';
+import { parseNamed } from './named';
 
-const list = parseSongs(`title,artist,tj,ky,aliases
+const list = parseNamed(`title,artist,tj,ky,aliases
 봄날,방탄소년단 (BTS),11111,22222,Spring Day
 좋은 날,아이유 (IU),11112,22223,Good Day
 밤편지,아이유 (IU),11113,,Through the Night
@@ -78,7 +78,7 @@ describe('search', () => {
 
 describe('compareSongs', () => {
   it('sorts by title, then artist', () => {
-    const [a, b] = parseSongs('title,artist,tj,ky,aliases\nSame,B,1,,\nSame,A,2,,').songs;
+    const [a, b] = parseNamed('title,artist,tj,ky,aliases\nSame,B,1,,\nSame,A,2,,').songs;
     expect(compareSongs(a, b)).toBeGreaterThan(0);
   });
 });
@@ -162,7 +162,7 @@ describe('two stages of keys', () => {
   });
 
   it('extendIndex can stop after stage one, or in the middle of stage two', () => {
-    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artists: [], artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
     const lazy = createIndex(many);
     expect(extendIndex(lazy, Infinity, undefined, 'text')).toBe(true);
     expect(lazy.deep).toBe(0);
@@ -176,7 +176,7 @@ describe('two stages of keys', () => {
   });
 
   it('stops when a budget ends in the middle of stage one', () => {
-    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artists: [], artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
     const lazy = createIndex(many);
     let clock = 0;
     expect(extendIndex(lazy, 1, () => (clock += 5), 'text')).toBe(false);
@@ -186,7 +186,7 @@ describe('two stages of keys', () => {
 
 describe('extendIndex', () => {
   it('stops when the time budget is spent and carries on next call', () => {
-    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
+    const many = Array.from({ length: 450 }, (_, i) => ({ id: `s${i}`, title: `Song ${i}`, artists: [], artist: 'A', tj: String(i + 1), ky: '', aliases: [], country: '' }));
     const lazy = createIndex(many);
     let clock = 0;
     const tick = () => (clock += 5);
@@ -251,7 +251,7 @@ describe('positions and Searcher', () => {
 
 describe('search by sound', () => {
   const sound = buildIndex(
-    parseSongs(`title,artist,tj,ky,aliases
+    parseNamed(`title,artist,tj,ky,aliases
 팥빙수,Somebody,50001,,
 Bingsoo,Someone Else,50002,,
 Gangnam Style,PSY,50003,,
@@ -317,7 +317,7 @@ describe('search in Japanese and Chinese', () => {
     年: ['nian', 'nin', '년', '', ''],
   } as const;
   const asia = buildIndex(
-    parseSongs(`title,artist,tj,ky,aliases
+    parseNamed(`title,artist,tj,ky,aliases
 十年,陳奕迅,60001,,
 愛情,Someone,60002,,
 さくら,森山直太朗,60003,,
@@ -371,7 +371,7 @@ Plain Title,Plain Artist,60008,,`).songs,
   });
 
   it('works without a readings table', () => {
-    const plain = buildIndex(parseSongs('title,artist,tj,ky,aliases\n十年,陳奕迅,60001,,\n').songs);
+    const plain = buildIndex(parseNamed('title,artist,tj,ky,aliases\n十年,陳奕迅,60001,,\n').songs);
     expect(search(plain, 'chenyixun')).toEqual([]);
     expect(search(plain, '十年')).toHaveLength(1);
   });
@@ -379,7 +379,7 @@ Plain Title,Plain Artist,60008,,`).songs,
 
 describe('search with a slip', () => {
   const slips = buildIndex(
-    parseSongs(`title,artist,tj,ky,aliases
+    parseNamed(`title,artist,tj,ky,aliases
 사랑해요,Someone,70001,,
 Butterfly Garden,Someone,70002,,
 abcde1 zzz,A,70003,,
@@ -420,7 +420,7 @@ fghij6 yyy,B,70014,,`).songs,
 });
 
 describe('artist aliases', () => {
-  const songs = parseSongs(`title,artist,tj,ky,aliases
+  const songs = parseNamed(`title,artist,tj,ky,aliases
 You,비스트,1,,
 Fiction,BEAST,2,,
 Solo Song,윤두준,3,,

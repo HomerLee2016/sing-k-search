@@ -38,7 +38,7 @@ export function pageSearch(songs: Song[], aliases?: Aliases): SearchClient {
   };
 }
 
-export function createSearchClient(text: string, songs: Song[], aliasText: string, aliases: Aliases): SearchClient {
+export function createSearchClient(text: string, artistText: string, songs: Song[], aliasText: string, aliases: Aliases): SearchClient {
   if (typeof Worker === 'undefined') return pageSearch(songs, aliases);
   let worker: Worker;
   try {
@@ -61,7 +61,7 @@ export function createSearchClient(text: string, songs: Song[], aliasText: strin
     for (const request of waiting.values()) void fallback.search(request.query, request.limit, request.target).then(request.resolve);
     waiting.clear();
   };
-  worker.postMessage({ type: 'init', text, aliases: aliasText });
+  worker.postMessage({ type: 'init', text, artists: artistText, aliases: aliasText });
 
   return {
     search: (query, limit, target) => {
