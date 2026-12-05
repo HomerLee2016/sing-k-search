@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseAliases } from '../../src/core/aliases';
 import { createIdResolver, moveToCurrentIds } from '../../src/core/song-ids';
-import { legacySongId, loadSongs } from '../../src/core/songs';
+import { legacySongId } from '../../src/core/songs';
+import { loadNamed } from './named';
 
-const songs = loadSongs(`title,artist,tj,ky,aliases
+const songs = loadNamed(`title,artist,tj,ky,aliases
 Midnight blue,ELO,7158,,
 Warning,Green Day,7597,,
 Gee,소녀시대,,4321,
@@ -24,7 +25,7 @@ describe('createIdResolver', () => {
   });
 
   it('finds a song by its KY id after a TJ number was added to it', () => {
-    const later = createIdResolver(loadSongs('title,artist,tj,ky,aliases\nGee,소녀시대,9999,4321,').songs);
+    const later = createIdResolver(loadNamed('title,artist,tj,ky,aliases\nGee,소녀시대,9999,4321,').songs);
     expect(later('KY004321')).toBe('TJ009999');
   });
 
@@ -97,7 +98,7 @@ describe('moveToCurrentIds', () => {
 });
 
 describe('songs with the same title and artist', () => {
-  const twins = loadSongs('title,artist,tj,ky,aliases\nSame song,Same Artist,100,,\nSame song,Same Artist,200,50,\nSame song,Same Artist,,300,\n').songs;
+  const twins = loadNamed('title,artist,tj,ky,aliases\nSame song,Same Artist,100,,\nSame song,Same Artist,200,50,\nSame song,Same Artist,,300,\n').songs;
   const again = createIdResolver(twins);
 
   it('keeps each row with its own id', () => {

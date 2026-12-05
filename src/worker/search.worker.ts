@@ -3,6 +3,7 @@
 
 import readings from 'virtual:song-readings';
 import { loadAliases, type Aliases } from '../core/aliases';
+import { loadArtists } from '../core/artists';
 import { artistEntries, artistGroups } from '../core/browse';
 import { createSearcher, type Searcher } from '../core/search';
 import { loadSongs, type Song } from '../core/songs';
@@ -18,10 +19,10 @@ function warm(): void {
   if (searcher && !searcher.warm(12)) setTimeout(warm, 4);
 }
 
-scope.onmessage = (event: MessageEvent<{ type: 'init'; text: string; aliases: string } | { type: 'search'; id: number; query: string; limit: number; target?: 'songs' | 'artists' }>) => {
+scope.onmessage = (event: MessageEvent<{ type: 'init'; text: string; artists: string; aliases: string } | { type: 'search'; id: number; query: string; limit: number; target?: 'songs' | 'artists' }>) => {
   const message = event.data;
   if (message.type === 'init') {
-    songs = loadSongs(message.text).songs;
+    songs = loadSongs(message.text, loadArtists(message.artists)).songs;
     aliases = loadAliases(message.aliases);
     searcher = createSearcher(songs, readings, aliases);
     setTimeout(warm, 0);

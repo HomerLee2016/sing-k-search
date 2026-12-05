@@ -1,8 +1,8 @@
 // The filters every song list shares: the country button and the funnel ("only songs with a number on this machine").
 // One place, so Search, Artists and the artist modal always filter the same way.
 
-import { withNumber } from './browse';
-import { onlyCountry, type CountryChoice } from './countries';
+import { withNumber, type ArtistGroup } from './browse';
+import { choiceOf, onlyCountry, type CountryChoice } from './countries';
 import type { Machine, Song } from './songs';
 
 export interface SongFilter {
@@ -35,4 +35,10 @@ export function rememberedFilter(): (songs: Song[], filter: SongFilter) => Song[
     last = { from: songs, key, out: filterSongs(songs, filter) };
     return last.out;
   };
+}
+
+/** The artists the country button keeps: an artist sits under their own country (a song with two artists shows under both, so the
+ * artist list must not put one artist under the other's country). `all` keeps everyone, including artists with no country. */
+export function artistsInCountry(groups: ArtistGroup[], choice: CountryChoice): ArtistGroup[] {
+  return choice === 'all' ? groups : groups.filter((group) => choiceOf(group.country) === choice);
 }

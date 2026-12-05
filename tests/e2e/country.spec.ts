@@ -36,7 +36,8 @@ test('picking a country filters Search, and All countries removes the filter', a
   await expect(rows(page).first()).toBeVisible();
   await pick(page, 'Taiwan');
   await expect(button(page)).toHaveAccessibleName('Country: Taiwan');
-  await expect.poll(() => titles(page)).toEqual(['Z Sunny day']);
+  // Z Duet has two artists, BTS (KR) and Duo Star (TW): it shows under both filters.
+  await expect.poll(async () => (await titles(page)).sort()).toEqual(['Z Duet', 'Z Sunny day']);
   await pick(page, 'Hong Kong');
   await expect.poll(() => titles(page)).toEqual(['Z Love song']);
   await pick(page, 'Other');
@@ -96,25 +97,26 @@ test('Artists rows have a flag in the same place, and the artist names line up',
   await expect(page.locator('[data-artists] .row-flag[role="img"]').first()).toHaveAccessibleName(/./);
   const xs = await page.locator('[data-artists] .row-title').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
   expect(new Set(xs).size).toBe(1);
-  await pick(page, 'Japan');
+  await pick(page, 'Korea');
   await expect(page.locator('[data-artists] .row-flag').first()).toBeVisible(); // same format with a country chosen
   expect(await flags.count()).toBe(await page.locator('[data-artists] .row').count());
-  await expect(flags.first()).toHaveAccessibleName('Japan');
+  await expect(flags.first()).toHaveAccessibleName('Korea');
 });
 
 test('Artists follows the country choice and has its own flag button', async ({ page }) => {
   await page.goto('./#/artists');
   await expect(button(page)).toBeVisible();
-  await expect(page.locator('[data-artists] .row-title')).toHaveCount(5); // every artist in the fixture
+  await expect(page.locator('[data-artists] .row-title')).toHaveCount(6); // every artist in the fixture
   await pick(page, 'Taiwan');
-  await expect(page.locator('[data-artists] .row-title')).toHaveText(['BTS']);
+  // An artist sits under their own country: Duo Star is TW; BTS (KR) is not listed under Taiwan although they share a song.
+  await expect(page.locator('[data-artists] .row-title')).toHaveText(['Duo Star']);
   // The choice carries over to Search and is remembered after a reload.
   await press(page.getByRole('link', { name: 'Search' }));
   await expect(button(page)).toHaveAccessibleName('Country: Taiwan');
-  await expect.poll(() => titles(page)).toEqual(['Z Sunny day']);
+  await expect.poll(async () => (await titles(page)).sort()).toEqual(['Z Duet', 'Z Sunny day']);
   await page.reload();
   await expect(button(page)).toHaveAccessibleName('Country: Taiwan');
-  await expect.poll(() => titles(page)).toEqual(['Z Sunny day']);
+  await expect.poll(async () => (await titles(page)).sort()).toEqual(['Z Duet', 'Z Sunny day']);
 });
 
 test('the list closes on Escape and on a tap outside, and works with the keyboard', async ({ page }) => {

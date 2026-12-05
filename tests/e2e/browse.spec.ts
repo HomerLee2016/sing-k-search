@@ -125,6 +125,7 @@ test('Artists search is the same smart search as songs: initials, sound-alike sp
   await page.goto('./#/artists');
   const box = page.getByRole('searchbox', { name: 'Search artists' });
   await box.fill('ㅇㅇㅇ'); // 초성, as in Search
+  await expect(page.locator('[data-artist]')).toHaveCount(1); // the answer has arrived
   await expect(page.locator('[data-artist]')).toHaveText(/아이유/);
   await box.fill('aiyu'); // a sound-alike spelling
   await expect(page.getByRole('button', { name: /^아이유 \(IU\), \d+ songs$/ })).toBeVisible();

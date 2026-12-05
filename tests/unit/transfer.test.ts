@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { loadSongs, type Song } from '../../src/core/songs';
+import type { Song } from '../../src/core/songs';
+import { loadNamed } from './named';
 import {
   buildExport,
   exportFileName,
@@ -10,7 +11,7 @@ import {
   parseNumberList,
 } from '../../src/core/transfer';
 
-const songs: Song[] = loadSongs(`title,artist,tj,ky,aliases
+const songs: Song[] = loadNamed(`title,artist,tj,ky,aliases
 Flower,Jisoo,111,,
 Rapids,Yuna,222,2220,
 Gicha,IU,,3330,

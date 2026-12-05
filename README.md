@@ -19,15 +19,16 @@ It is a static site: no server, no account, nothing leaves the phone.
 All songs live in one file: [`data/songs.csv`](data/songs.csv). Edit it on GitHub (pencil icon) or in any spreadsheet app, then open a PR. CI checks the file.
 
 ```csv
-title,artist,tj,ky,aliases
-Take the train,아이유 (IU),31874,86349,기차를 타고
-Stray puppy,아이유 (IU),35068,,
+title,artist_ids,tj,ky,aliases
+Take the train,A00123,31874,86349,기차를 타고
+Stray puppy,A00123,35068,,
+Hold on,A00123;A00456,40001,,
 ```
 
 | Column | Required | What to put |
 |---|---|---|
 | `title` | yes | Song title as you want to see it. |
-| `artist` | yes | Artist. Tip: `아이유 (IU)` so both spellings find it. |
+| `artist_ids` | yes | The artist's id from [`data/artists.csv`](data/artists.csv) (`A00123`). A song with several artists lists every id, split by `;`, in credit order. Look the name up in `artists.csv`; if the artist is not there yet, add a line for them first (next free id). |
 | `tj` | one of `tj` / `ky` | TJ number, digits only. Leave empty if unknown. |
 | `ky` | one of `tj` / `ky` | KY number, digits only. Leave empty if unknown. |
 | `aliases` | no | Extra search words, split by `;` (Korean title, English title, nickname). |
@@ -35,7 +36,7 @@ Stray puppy,아이유 (IU),35068,,
 Rules:
 
 - The first row must be the header exactly as above.
-- A title or artist with a comma goes in double quotes: `"Hello, Goodbye",Artist,12345,,`
+- A title with a comma goes in double quotes: `"Hello, Goodbye",A00123,12345,,`
 - Lines starting with `# ` (hash and a space) are comments. A name that starts with `#`, like `#안녕`, is data.
 - A comment `# notice: your text` shows that text in a small box at the top of the app. Delete the line to hide it.
 - The same number twice on one machine is an error. The same title + artist on two rows (different numbers) is fine: both show.
@@ -44,10 +45,10 @@ Rules:
 
 The flag button filters by country. Two places set it:
 
-- [`data/artists.csv`](data/artists.csv): `artist,country`, one line per artist, e.g. `YOASOBI,JP`. The artist must be written exactly as in `songs.csv` (case and width are ignored). Use a two-letter code: `KR`, `JP`, `CN`, `HK`, `TW`; any other code (`US`, `GB`, `PH`...) shows under Other.
-- An optional sixth column `country` in `songs.csv` (header `title,artist,tj,ky,aliases,country`) for one song that differs from its artist, e.g. a Korean artist's Japanese-language song.
+- [`data/artists.csv`](data/artists.csv): `artist_id,artist,country`, one line per artist, e.g. `A01234,YOASOBI,JP`. The id never changes (rename the artist freely; the songs stay linked), two artists cannot share a name, and every artist must have at least one song. Use a two-letter code: `KR`, `JP`, `CN`, `HK`, `TW`; any other code (`US`, `GB`, `PH`...) shows under Other.
+- An optional sixth column `country` in `songs.csv` (header `title,artist_ids,tj,ky,aliases,country`) for one song that differs from its artist, e.g. a Korean artist's Japanese-language song.
 
-Leave it empty when you do not know: those songs show under All countries only. A bad code or a repeated artist fails the test `data/artists.csv has no mistakes` with its line number.
+Leave it empty when you do not know: those artists show under All countries only. A song with artists from two countries (`林俊杰;蔡卓妍` = TW + HK) shows under both. A bad id or code, or a repeated id or name, fails the test `data/artists.csv has no mistakes` with its line number; an id in `songs.csv` that is not in `artists.csv` fails `data/songs.csv has no mistakes`.
 
 ## Artist aliases
 
