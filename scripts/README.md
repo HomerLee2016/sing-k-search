@@ -142,8 +142,9 @@ CSV columns: `source`, `page` (the range such as `1001~2000`, or the artist page
   flagged `CHECK` in the report. A song listed twice with different numbers is counted either way. Known cases: B1A4 has a row
   with no number cells on the page itself, so the page's total is 1 higher than what can be read; Apink's page total is 1 lower than
   the titles read.
-- **Pages with no readable table** are listed as "no song table found" and write no rows. A2O is an index of sub-pages. BADVILLAIN
-  uses a different layout (one small box per song with `곡 번호`), which is not read yet.
+- **Pages with no readable table** are listed as "no song table found" and write no rows. A2O is an index of sub-pages.
+- **One number column is enough:** a table with `곡 제목` and only `TJ` (or only `금영`) is read; the other number stays empty.
+  BADVILLAIN's page is like this (3 songs).
 - Rows whose title and artist are `-` are empty number slots. They are counted in the report, not written. Text is kept as on
   the page.
 - The report lists, per page: songs found, empty slots, numbers missing from the page, rows with an unexpected number of

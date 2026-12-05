@@ -206,12 +206,12 @@ ARTIST_LABELS = ("가수", "아티스트")
 
 
 def _find_columns(row: list):
-    """Column numbers (title, tj, ky) of a header row, or None if it is not one. Names vary: `곡 제목` / `곡명`,
+    """Column numbers (title, tj, ky) of a header row (tj or ky is None when the table has no such column), or None. Names vary: `곡 제목` / `곡명`,
     `TJ` / `TJ(태진)`, `금영` / `KY`."""
     title = next((i for i, c in enumerate(row) if c.strip() in TITLE_LABELS), None)
     tj = next((i for i, c in enumerate(row) if c.strip().upper().startswith("TJ")), None)
     ky = next((i for i, c in enumerate(row) if c.strip().startswith("금영") or c.strip().upper() == "KY"), None)
-    return (title, tj, ky) if None not in (title, tj, ky) else None
+    return (title, tj, ky) if title is not None and (tj is not None or ky is not None) else None  # a table may have only TJ
 
 
 def artist_page_rows(html: str):
@@ -240,7 +240,7 @@ def artist_page_rows(html: str):
                 mine = songs[checked:]
                 checked = len(songs)
                 for k, col in (("tj", c_tj), ("ky", c_ky)):
-                    if re.fullmatch(r"\d+", r[col].strip()):
+                    if col is not None and re.fullmatch(r"\d+", r[col].strip()):
                         rows_n = sum(1 for sg in mine if sg[k])
                         titles_n = len({sg["title"] for sg in mine if sg[k]})
                         if int(r[col]) not in (rows_n, titles_n):
@@ -252,8 +252,8 @@ def artist_page_rows(html: str):
             if len({x.strip() for x in r}) == 1:
                 album_now = title
                 continue
-            tjs, tjp = clean_number(r[c_tj])
-            kys, kyp = clean_number(r[c_ky])
+            tjs, tjp = clean_number(r[c_tj]) if c_tj is not None else ([], "")
+            kys, kyp = clean_number(r[c_ky]) if c_ky is not None else ([], "")
             for problem in (tjp, kyp):
                 if problem:
                     notes.append(f"  {title}: {problem}")
@@ -274,7 +274,7 @@ def artist_page_rows(html: str):
                     songs.append({"title": title, "tj": digits if k == "tj" else "", "ky": digits if k == "ky" else "",
                                   "note": note2, "artist": artist, "album": album})
     if not found_header:
-        notes.append("  no song table found (no header row with 곡 제목 / TJ / 금영)")
+        notes.append("  no song table found (no header row with 곡 제목 and TJ and/or 금영)")
     return songs, notes, nonum
 
 
