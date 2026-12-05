@@ -29,6 +29,11 @@ allowed and kept).
 - Adding a TJ number to a KY-only row changes its id. `createIdResolver` (`src/core/song-ids.ts`) rewrites the old
   KY id on load. Old saves stored by title + artist are moved once on load (title first, then the artist as it was
   before the tidy). An id that matches nothing is kept, not dropped.
+- **Lesson (5 Dec, saved songs vanished):** PR 42 added a KY-only twin row for many songs (same title + artist, other code).
+  The resolver treated two matches as "unclear" and dropped every old title + artist save that had a twin (1,021 of 59,568 old
+  ids). Twins now match the first row (the TJ one). Recent (`viewed`) is moved like Saved. After any change that adds rows
+  with an existing title + artist, replay old ids against the new data before merging: old numeric ids (TJ/KY) from every
+  earlier `songs.csv` all still resolve; 52 old title + artist ids with misspelled artists still match nothing and stay stored.
 - Export / import use **numbers** per machine, never ids, so files survive any data change.
 - The same number twice on one machine fails `data/songs.csv has no mistakes`. **Same title + artist on two rows is allowed** (owner
   decision, 30 Nov: the app's job is to show the codes, so a smooth experience beats deduping). Both rows show, each with its own

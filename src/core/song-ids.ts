@@ -23,7 +23,8 @@ function sameArtist(old: string, current: string, aliases: Aliases | undefined):
 /** Turns any id ever stored into the song's current id, or `undefined` when no song matches.
  * An old title + artist id is matched on the title first, then on the artist as it was written before it was tidied:
  * the same name ignoring case and punctuation, one name inside the other, or the same alias group.
- * A title only one song has matches even if the artist cannot be recognised; two possible songs match none. */
+ * Several rows of the same title and artist (twins) match the first one. A title only one song has matches even if the
+ * artist cannot be recognised; several songs of that title by other artists match none. */
 export function createIdResolver(songs: readonly Song[], aliases?: Aliases): (id: string) => string | undefined {
   const byNumber = new Map<string, Song>();
   for (const song of songs) for (const machine of MACHINES) if (song[machine]) byNumber.set(machineId(machine, song[machine]), song);
@@ -54,21 +55,23 @@ export function createIdResolver(songs: readonly Song[], aliases?: Aliases): (id
     const candidates = byTitle.get(normalize(id.slice(0, split))) ?? [];
     const artist = id.slice(split + 1);
     const same = candidates.filter((song) => sameArtist(artist, song.artist, aliases));
-    if (same.length === 1) return same[0].id;
-    return same.length === 0 && candidates.length === 1 ? candidates[0].id : undefined;
+    // Twins (a TJ row and a KY-only row of one song, since the KY numbers were added) match together: the first stands for the old save.
+    if (same.length > 0) return same[0].id;
+    return candidates.length === 1 ? candidates[0].id : undefined;
   };
 }
 
 export interface MovedPrefs {
   saved: string[];
   opens: Record<string, number>;
+  viewed: string[];
   /** False when every id was already current, so nothing needs writing. */
   changed: boolean;
 }
 
 /** Gives saved songs and open counts their current ids. Order is kept, two ids that turn out to be one song become one
  * (open counts add up), and an id that matches no song is kept as it is: it may match after the next song list update. */
-export function moveToCurrentIds(prefs: Pick<Prefs, 'saved' | 'opens'>, resolve: (id: string) => string | undefined): MovedPrefs {
+export function moveToCurrentIds(prefs: Pick<Prefs, 'saved' | 'opens' | 'viewed'>, resolve: (id: string) => string | undefined): MovedPrefs {
   const saved: string[] = [];
   const seen = new Set<string>();
   for (const id of prefs.saved) {
@@ -78,11 +81,21 @@ export function moveToCurrentIds(prefs: Pick<Prefs, 'saved' | 'opens'>, resolve:
       saved.push(now);
     }
   }
+  const viewed: string[] = [];
+  const seenViewed = new Set<string>();
+  for (const id of prefs.viewed) {
+    const now = resolve(id) ?? id;
+    if (!seenViewed.has(now)) {
+      seenViewed.add(now);
+      viewed.push(now);
+    }
+  }
   const opens: Record<string, number> = {};
   for (const [id, count] of Object.entries(prefs.opens)) {
     const now = resolve(id) ?? id;
     opens[now] = (opens[now] ?? 0) + count;
   }
-  const changed = saved.length !== prefs.saved.length || saved.some((id, at) => id !== prefs.saved[at]) || JSON.stringify(opens) !== JSON.stringify(prefs.opens);
-  return { saved, opens, changed };
+  const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((id, at) => id === b[at]);
+  const changed = !sameList(saved, prefs.saved) || !sameList(viewed, prefs.viewed) || JSON.stringify(opens) !== JSON.stringify(prefs.opens);
+  return { saved, opens, viewed, changed };
 }
