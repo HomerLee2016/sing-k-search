@@ -35,17 +35,42 @@ test('Light and Dark override the phone and are remembered', async ({ page }) =>
   await expect(settingsSheet(page)).toBeHidden();
 });
 
-test('Settings shows the disclaimer and the data credit', async ({ page }) => {
+test('Settings shows only the update date and a Disclaimer link; the disclaimer slides in with Back', async ({ page }) => {
   await page.goto('./');
   await press(page.getByRole('button', { name: 'Settings' }));
-  const about = settingsSheet(page).locator('[data-about]');
+  const sheet = settingsSheet(page);
+  const about = sheet.locator('[data-about]');
+  await expect(about).toBeHidden();
+  await expect(sheet.getByRole('button', { name: 'Back' })).toBeHidden();
+  await press(sheet.getByRole('button', { name: 'Disclaimer' }));
+  await expect(about).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Back' })).toBeVisible();
   await expect(about).toContainText('Unofficial, non-commercial');
   await expect(about).toContainText('TJ Media');
   await expect(about).toContainText('Keumyoung');
   await expect(about).toContainText('Namu Wiki');
+  await expect(about).toContainText('karaoke-codes by benjiminii');
   await expect(about).toContainText('do not scrape');
   await expect(about).toContainText('github.com/HomerLee2016/sing-k-search/issues');
-  await expect(settingsSheet(page).locator('a')).toHaveCount(0);
+  await expect(sheet.locator('a')).toHaveCount(0);
+  // The title stays "Settings" and Close stays at the top-right of the same head.
+  const close = await sheet.getByRole('button', { name: 'Close' }).boundingBox();
+  const box = await sheet.boundingBox();
+  expect(close!.x + close!.width).toBeGreaterThan(box!.x + box!.width - 20);
+  await press(sheet.getByRole('button', { name: 'Back' }));
+  await expect(sheet.getByRole('radio', { name: 'Light' })).toBeVisible();
+  await expect(about).toBeHidden();
+});
+
+test('Close is at the top-right of every sheet', async ({ page }) => {
+  await page.goto('./');
+  await press(page.getByRole('button', { name: 'Settings' }));
+  for (const id of ['#settings-sheet']) {
+    const sheet = page.locator(id);
+    const close = await sheet.getByRole('button', { name: 'Close' }).boundingBox();
+    const box = await sheet.boundingBox();
+    expect(close!.x).toBeGreaterThan(box!.x + box!.width / 2);
+  }
 });
 
 test('Text size: Medium is the default, Small and Large rescale the text and are remembered', async ({ page }) => {

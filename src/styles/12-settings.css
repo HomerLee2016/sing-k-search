@@ -8,3 +8,21 @@
 .settings-note { font-size: var(--text-s); color: var(--muted); margin-top: 6px; }
 .about { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--text-s); color: var(--muted); }
 .about p + p { margin-top: 6px; }
+
+.about p { margin: 0; }
+.link-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 2px; border: 0; background: none; color: var(--ink); font-size: var(--text-m); font-weight: 600; }
+.link-row .icon { width: 20px; height: 20px; color: var(--muted); }
+.about-text { font-size: var(--text-s); color: var(--muted); padding-top: 12px; }
+.about-text p + p { margin-top: 8px; }
+/* Two pages side by side; the box takes the height of the page in view (set in settings.ts while sliding). */
+.pages { display: grid; overflow: hidden; align-items: start; }
+.page { grid-area: 1 / 1; min-width: 0; overflow-y: auto; max-height: calc(92dvh - 72px); }
+.page[data-page='disclaimer'] { transform: translateX(100%); }
+.pages[data-view='disclaimer'] .page[data-page='main'] { transform: translateX(-100%); }
+.pages[data-view='disclaimer'] .page[data-page='disclaimer'] { transform: none; }
+.page[inert] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .pages { transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .page { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.3s; }
+  .page:not([inert]) { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+}

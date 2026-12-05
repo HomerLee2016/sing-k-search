@@ -3153,3 +3153,854 @@ Conflicts:
 | KY | Title | Artist | Same title in list |
 |---|---|---|---|
 | 99985 | 대구 전통 맛 자랑 | 금지 |  |
+
+## kysing cross-check (December 2026)
+
+Source: [benjiminii/karaoke-codes](https://github.com/benjiminii/karaoke-codes) `data/songs.csv` (MIT), 63,973 KY-only rows from the kysing.kr catalogue and Namu Wiki. What was applied and the rules: `docs/data-principles.md`, section 7. This section lists what was **left for Homer**; nothing here was changed in `data/songs.csv` unless it says so.
+
+### A. Same song, our row already has a different KY (111 rows, kept both codes)
+
+Owner decision: keep as is for now and review later. Often a re-recording or a 가곡 pair of versions one code apart. The source code was **not** added.
+
+| Source KY | Title | Artist | Our title | Our TJ | Our KY |
+|---|---|---|---|---|---|
+| 1834 | 국화옆에서 | 가곡 | 국화옆에서 |  | 1833 |
+| 1839 | 그리움 | 가곡 | 그리움 | 8893 | 1838 |
+| 1846 | 기다림 | 가곡 | 기다림 |  | 1845 |
+| 1851 | 꿈길 | 가곡 | 꿈길 |  | 1850 |
+| 1872 | 달밤 | 가곡 | 달밤 |  | 1871 |
+| 1876 | 도라지꽃 | 가곡 | 도라지꽃 |  | 1875 |
+| 1876 | 도라지꽃 | 가곡 | 도라지 꽃 |  | 2580 |
+| 1881 | 들국화 | 가곡 | 들국화 |  | 1880 |
+| 1883 | 또한송이와나의모란 | 가곡 | 또한송이와나의모란 |  | 1882 |
+| 1895 | 뱃노래 | 가곡 | 뱃노래 | 9005 | 1894 |
+| 1908 | 산 | 가곡 | 산 |  | 1907 |
+| 1929 | 임에게 | 가곡 | 임에게 |  | 1928 |
+| 1930 | 자장가 | 가곡 | 자장가 |  | 1637 |
+| 1931 | 자장가 | 가곡 | 자장가 |  | 1637 |
+| 1932 | 자장가 | 가곡 | 자장가 |  | 1637 |
+| 1933 | 자장가 | 가곡 | 자장가 |  | 1637 |
+| 1952 | 향수 | 가곡 | 향수 |  | 1951 |
+| 2168 | 홍도야 울지 마라 | 김영춘 | 홍도야울지마라 | 317 | 782 |
+| 2292 | 고향 | 가곡 | 고향 |  | 1826 |
+| 2548 | 갈 수 없는 나라 | 해바라기 | 갈수없는나라 | 1702 | 1356 |
+| 2652 | 물망초 | 조용필 | 물망초 | 1018 | 2297 |
+| 2700 | 고별 | 홍민 | 고별 | 296 | 129 |
+| 3313 | 너없는세상은 | 이규석 | 너없는세상은 | 1768 | 1975 |
+| 3423 | 단 한번만이라도 | 유열 | 단한번만이라도 | 1924 | 1518 |
+| 4301 | 망부석 | 김태곤 | 망부석 | 584 | 330 |
+| 4313 | 님그리워 | 나훈아 | 님그리워 | 3468 | 649 |
+| 4314 | 님 | 김정호 | 님 | 3266 | 3103 |
+| 4825 | 라일락이 질 때 | 이선희 | 라일락이질때 | 3503 | 4025 |
+| 6285 | 천애(For You...) | 이지훈 | 천애(For You...) | 8808 | 6270 |
+| 8969 | Holiday | Scorpions | Holiday | 7097 | 2635 |
+| 9363 | 일월지애(상) | T.J PROJECT | 일월지애(상) | 9107 | 7124 |
+| 10002 | 가는 봄 오는 봄 | 최숙자 | 가는 봄 오는 봄 |  | 102 |
+| 55705 | 나는 너를 | 황치훈 | 나는너를 | 3559 | 1379 |
+| 55815 | 낯선 겨울 | 김원준 | 낯선겨울 |  | 3373 |
+| 55818 | 밤이 내리면 | 신승훈 | 밤이 내리면 |  | 2101 |
+| 55844 | 슬픔에 관하여 | 이승환 | 슬픔에관하여 | 9500 | 2151 |
+| 57412 | Sealed With A Kiss | Brian Hyland | Sealed with a kiss | 7036 | 2426 |
+| 57420 | Without You | Harry Nilson | WITHOUT YOU |  | 2105 |
+| 59211 | 스카이라운지에서 | 주현미 | 스카이라운지에서 | 2268 | 4463 |
+| 60105 | 낮에 나온 반달 | 동요 | 낮에나온반달 | 5325 | 1620 |
+| 60113 | 종달새의 하루 | 동요 | 종달새의하루 |  | 1639 |
+| 60114 | 가을밤 | 동요 | 가을밤 | 47724 | 60100 |
+| 60125 | 그대로 멈춰라 | 동요 | 그대로멈춰라 | 5313 | 1619 |
+| 60127 | 모래성 | 동요 | 모래성 |  | 1630 |
+| 61456 | Mr.Crowley | Ozzy Osbourne | MR.CROWLEY | 20553 | 2114 |
+| 61501 | Macarena | Los Del Rio | Macarena | 7491 | 4795 |
+| 62933 | 마지막 너를 보내며... | 페이지 | 마지막너를보내며 | 2921 | 4059 |
+| 63280 | 가 | 코요태 | 가 | 8591 | 6146 |
+| 63991 | 당신의 모습 | 전미경 | 당신의모습 | 2161 | 2030 |
+| 64161 | 용서 | 이예린 | 용서 | 3758 | 4924 |
+| 65976 | 나이팅게일 | 김상배 | 나이팅게일 | 16830 | 6083 |
+| 68265 | 누나야 | 임지훈 | 누나야 | 3444 | 2305 |
+| 68766 | 울고 넘는 박달재 | 박재홍 | 울고넘는박달재 | 796 | 612 |
+| 68817 | 별들에게 물어봐 | 패티김 | 별들에게물어봐 | 897 | 2856 |
+| 77263 | 옛날은 가고 없어도 | 가곡 | 옛날은가고없어도 | 9006 | 1919 |
+| 80000 | 가거라 삼팔선 | 남인수 | 가거라삼팔선 | 734 | 101 |
+| 80070 | 인도의 향불 | 현  인 | 인도의향불 | 386 | 644 |
+| 88151 | 사월의 노래 | 가곡 | 사월의노래 | 8899 | 1906 |
+| 88152 | 코스모스를 노래함 | 가곡 | 코스모스를노래함 |  | 1942 |
+| 88153 | 그대 있음에 | 가곡 | 그대있음에 |  | 1835 |
+| 88154 | 청산에 살리라 | 가곡 | 청산에살리라 | 47779 | 1938 |
+| 88156 | 가려나 | 가곡 | 가려나 |  | 1815 |
+| 88158 | 산 노을 | 가곡 | 산노을 |  | 1909 |
+| 88159 | 산유화 | 가곡 | 산유화 |  | 2600 |
+| 88160 | 아무도 모르라고 | 가곡 | 아무도모르라고 |  | 1916 |
+| 89020 | 네박자 | 송대관 | 네박자 | 4650 | 5327 |
+| 89023 | 환희 | 정수라 | 환희 | 25 | 784 |
+| 89024 | 당돌한 여자 | 서주경 | 당돌한여자 | 3665 | 2887 |
+| 89025 | 남자는 배 여자는 항구 | 심수봉 | 남자는배여자는항구 | 4021 | 223 |
+| 89026 | 꽃바람 여인 | 조승구 | 꽃바람여인 | 4736 | 2905 |
+| 89027 | 누 이 | 설운도 | 누이 | 8335 | 5994 |
+| 89028 | 애인이 돼 주세요 | 설운도 | 애인이돼주세요 | 9598 | 7505 |
+| 89029 | 오빠는 잘 있단다 | 현숙 | 오빠는잘있단다 | 6058 | 7963 |
+| 89031 | 유일한 사람 | 김혜연 | 유일한사람 | 8820 | 6430 |
+| 89037 | 바꿔 | 이정현 | 바꿔 | 8486 | 6134 |
+| 90502 | 알고 싶어요! | 양파 | 알고싶어요 | 4292 | 5223 |
+| 90503 | 난 행복해 | 이소라 | 난행복해 | 2742 | 3924 |
+| 90504 | 송인 | 쿨 | 송인 | 4044 | 5090 |
+| 90505 | Forever with you (천사의 시) | 양파 | Forever With You(천사의시) | 3756 | 4962 |
+| 90506 | 하늘만 허락한 사랑 | 엄정화 | 하늘만허락한사랑 | 3138 | 4728 |
+| 90507 | 영원 | 조관우 | 영원 | 3542 | 4839 |
+| 90509 | 지킬수 없는 약속 | 신승훈 | 지킬수없는약속 | 4414 | 5255 |
+| 91225 | GLORIA | LAURA BRANIGAN | Gloria | 7441 | 8435 |
+| 92300 | 갈무리 | 나훈아 | 갈무리 | 758 | 110 |
+| 92302 | 마지막 잎새 | 배호 | 마지막잎새 | 728 | 325 |
+| 92303 | 사랑 | 나훈아 | 사랑 | 646 | 897 |
+| 92304 | 잊으리 | 이승연 | 잊으리 | 375 | 653 |
+| 92305 | 명동부르스 | 고운봉 | 명동부르스 | 366 | 340 |
+| 92306 | 해변의 여인 | 나훈아 | 해변의여인 | 636 | 768 |
+| 92307 | 만남 | 노사연 | 만남 | 615 | 328 |
+| 92308 | 못잊겠어요 | 김수희 | 못잊겠어요 | 208 | 351 |
+| 92309 | 여자는 눈물인가봐 | 이자연 | 여자는눈물인가봐 | 570 | 575 |
+| 92700 | 애수의 소야곡 | 남인수 | 애수의소야곡 | 3466 | 552 |
+| 92701 | 목포는 항구다 | 이난영 | 목포는항구다 | 206 | 345 |
+| 92705 | 대동강 편지 | 나훈아 | 대동강편지 | 765 | 279 |
+| 92706 | 용두산 엘레지 | 고봉산 | 용두산엘레지 | 3427 | 604 |
+| 92707 | 해운대 엘레지 | 손인호 | 해운대엘레지 | 441 | 769 |
+| 92708 | 울고 싶어 | 배호 | 울고싶어 | 3451 | 613 |
+| 92709 | 님 그림자 | 노사연 | 님그림자 | 3139 | 851 |
+| 92805 | 아지랭이 | 배일호 | 아지랭이 | 2964 | 4122 |
+| 92842 | 해피 데이 | 현숙 | 해피데이 |  | 6030 |
+| 92894 | 세월이 가면 | 박인희 | 세월이가면 | 1279 | 1693 |
+| 93173 | 크리스마스에는 | 이승환 | 크리스마스에는 | 2317 | 3298 |
+| 93256 | 여울목 | 한영애 | 여울목 | 18229 | 2638 |
+| 93633 | 이별을 받아 드리리 | 변진섭 | 이별을받아드리리 | 2361 | 1572 |
+| 94374 | 망향 | 가곡 | 망향 |  | 1886 |
+| 97155 | 다시 한번 생각해줘요 | 김수희 | 다시한번생각해줘요 | 1060 | 853 |
+| 97168 | 동물 농장 | 서수남과 하청일 | 동물농장 |  | 1409 |
+| 97254 | 주저하지 말아요 | 김현식 | 주저하지 말아요 |  | 2533 |
+| 98598 | 이별 | 이광조 | 이별 |  | 3384 |
+| 99675 | 그 후론 | 이지연 | 그후론 | 2311 | 1341 |
+
+### B. Same KY code, different artist: not settled (135 rows, our artist kept)
+
+Checked by a helper (web search found little for old Korean songs, so most verdicts rest on its own knowledge). Applied: 4 rows where our artist was plainly wrong (KY 8018 Lenny Kravitz, 8113 Chuck Berry, 8219 Michael Jackson, 8247 Paul Anka). 322 other rows were judged the same artist in another spelling and need no change. The rest are below: verdict `SOURCE` = helper thinks the source artist is right, `OURS` = ours is right, `BOTH` = two real recordings, `UNSURE` = could not tell.
+
+| KY | Title | Source artist | Our artist | Verdict | Note |
+|---|---|---|---|---|---|
+| 140 | 고향초 | 장세정 | 송민도 | UNSURE | no independent evidence found |
+| 314 | 럭키 서울 | 현인 | 최희준 | UNSURE | no independent evidence found |
+| 343 | 모정의 세월 | 한세일 | 나훈아 | UNSURE | no independent evidence found |
+| 563 | 어디쯤 가고 있을까 | 전영 | 진영 | UNSURE | no independent evidence found |
+| 564 | 어머니의 마음 | 동요 | 가곡 | UNSURE | no independent evidence found |
+| 650 | 즐거운 목장 | 백설희 | 장세정 | UNSURE | no independent evidence found |
+| 1051 | ADORO | A.M.Canche | A.N.Canche | UNSURE | no independent evidence found |
+| 1204 | 세동무 | 고복수 | 김연실 | UNSURE | no independent evidence found |
+| 1214 | 애수의 네온가 | 옥두옥 | 현인 | UNSURE | no independent evidence found |
+| 1230 | 왕자 호동 | 도성아 | 오성아 | UNSURE | no independent evidence found |
+| 1284 | 호수에 잠긴 달 | 세부엉 | 세부영 | UNSURE | no independent evidence found |
+| 1294 | 떠나가는 배 | 정태춘 | 정태준 | SOURCE | Jeong Tae-chun wrote/sang Tteonaganeun Bae; 정태준 not known (background knowledge) |
+| 1323 | 그대 눈에 비친 나 | 이재승 | 김현철,이소라 | UNSURE | no independent evidence found |
+| 1341 | 그 후론 | 전영록 | 이지연 | UNSURE | no independent evidence found |
+| 1349 | 잊혀진 사람 | 이장희 | 임병수 | UNSURE | no independent evidence found |
+| 1408 | 들길 따라서 | 양희은 | 최유나 | UNSURE | no independent evidence found |
+| 1409 | 동물 농장 | 동요 | 서수남과하청일 | UNSURE | no independent evidence found |
+| 1469 | 백치 아다다 | 문주란 | 라애심 | OURS | Baek-chi Adada is Na Ae-sim signature song; our name is typo of 나애심 https://www. |
+| 1519 | 댄스 댄스 | 안혜지 | 윤혜진 | UNSURE | no independent evidence found |
+| 1527 | 나룻배 처녀 | 최숙자 | 하영숙 | UNSURE | no independent evidence found |
+| 1549 | 춤을 추는 여인 | 조청원 | 조정원 | UNSURE | no independent evidence found |
+| 1559 | 남자의 길 | 엄성생 | 엄선생 | UNSURE | no independent evidence found |
+| 1574 | 바람부는 날에 | 김명국 | 김영군 | UNSURE | no independent evidence found |
+| 1594 | 이별많은 세상에서 | 푸른하늘 | 박경수 | UNSURE | no independent evidence found |
+| 1603 | 이별연습 | 윤종신 | 이진관 | UNSURE | no independent evidence found |
+| 1691 | 세상 모르고 살았노라 | 송골매 | 활주로 | UNSURE | no independent evidence found |
+| 1725 | 하얀 모래의 꿈 | 조용필 | 김유정 | UNSURE | no independent evidence found |
+| 1759 | 진짜 사나이 | 군가 | 찬송가 | SOURCE | Jinjja Sanai is a military song (gungga); hymn is wrong |
+| 1805 | 너를 사랑해 | 해바라기 | 이주호 | UNSURE | no independent evidence found |
+| 1956 | 사랑이라 말하지 말아요 | 오혜성 | 이혁준 | UNSURE | no independent evidence found |
+| 1960 | 마지막 자존심 | 김수재 | 이진관 | UNSURE | no independent evidence found |
+| 1981 | 잊지 못할 여인 | 유현상 | 밀물과썰물 | UNSURE | no independent evidence found |
+| 1990 | Still | Lionel Richie | Commodores | UNSURE | no independent evidence found |
+| 1994 | 숲 | 양희은 | 시인과촌장 | OURS | Sup is Ha Duk-kyu (Poet and Village Chief) song; no evidence Yang Hee-eun sang i |
+| 2011 | 처음 느낀 사랑이야 | 박석규 | 박선규 | UNSURE | no independent evidence found |
+| 2013 | 되돌아온 편지 | 송재호 | 유열 | UNSURE | no independent evidence found |
+| 2015 | 희야 | 부활 | 이승철 | UNSURE | no independent evidence found |
+| 2055 | The Power Of Love | Jennifer Rush | Laura Branigan | BOTH | Jennifer Rush original 1984; Laura Branigan covered 1987 - both real recordings |
+| 2056 | 너에게 묻고싶어 | 손성훈 | 송성훈 | UNSURE | no independent evidence found |
+| 2057 | 사랑도 쉬면서 | 이영화 | 이영하 | UNSURE | no independent evidence found |
+| 2151 | 슬픔에 관하여 | 이상우 | 이승환 | UNSURE | no independent evidence found |
+| 2202 | 사랑 안할래 | 이연경 | 이영경 | UNSURE | no independent evidence found |
+| 2217 | 소중한 사람 | 길은정 | 김은정 | UNSURE | no independent evidence found |
+| 2224 | 사랑 그리고 이별 | 신계행 | 신계명 | UNSURE | no independent evidence found |
+| 2261 | 잊을 수 없는 연인 | 이미자 | 나훈아 | UNSURE | no independent evidence found |
+| 2309 | 낙화유수 | 남인수 | 박인수 | SOURCE | Nakhwa Yusu is Nam In-su 1942 hit (background knowledge) |
+| 2321 | 정든 그 노래 | 전석환 | 애창곡 | UNSURE | no independent evidence found |
+| 2327 | 계절이 음악 처럼 흐를때 | 권인하 | 강인원 | UNSURE | no independent evidence found |
+| 2347 | 하늘 | 서유석 | 양희은 | UNSURE | no independent evidence found |
+| 2378 | 방랑의 노래싣고 | 고대원 | 고애원 | UNSURE | no independent evidence found |
+| 2408 | 빛바랜 사랑 | 오성과 한음 | 오선과한음 | UNSURE | no independent evidence found |
+| 2426 | Sealed With A Kiss | Lettermen | Brian Hyland | UNSURE | no independent evidence found |
+| 2432 | San Francisco | Scott McKenzie | GLENN CAMBLE | SOURCE | San Francisco (Be Sure to Wear Flowers) is Scott McKenzie 1967 |
+| 2473 | My Funny Valentine | Ella Fitzgerald | VARIOUS | UNSURE | no independent evidence found |
+| 2494 | L'immensita | Johnny Dorelli | 칸소네 | UNSURE | no independent evidence found |
+| 2512 | 잊을 수 없어 | 조용필 | 이세진 | UNSURE | no independent evidence found |
+| 2533 | 주저하지 말아요 | 방미 | 김현식 | UNSURE | no independent evidence found |
+| 2544 | 창문너머 어렴풋이.... | 산울림 | 오기택 | SOURCE | Changmun neomeo eoryeomputsi is Sanullim 1978 song (background knowledge) |
+| 2545 | 가라지 | 진미령 | 문주란 | UNSURE | no independent evidence found |
+| 2551 | 초연 | 김연숙 | 김영숙 | SOURCE | Choyeon is Kim Yeon-sook hit (background knowledge) |
+| 2557 | 추억의 거리 | 유현주 | 입셋노래하나 | UNSURE | no independent evidence found |
+| 2562 | 타인의 계절 | 한경애 | 도시의그림자 | UNSURE | no independent evidence found |
+| 2568 | 강변 연가 | 권진경 | 권진영 | UNSURE | no independent evidence found |
+| 2574 | Bye Bye Love | Everly Brothers | SIMON & GARFUNKEL(EV | BOTH | Everly Brothers original; Simon & Garfunkel recorded cover |
+| 2621 | 그 사람 목석 | 김상희 | 박지영 | UNSURE | no independent evidence found |
+| 2622 | 청춘 열차 | 방실이 | 서울시스터 | UNSURE | no independent evidence found |
+| 2642 | 검은 고양이 네로 | 박혜령 | 외국 | UNSURE | no independent evidence found |
+| 2651 | 어른들은 몰라요 | 이건주 | 이진주와어린이 | UNSURE | no independent evidence found |
+| 2669 | La Bamba | Los Lobos | KLOMA | SOURCE | Los Lobos 1987 hit; KLOMA not an artist |
+| 2729 | 늘 그런 세상이면 좋겠다 | 이오공감 | 이승환 | UNSURE | 이오공감 is a 이승환+오태호 project; song not verified https://lady.khan.co.kr/entertainme |
+| 2748 | 우리 | 이오공감 | 이승환 | UNSURE | 이오공감 is a 이승환+오태호 project; song not verified |
+| 2856 | 별들에게 물어봐 | 혜은이 | 패티김 | UNSURE | search found no confirmation |
+| 2959 | 다나 | 임강구 | 이경주 | UNSURE | no results found |
+| 3081 | 내일이 찾아오면 | 오,장,박 | 오석준, 장필순 | UNSURE | initials only; not verified |
+| 3109 | 무효 | 신웅 | 김상배 | UNSURE | no results found |
+| 3167 | 사랑이 그리운 날들에 | 이오공감 | 오태호 | UNSURE | 이오공감 vs 오태호 (member); song not verified |
+| 3186 | 밤이나 낮이나 | 이오공감 | 오태호 | UNSURE | 이오공감 vs 오태호 (member); song not verified |
+| 3208 | 멍텅구리 | 김하정 | 김화정 | UNSURE | 김하정 vs 김화정 not verified |
+| 3248 | 친구에게 | 동요 | 송기욱 | UNSURE | generic label 동요 vs 송기욱; not verified |
+| 3278 | 까투리 타령 | 김영임 | 민요 | UNSURE | 민요 is a genre label; performer 김영임 not verified |
+| 3305 | 사랑으로 | 김민종 | 김민교 | UNSURE | search found no confirmation |
+| 3384 | 이별 | 김성호 | 이광조 | UNSURE | search found no confirmation |
+| 3407 | 애정의 빈터 | 전미경 | 정미경 | UNSURE | 전미경 vs 정미경 not verified |
+| 3506 | 가슴에 남은 추억 | 서금화 | 황원태 | UNSURE | no results found |
+| 3509 | 유리 도시 | 황승호제 | 영웅일기 | UNSURE | 영웅일기 vs 황승호제 not verified |
+| 3515 | 느낌 | 홍재선 | 김민종,손지창 | UNSURE | no results found |
+| 3526 | 질주 | 정원준 | 가이스 | UNSURE | no results found |
+| 3559 | 널 사랑하는 이유 | 김동후 | 김동우 | UNSURE | 김동후 vs 김동우 not verified |
+| 3562 | 다시 내게로 돌아와 | 조관우 | 조용필 | UNSURE | search found no song by either name; not verified |
+| 3624 | 내게 그랬듯이 | 제트 | Z | UNSURE | 제트 vs Z not verified |
+| 3634 | 애모 | 서울훼밀리 | 위일청 | UNSURE | 서울훼밀리 vs 위일청 not verified |
+| 3653 | Endless Love | Lionel Richie & Diana Ross | L.VANDROS/M.CARRY | BOTH | Lionel Richie & Diana Ross original; Luther Vandross & Mariah Carey cover |
+| 3756 | 님의 계절 | 신승훈 | M.Friends | UNSURE | 신승훈 vs M.Friends not verified |
+| 3767 | 나의 일기 | 퍼즐 | 퓨즈 | UNSURE | 퍼즐 vs 퓨즈 not verified |
+| 3790 | 날아라 슈퍼보드 | 만화영화 주제가 | 김수철 | UNSURE | genre label vs 김수철; not verified |
+| 3822 | 가평아가씨 | 오은주 | 오은정 | UNSURE | 오은주 vs 오은정 not verified |
+| 3849 | 지친 나에게 | 소리창조 | 좋은하루 | UNSURE | 소리창조 vs 좋은하루 not verified |
+| 3922 | 단 한 번 포옹 | 이찬 | 이청 | UNSURE | 이찬 vs 이청 not verified |
+| 4091 | 시험이 끝나면 | 권성준 | OAT'S | UNSURE | 권성준 vs OAT'S not verified |
+| 4115 | 동창회에서 | 정연욱 | 정연옥 | UNSURE | 정연욱 vs 정연옥 not verified |
+| 4119 | 슬픈 일기장 | 서준서 | OAT'S | UNSURE | 서준서 vs OAT'S not verified |
+| 4235 | 그대 앞에 다시 서리라 | 이민우 | 김동이,지연이 | UNSURE | not verified |
+| 4251 | 긴 세월 | 금과은 | 변진섭 | UNSURE | 금과은 vs 변진섭 not verified |
+| 4421 | 사랑은 무죄 | 염수연 | 염수현 | UNSURE | 염수연 vs 염수현 not verified |
+| 4424 | 사랑은 하나 | 머슴아들 | 이용 | UNSURE | 머슴아들 vs 이용 not verified |
+| 4872 | 첫사랑 | 송시현 | 송기현 | UNSURE | 송시현 vs 송기현 not verified |
+| 5192 | 뭐를 잘못한거니! | 에스더 | 에스디 | UNSURE | 에스더 vs 에스디 not verified |
+| 5310 | 꿈의 초상 (97대학가요제 대상곡) | 전선민 | 진선민 | UNSURE | 전선민 vs 진선민 not verified |
+| 5575 | 철수야 가거라 | 남상규 | 박우철 | UNSURE | 남상규 vs 박우철 not verified |
+| 5590 | 미안해요 | 페이지 | PAGE3 | UNSURE | 페이지 vs PAGE3 not verified |
+| 5647 | HELLO MR.사오정 | 젠티 | 젠키 | UNSURE | 젠티 vs 젠키; GENTY is the group name (see row 5720), likely typo but not verified |
+| 5981 | 계절 속에 여자 | 나상기 | 함중아 | UNSURE | searches found nothing |
+| 6086 | 내 이름은 순이 (순이의 고백) | 금진호 | 김진호 | UNSURE | searches found nothing; possible typo |
+| 6142 | Baddest | 안재욱 | 인재욱 | UNSURE | possible typo, not verified |
+| 6366 | 사랑해 사랑해 | 포지션 | 최용선 | UNSURE | no evidence for either |
+| 6427 | I Swear My Love! | 비쥬 | 최다비 | UNSURE | Bijou is a duo with Choi Da-bi but song not verified |
+| 6457 | 너의 맘 알아 | 제동현 | 제동헌 | UNSURE | possible typo, not verified |
+| 6639 | 상상 | 송은이 | 송은희 | UNSURE | possible typo, not verified |
+| 6784 | 서울에서 평양까지 | 신형원 | 위키리 | UNSURE | no evidence |
+| 6895 | 세상에 남긴 슬픔 | 정인호 | 세상에 남긴 슬픔 | UNSURE | our_artist is a title; not verified |
+| 7044 | 위로 | 임종윤 | 이브 | UNSURE | no evidence |
+| 7265 | 사랑과 이별 | 신웅 | 신용 | UNSURE | no evidence |
+| 7473 | 영원 II | 최진영 | 스카이 | UNSURE | Sky vs Choi Jin-young not verified |
+| 7633 | 나는 웃지 | 시나위 | 신대철 | UNSURE | Sinawi vs Shin Dae-chul not verified |
+| 7664 | 인연 | 최진영 | Sky | UNSURE | Sky vs Choi Jin-young not verified |
+| 7725 | More Than Words | 5tion | 오션 | UNSURE | 5tion/오션 not verified |
+| 7850 | 기억... 우리가 머문 시간들 | 정운,준하,민우 | 박정훈&박준하&김민우 | UNSURE | no evidence |
+| 7882 | My Girl | 5tion | 오션 | UNSURE | 5tion/오션 not verified |
+| 8004 | A Place In The Sun | B.Wells | Bryan Wells | UNSURE | B.Wells vs Bryan Wells not verified |
+| 8873 | In The Mood | Glenn Miller | 경음악 | SOURCE | In The Mood is Glenn Miller; ours is generic genre label 경음악 (instrumental) http |
+| 8905 | Pick Up The Pieces | Average White Band | 경음악 | SOURCE | Pick Up The Pieces is Average White Band; ours is generic label 경음악 https://en.w |
+| 8907 | Put Your Hand In The Hand | James Last | 경음악 | SOURCE | James Last instrumental; ours is generic label 경음악 (not web-checked in detail) |
+| 8924 | Slaughter On The 10th Avenue | The Ventures | 경음악 | SOURCE | Slaughter on Tenth Avenue by The Ventures; ours is generic label 경음악 |
+| 8935 | Take The A Train | Duke Ellington | 경음악 | SOURCE | Take the A Train is Duke Ellington orchestra; ours is generic label 경음악 https:// |
+| 8950 | Walk Don't Run | Ventures | 경음악 | SOURCE | Walk Don't Run is The Ventures; ours is generic label 경음악 https://en.wikipedia.o |
+
+### C. Same KY code, title and artist both different (149 rows, ours kept)
+
+Probably a different song under the same code in one of the two sources. Not changed.
+
+| KY | Source title | Source artist | Our title | Our artist |
+|---|---|---|---|---|
+| 331 | 매화 타령 (경기도 민요) | 민요 | 매화타령 | 경기도민요 |
+| 377 | 밀양 아리랑 (경상도 민요) | 민요 | 밀양아리랑 | 경상도민요 |
+| 692 | 진도 아리랑 (전라도 민요) | 민요 | 진도아리랑 | 전라도민요 |
+| 704 | 창부 타령 (경기도 민요) | 민요 | 창부타령 | 경기도민요 |
+| 1058 | Bridge Over Troubled Water | Simon & Garfunkle | Bridge Over Troubled Water(험한 세상 다리가 되어) | Simon & Garfunkel |
+| 1296 | 난 알아요 | 서태지와아이들 | 난알아요(2002 ETPFEST Live) | 서태지 |
+| 1696 | 수요일엔 빨간 장미를 | 다섯손가락 | 수요일엔빨간장미 | 이태원 |
+| 1790 | 내 슬픈 이야기 | 장혜진 | 내슬픔이야기 | 장헤진 |
+| 1957 | 사랑의 이야기 | 김태정 | 사랑이야기 | 미상 |
+| 1986 | When A Man Loves A Woman | Percy Sledge | WHEN A MAN LOVE A WOMAN | Michael Bolton |
+| 1989 | Just once | James Ingram | JUST ONCS | QUINCY JOHNES |
+| 2035 | 그런뜻 아니였어 | 유진하 | 그런 뜻 아니었어 | 윤진하 |
+| 2290 | 친구야 친구 | 윤항기 | 친구야 | 박상규 |
+| 2375 | I Left My Heart In San Francisco | Tony Bennett | I LEFT MY HEART IN SANFRANCI | TONEY BANNETT |
+| 2406 | How Am I Suppose To Live Without You | Michael Bolton | HOW AM I SUPPOSED TO LIVE | MICHEL BOLTON |
+| 2434 | California Dreamin' | Mamas & Papas | CALIFORNIA DREAMING | MANALADE |
+| 2464 | Blowin' In The Wind | Peter,Paul & Mary | BLOWING IN THE WIND | PETER, PAUL & MAREY |
+| 2491 | 국기에 대한 경례 | 의식곡 | 국가에 대한 경례(의식곡) | 행사곡 |
+| 2493 | Green Green Grass Of Home | Tom Jones | GREEN GREEN GLASS OF HOM | TOM JHONES |
+| 2500 | 내 노래에 날개가 있다면 | 김세화 | 김세화 | 내 노래에 날개가 있다면 |
+| 2537 | Release Me | Engelbert Humperdink | Release Me (And Let Me Love Again) | Engelbert Humperdinck |
+| 2540 | The End Of The World | Skeeter Davis | 우리들의 사랑이 필요한 거죠 | 변진섭 |
+| 2635 | Holidays | Michel Polnareff | Holiday | Scorpions |
+| 2681 | Take Me Home Country Roads | John Denver | TAKE ME HOME, COUNTRY ROA | J.DENVER |
+| 2685 | El Condor Pasa | Simon & Garfunkel | EI CONDOR PASA | SIMON & GAFUNKLE |
+| 2695 | Tie A Yellow Ribbon 'Round The Ole Oak Tree | Dawn | TIE A YELLOW RIBBON ROUND | A |
+| 2696 | Said I Love You... But I Lied | Michael Bolton | SAID LOVED YOU BUT I LIED | M.BOLTON |
+| 2698 | Do That To Me One More Time | Capain & Tennille | DO THAT TO ME ONE MORE TIM | CAPATIN & TENNILLE |
+| 2737 | 마징가 제트 | 만화영화주제가 | 마징가 Z | 만화 |
+| 2740 | 은하철도 구구구 | 만화영화주제가 | 은하철도999 | 만화 |
+| 2742 | 요술 공주 셀리 | 만화영화주제가 | 요술 공주 샐리 | 만화 |
+| 3091 | 나디아 | 만화영화주제가 | 나디아(만화) | 만화 |
+| 3092 | 독수리 오 형제 | 만화영화주제가 | 독수리오형제(만화) | 만화 |
+| 3141 | 한강수 타령 (경기민요) | 민요 | 한강수타령 | 경기민요 |
+| 3190 | GUITAR MAN | Light Music | 기타맨(경음악) | 경음악 |
+| 3191 | TEQULA | Light Music | 데퀼라(경음악) | 경음악 |
+| 3192 | DRIVING GUITAR | Light Music | 드라이빙기타(경음악) | 경음악 |
+| 3193 | SHANGHIED TWIST | Light Music | 상하이트위스트(경음악) | 경음악 |
+| 3194 | WIPE OUT | Light Music | 와이프아웃(경음악) | 경음악 |
+| 3195 | WOOLY BULLY | Light Music | 울리불리(경음악) | 경음악 |
+| 3196 | JANGO | Light Music | 쟝고(경음악) | 경음악 |
+| 3197 | PIPE LINE | Light Music | 파이프라인(경음악) | 경음악 |
+| 3387 | 프레쉬맨의 사랑 | 삶.사람.사랑 | 후레쉬맨의사랑 | 정연욱 |
+| 3568 | 제리 제리 고고 | 이승환 | JERRY JERRY GOGO | 더클래식 |
+| 3678 | 서로 다른 연인 ( | 미상 | 서로다른연이 | 경음악 |
+| 3763 | 네 곁에서만 행복한 나 (드라마 | 홍수연 | 내곁에서만행복한나 | 정시연 |
+| 3851 | 엑스-클럽 | 더블루 | X-클럽 | The Blue |
+| 3861 | TV시티 | 정구련 | TV시티(MBC 드라마) | 정규련 |
+| 3880 | 신비의 거울 속으로 | 나현희,김현범 | 신비의거울속으로(SBS드라마) | 나현히,김현범 |
+| 3974 | 슬픈 영화를 보다 | 엑시스 | 슬픈영화를보다가 | 엑시즈 |
+| 4025 | X라는 아이 | 허니 | 라일락이질때 | 이선희 |
+| 4057 | 이젠 널 인정하려 해 | BANK | 이젠널인정하려해(파파OST) | 뱅크 |
+| 4358 | YOU'LL BE IN MY HEART (Movie | PHIL COLLINS | YOU'LL BE IN MY HEART(영화" | PHIL COLLINS, GLENN CLOSE |
+| 4515 | 영암 아리랑 | 하춘화 | 영암아리랑(민요) | 민요 |
+| 4581 | 짚세기 신고 왔네 | 김세레나 | 짚세기신고왔네(민요) | 민요 |
+| 4592 | 천하무적 멍멍 기사 | 만화영화주제가 | 천하무적멍멍기사(만화) | 만화 |
+| 4600 | 쾌지나 칭칭나네 (경상도 민요) | 민요 | 쾌지나칭칭나네(민요) | 경상도민요 |
+| 4650 | 눈이 내리네 | 김추자 | TOMBE LA NEIGE | 외국곡 |
+| 4711 | Oh! My Darling | Whooper노래 | OH! MY DARLING(오마이달링) | WHOOPER |
+| 4795 | MACALENA | Rafael Ruiz | Macarena | Los Del Rio |
+| 4796 | 못난이 콤플렉스 | 영턱스클럽 | 못난이컴플렉스 | 영턱스 |
+| 4855 | 아회재백야 | BANK | 아휘재백야 | 뱅크 |
+| 4950 | 언제나 너의 곁에서 | 임하영 | 언제나너의곁에서(MBC별은내 | 김정훈 |
+| 4971 | 엘도라도 | 개구장애 | 엘도라도(EL DORADO) | 개구장이 |
+| 5000 | 안 나오면 쳐들어간다 | 독촉가 | 안나오면 쳐들어간다(독촉가) | 미상 |
+| 5411 | 이 세상 끝까지 (드라마 | 황승호제 | 이세상끝까지(드라마맨발의청춘 | 황승호세 |
+| 5469 | PROMISE (프라미스) | 에메랄드 캐슬 | 프라미스(PROMISE) | 에메랄드케슬 |
+| 5602 | I NEED YOU (드라마 | 류시원.엄정화 | I NEED YOU(드라마순수삽입곡) | 엄정화,류시원 |
+| 5653 | 아름다운 그녀를 위해 | 파슈&조승호 | 아름다운그녀를위해(미니시리즈 | 피슈,조승호 |
+| 5700 | TO ALL THE GIRLS I'VE LOVED BEFORE | 임창정&훌리오.. | TO ALL THE GIRL`S I`VE LOVE B | 임창정&훌리오이글레시아스 |
+| 5765 | 카스바의 여인 (Medley ver.) | 윤희상 | 카스바의여인 | 함중아 |
+| 5787 | 내가 있을께 (드라마 | 조(JO) | 내가있을께(드라마종이학삽입곡 | 조 |
+| 5795 | 우리 사랑 이대로 (영화 | 이혜진.주영훈 | 우리사랑이대로(영화연풍연가삽 | 주영훈,이혜진 |
+| 5816 | LOVE II LOVE | 스냅(SNAP) | Love 2 Love | 스냅 |
+| 5846 | 학교 (드라마 | UNTITLE | 학교(학교OST) | 언타이틀 |
+| 5918 | 그녀의 연인에게... (#STORY I) | K2 | 그녀의연인에게... | K2 김성면 |
+| 6023 | 마음으로 그리는 세상 (드라마 | 카이스트 | 마음으로그리는세상('카이스트' | 카이스트출연진 |
+| 6156 | 유리의 성 #Story III | K2 | 유리의 성 | K2 김성면 |
+| 6185 | UPT Paradoxxx | UPTOWN | UPT PARDOXXX | 업타운 |
+| 6218 | 서커스 매직 유랑단 | CRYING NUT | 서커스매직유량단 | 크라잉넛 |
+| 6270 | 1004 | 조성모 | 천애(For You...) | 이지훈 |
+| 6298 | Dwelling Place (드웰링 플레이스) | 아이파핑 | DWELLING PLACE(드웰링 플레 | ? |
+| 6485 | 내 얘길 들어 봐 | PAPAYA | 내애길들어봐 | 파파야 |
+| 6670 | 이렇게 천일 동안 모으면 이별이... | FOUR MAN | 이렇게천일동안모으면이별이사 | FOUR MEN |
+| 6687 | After(다음엔...) | 얀(Yarn) | After | 얀 |
+| 6852 | Lost Without Your Love | JESSICA.. | LOST WITHOUT YOUR LOVE(영 | JESSICA FOLKER |
+| 6899 | 어둠보다 더 깊은 (영화 | K2 | 어둠보다 더 깊은 (영화"가위"주제곡) | K2 김성면 |
+| 7272 | 어떤 욕심 | SPACE A | 어떤욕심(드라마"줄리엣의남자" | 스페이스A |
+| 7275 | 상사몽 (드라마 | J | 상사몽 (드라마"상도"삽입곡) | 제이(J) |
+| 7325 | 너에게 들려주고 싶은 두 번째 이야기 | BROWN EYES | 너에게들려주고싶은두번째이야 | 브라운 아이즈 |
+| 7335 | 너에게 가는 길 1 ( | 박상민 | 너에게가는길1("슬램덩크"삽입 | 만화영화(박상민) |
+| 7337 | 허락되지 않은 사랑 (드라마 | 성시경 | 허락되지 않은 사랑 (드라마"선희 진희") | 성시 |
+| 7373 | POWER (드라마 | psy | POWER(드라마"로펌"삽입곡) | 싸이 |
+| 7380 | 디지몬 어드벤처 TV시리즈 오프닝 | 홍종명.TULA | 디지몬어드벤처(1부 TV시리즈 | 만화영화(홍종명,TULA) |
+| 7575 | 아리랑 (2001 강변가요제 대상) | NEVADA #51 | 아리랑(2001년 강변가요제 대상) | Nevada |
+| 7687 | 그때까지 안녕 ( | ZERO | 그때까지 안녕 ("아름다운 날들"OST) | 제로 |
+| 7738 | 꼬마 달건이 (영화 | ONE SUN | 꼬마달건이(영화'두사부일체'OST) | 원썬 |
+| 7782 | 한(비 애 래) | 얀(Yarn) | 한 | 얀 |
+| 7820 | Dream Away (드라마 | CAN | Dream Away (드라마"뜨거운것이좋아") | 캔 |
+| 7829 | 비밀 일기(I'm sorry) | BOA | 비밀일기 | 보아 |
+| 7891 | It's Alright (드라마 | RICH | It's Alright | 리치 |
+| 7900 | 늘..(Waiting..) | BOA | 늘 | 보아 |
+| 7910 | 발로 차 (2002NEW월드컵송) | 준엽,정화,경민 | 발로차 | 엄정화,구준엽,홍경민 |
+| 7927 | 그대에게 가기까지 (영화 | 최원석,ANN | 그대에게 가기까지 (영화"단적비연수") | 최원석&앤 |
+| 7957 | 난(Beat It!) | BOA | 난 | 보아 |
+| 7977 | 서프라이즈(Surprise) (영화 | 마리(Marie) | 서프라이즈(서프라이즈OST) | 마리 |
+| 8016 | A Whole New World | P.Bryson&R... | A WHOLE NEW WORLD(영화"알 | PEABO BRYSON&REGINA BELLA |
+| 8019 | Arthur's Theme (Best That You Can Do) | C.Cross | ARTHUR'S THEME(BEST THAT Y | Christopher Cross |
+| 8050 | Days Of Wine And Roses | Andy Williams | DAY OF WINE AND ROSES | ANDY WILLIANS |
+| 8080 | Have You Never Been Mellow? | Olivia.N.J | HAVE YOU NEVER BEEN MELLO | Olivia Newton John |
+| 8100 | I Wanna Dance With Somebody | W.Houston | I WANNA DANCE WITH SOMEBO | Whitney Houston |
+| 8112 | Jessie's Girl | R.Springfield | JESSIE'S | RICK SPRINGFIELD |
+| 8129 | Lipstick On Your Collar | C.Francis | LIPSTICK ON YOUR EYES | Connie Francis |
+| 8148 | My Girl(Temptation) | T.Temptations | My girl | Temptations |
+| 8216 | THE SOUND OF MUSIC | "The Sound Of Music" theme | THE SOUND OR MUSIC | THE SOUND OF MUSIC |
+| 8235 | When The Saints Go Marching In | Louis Armstrong | WHEN THE SAINTS GO MARCHIN | TRADE POP |
+| 8607 | Paint It Black | Rolling Sto.. | PAINT IN BLACK | Rolling Stones |
+| 8624 | Quit Playing Game With My Heart | Backstreet.. | QUIT PLAYING GAME WITH MY | Backstreet Boys |
+| 8682 | Sugarpie Honey Bunch (I Can't Help Myself) | The Four Tops | SUGARPIE HONEY BUNCH(I CAN | Four Tops |
+| 8684 | Summer Nights | O.Newtonjohn & J.Travolta | 6Summer Nights | John Travolta & Olivia Newton John |
+| 8695 | Sweet Dreams (Are Made Of This) | M.Manson | SWEET DREAMS(ARE MADE OF | Marilyn Manson |
+| 8799 | You're My Heart You're My Soul | Modern Talk.. | YOU'RE MY HEART YOU'RE MY | Modern Talking |
+| 8959 | You're Only Lonely | JD Souther | Silent Lucidity | Queensryche |
+| 8968 | When You Believe | M.Carey,W.H.. | When You Believe(영화"이집트 | MARIAH CAREY,WHITNEY HOUSTO |
+| 8980 | You Don't Remember, I'll Never Forget | Y.J.Malmsteen | You Don't Remember,I'II Never Fo | Yngwie J.Malmsteen |
+| 9000 | 섬(Gajuno's song) (영화 | 강타 | 섬(Gajuno's song) (영화"성냥팔이소녀의..) | 강 |
+| 28159 | 애인이 되어 줄게요 (Prod. 알고보니혼수... | 김호중 | 애인이되어줄게요 | 김호중(Prod.알고보니혼수상태) |
+| 28864 | 사는 맛 (Prod. 조영수) | 양지은 | 사는맛 | 양지은(Prod.조영수) |
+| 29001 | 불편해 (Feat.GIST(윤현선)) | Leellamarz | 불편해(Uncomfortable) | Feat.GIST(윤현선) |
+| 29006 | 흔들리지 않아 (Feat.폴킴) | Trade L | 흔들리지 않아(Not Swayed) | (Feat.폴킴(Paul Kim) |
+| 29009 | Fire(드라마 | 기현(몬스타엑스) | Fire(소방서옆경찰서OST) | 기현 |
+| 29026 | 사라지고 있어 (Last Scene) | 첸(EXO) | 첸(CHEN)(EXO) | 사라지고 있어 (Last Scene) |
+| 29029 | 싱클레어의 밤 (Feat.릴보이,김승민) | 래원 | 싱클레어의밤 | 래원(Layone) |
+| 29037 | Flick(Feat.BE'O,HAON) (Prod.Groovy.. | 노윤하 | Flick(Feat.BE'O,HAON) (Prod. Groovy Room) | 노윤하(Roh Yun Ha) |
+| 29056 | ROCKSTAR(Feat.팔로알토) (Prod. YUTH) | Ravi(VIXX) | ROCKSTAR(Feat.팔로알토(Paloalto)) (Prod. YUTH) | Ravi(라비)(VIXX) |
+| 29057 | 겨울 고백 | 한혜진,기안84 | 겨울 고백(Winter confession) | 한혜진,기안84(Han Hye Jin,Gian84) |
+| 29058 | 고래를 위하여 (Prod. Nutty,STAFFONLY) | 강민수,이진우 | 고래를위하여 | 강민수,이진우(Prod. Nutty,STAFFONLY) |
+| 29070 | 공룡은 살아 있다!(만화 | 디노,펀치 | 공룡은살아있다!(공룡메카드 OP) | 김민호,김서준 |
+| 29071 | 벽(드라마 | 김민석(멜로망스) | 벽(금혼령, 조선혼인금지령OST) | 김민석 |
+| 29078 | Major & Minor(왜 내 사랑은 Major로 시작... | VIBE | Major & Minor(왜내사랑은 Major로시작해서 Minor로끝나죠) | 바이브 |
+| 29085 | Drink it, Girls!(적셔!) (드라마 | 조유리 | Drink it, Girls!(적셔!) (드라마"술꾼 도시 여.. | 조유리(아이즈원) |
+| 29100 | 나는 알아 (Prod. 박준형) | god | 나는알아 | god(Prod. By 박준형) |
+| 41706 | さくらんぼ | 大塚愛 | 사쿠란보 | 오오츠카 아이 |
+| 50766 | 나를 기억해 줘요 (Prod. 장공장장) | 정서주 | 나를 기억해 줘요 | 정서주(Prod. 장공장장) |
+| 53392 | 봄이 왔나 봐 (Prod. 양다일) | 김종국 | 봄이왔나봐 | 김종국(Prod.양다일) |
+| 58014 | 여래아 | 시드 사운드 | 여래아 (黎崍阿) | S.I.D-Sound |
+| 60009 | It's So Hard To Say Goodbye To Yesterday | Boyz II Men | IT'S SO HARD TO SAY GOODBY | BOYZ TO MEN |
+| 60088 | Get Down (I'll Kill U) | EVE | Get Down | 이브 |
+| 71768 | 기다리는 건 아무것도 아니에요(Prod. 박근태) | 정서주 | 기다리는 건 아무것도 아니에요 | 정서주(Prod.박근태) |
+
+### D. Title spelling differs and I was not sure (76 rows, our title kept, source spelling added to the aliases column)
+
+| KY | Our title | Source title |
+|---|---|---|
+| 311 | DDD | 디디디 |
+| 1269 | 팔베게 | 팔베개 |
+| 1342 | 삽사리 | 삽다리 |
+| 1419 | 미소를띄우며나를보내 | 미소를 띄우며 나를 보낸 그모습 처럼 |
+| 1489 | 말렝카 | 말랭카 |
+| 1576 | Q | 큐 |
+| 1651 | 나는당신께사랑을... | 나는 당신께 사랑을 원하지 않았어요 |
+| 1785 | 우리노래가이그늘진땅에 | 우리의 노래가 이 그늘진 땅에.. |
+| 2100 | 에렐랄라 | 예럴랄라 |
+| 2389 | MUSIC PLATEN | The Music Played |
+| 2527 | 존대말을 써야 할지... | 존댓말을 써야할지... |
+| 2801 | 엘리스 | 앨리스 |
+| 2908 | 하얀 초콜렛 | 하얀 초컬릿 |
+| 3282 | 마지막,그아쉬움움... | 마지막 그 아쉬움은... |
+| 3378 | 마네킹 | 마네킨 |
+| 3469 | PARADISE (MR) | 파라다이스 |
+| 3573 | W.H.I.T.E | 화이트 |
+| 3598 | BYE-BYE | 바이 바이 |
+| 3606 | G.CAFE | 지 카페 |
+| 3817 | 예전에 | 예전엔 |
+| 3831 | I MISS YOU | 아이 미스 유 (I Miss You) |
+| 3840 | ...ING(유혹) | 유혹(ing) |
+| 3850 | HAPPY END | 해피엔드 |
+| 3876 | 4월이 가면 | 사월이 가면 |
+| 4110 | 나보다조금더높은곳에니가있을 | 나보다 조금 더 높은 곳에... |
+| 4128 | 꽃잎(이정현이부르는) | 이정현이 부르는 꽃잎 |
+| 4162 | 잊어야하는하루의시작 | 잊어야 하는 하루의 시작 1 |
+| 4221 | 애국가(1절-4절)의식곡 | 애국가(1절-4절) |
+| 4330 | 당신이그리울때 | 엄마의 바다 (드라마 |
+| 4432 | 사이일공삼공일 | 4210301 |
+| 4603 | 탈출!25시 | 탈출 ! 24시 |
+| 4636 | 화음삼형제(동요) | 화음 3형제 |
+| 4788 | 히데스 | 하데스 (오르페우스의 눈물) |
+| 4936 | 요즘남자요즘여자 | 요즘 여자 요즘 남자 |
+| 4975 | PANG PANG(팡팡) | 팡팡 |
+| 5023 | 프로프즈(드라마프로프즈주제가 | 프로포즈 (드라마 |
+| 5045 | 스케치하나:스무세살그해--- | 스케치 하나 (스물 세살 그 해...) |
+| 5109 | 저산넘어(드라마산삽입곡) | 저 산 너머 (드라마 |
+| 5167 | 지킬께 | 지킬게 |
+| 5231 | 딜라이트(DELIGHT) | Delight(딜라이트) |
+| 5237 | 에브리바디(EVERYBODY) | EVERYBODY (에브리 바디) |
+| 5239 | 올웨이즈(ALWAYS) | ALWAYS(올웨이즈) |
+| 5243 | 하니(HONEY) | HONEY (하니) |
+| 5405 | 러브송(LOVE SONG) | LOVE SONG(러브 송) |
+| 5406 | 리멤버(REMEMBER) | REMEMBER(리멤버) |
+| 5408 | 스테이(STAY) | STAY(스테이) |
+| 5410 | 오마이러브(OH MY LOVE) | OH MY LOVE (오 마이 러브) |
+| 5412 | 투유(TO YOU) | TO YOU(투유) |
+| 5436 | 쎄이굿바이(SAY GOODBYE) | SAY GOODBYE (쎄이 굿바이) |
+| 5439 | 오버걸(OVER GIRL) | OVER GIRL(오버 걸) |
+| 5443 | 거꾸로강을거슬러모르는저힘찬 | 거꾸로 강을 거슬러 오르는... |
+| 5478 | 베이비베이비베이비(BYBY BYB | BABY BABY BABY (베이비 베이비 베이비) |
+| 5483 | 유앤아이(YOU & I) | YOU & I |
+| 5491 | 네버엔딩스토리(NEVER ENDING | NEVER ENDING STORY (네버 엔딩 스토리) |
+| 5494 | 블루레인(BLUE RAIN) | BLUE RAIN(블루레인) |
+| 5499 | 굿바이러브(GOOD-BYE LOVE) | GOOD-BYE LOVE (굿바이 러브) |
+| 5507 | 으가!으가! | 으샤! 으샤! |
+| 5518 | 웨딩마치(WEDDING MARCH) | WEDDING MARCH |
+| 5519 | 조이(JOY) | JOY |
+| 5522 | 테이크투(TAKE TWO) | TAKE TWO |
+| 5524 | 파라다이스(PARADISE) | PARADISE(파라다이스) |
+| 5528 | 러브러브(LOVE LOVE) | LOVE LOVE |
+| 5529 | 로드파이터(ROAD FIGHTER) | ROAD FIGHTER |
+| 5536 | 해피타임(HAPPY TIME) | HAPPYTIME(해피타임) |
+| 5894 | 눈이내려...2 | 눈이 내려..II |
+| 6233 | 내마음의약속(캠퍼스송)-카이스 | 내 마음의 약속 (SBS드라마 |
+| 6416 | 한없는그리움으로그댈다시만나 | 한없는 그리움으로.. (영화 |
+| 6579 | 천년의사랑 | 천년의 만남 |
+| 6705 | 에피소드2 | 에피소드II |
+| 6802 | TARGET(드라마"맛있는청혼")삽 | Target ( |
+| 6912 | Jam | Jam#1 |
+| 7009 | 후에 | 후애 |
+| 8732 | THE UNFORGIVEN2 | The Unforgiven II |
+| 29052 | Finder(Feat.NO:EL(장용준),Hash Swan,허클베리피(Huckleberry P)) | Finder(Feat.NO:EL(장용 준),Hash Swan,허클베.. |
+| 60007 | ELVATION(영화"TOMB RAIDER) | Elevation ( |
+| 60010 | GIPSY BOY | Gypsie Boy |
+
+### E. Titles changed to the source spelling (165 rows, for review)
+
+Only KY-only rows (no TJ number), same artist, closed brackets, same digits. Reason: `truncated` = our title was cut off, `spelling` = Korean spelling or spacing, `latin_typo` = English typo.
+
+| KY | Was | Now | Artist | Reason |
+|---|---|---|---|---|
+| 807 | 고독한 여인 | 고독한 연인 | 김수희 | spelling |
+| 1236 | 유랑오천키로 | 유랑 오천킬로 | 채규엽 | spelling |
+| 1270 | 일편단심민들레 | 일편단심 민들레야 | 조용필 | spelling |
+| 1276 | 하이킹노래 | 하이킹의 노래 | 도미 | spelling |
+| 1283 | 호반의벤치 | 호반의 벤취 | 권혜경 | spelling |
+| 1287 | 황도십리길 | 황토 십리길 | 배호 | spelling |
+| 1293 | 내가너를느끼듯 | 내가 너를 느끼듯이 | 손지창 | spelling |
+| 1299 | 사랑은토요일밤 | 사랑은 토요일 밤에 | 태진아 | spelling |
+| 1304 | 나의꿈을찾아 | 나의 꿈을 찾아서 | 권인하 | spelling |
+| 1319 | 화요일에비가내리네 | 화요일에 비가 내리면 | 박미경 | spelling |
+| 1346 | 10년전의일기를꺼내서 | 10년전의 일기를 꺼내어 | 봄여름가을겨울 | spelling |
+| 1360 | 내마음깊은곳에너 | 내 마음 깊은 곳의 너 | 신해철 | spelling |
+| 1371 | 흐린기억속에그대 | 흐린 기억 속의 그대 | 현진영 | spelling |
+| 1393 | 한번더생각해줘요 | 한번 더 생각해 봐요 | 양수경 | spelling |
+| 1430 | 서랍속에묵은장미향기 | 서랍속의 묵은 장미 향기 | 손지창 | spelling |
+| 1441 | 서툴렸던사랑 | 서툴렀던 사랑 | 민해경 | spelling |
+| 1555 | 슬픈베아트리제 | 슬픈 베아트리체 | 조용필 | spelling |
+| 1558 | 우리들의사랑이필요한거죠 | 우리의 사랑이 필요한거죠 | 변진섭 | spelling |
+| 1600 | 화련한축제의밤 | 화려한 축제의 밤 | 코스모스 | spelling |
+| 1604 | 애기하지말자 | 얘기하지 말자 | 지예 | spelling |
+| 1605 | 슬픔이없는시간 | 슬픔이 없는 시간 속으로 | 김선경 | spelling |
+| 1648 | 기타하난동전한닢 | 기타 하나 동전 한닢 | 이재성 | spelling |
+| 1699 | 슬픈노래는부르지않을꺼야 | 슬픈 노래는 부르지 않을거야 | 조덕배 | spelling |
+| 1705 | 슬픈땐화장을해요 | 슬플땐 화장을 해요 | 신효범 | spelling |
+| 1741 | 멸공의햇불 | 멸공의 횃불 | 군가 | spelling |
+| 1788 | 그사랑어디서오는걸까 | 그 사랑 그 사랑 어디서 오는 걸까 | 김성호 | spelling |
+| 1789 | 길고긴사람을위해 | 길고 긴 사랑을 위해 | 김승기 | spelling |
+| 1882 | 또한송이와나의모란 | 또 한 송이의 나의 모란 | 가곡 | spelling |
+| 1974 | 오랫동안멈춰있던나의시계는 | 오랫동안 멈춰 있었던 나의 시계는 | 안진우 | spelling |
+| 1987 | PUT YOUR HEAD ON MY SHOUL | Put Your Head On My Shoulder | Paul Anka | truncated |
+| 2078 | 인형이 꿈꾸는 세상 | 인형이 꿈꾸던 세상 | 최병훈 | spelling |
+| 2112 | 변해버린 내 모습 | 변해버린 모습 | 푸른하늘 | spelling |
+| 2156 | 그저 날 바라본 것뿐 | 그저 널 바라본것뿐 | 1730 | spelling |
+| 2177 | 처음 만난 그대로 | 처음 만난 그때로 | 박정운 | spelling |
+| 2181 | 지금은 가지 마요 | 지금은 가지 마세요 | 김수희 | spelling |
+| 2296 | SORRY SEEMS TO BE THE HAR | Sorry Seems To Be The Hardest Word | Elton John | truncated |
+| 2311 | 그대의 초콜렛 향기 | 그대의 쵸코렛 향기 | 지예 | spelling |
+| 2338 | 핑크 리본 카드 | 핑크리봉의 카-드 | 남일해 | spelling |
+| 2403 | ALL BY MYSEIF | All By Myself | ERIC CARMEN | latin_typo |
+| 2417 | NOTHING'S GONNA CHANGE MY | Nothing's Gonna Change My Love For You | Glenn Medeiros | truncated |
+| 2421 | TO SIR WITH YOU LOVE | To sir with love | Lulu | latin_typo |
+| 2429 | DELIAH | Delilah | Tom Jones | latin_typo |
+| 2445 | TONIGHT I CELEBRATE MY LOV | Tonight I Celebrate My Love | P.BRYSON/R.FLACK | truncated |
+| 2446 | JUST WHEN I NEEDED YOU MOS | Just When I Needed You Most | Randy Van Warmer | truncated |
+| 2448 | FOR THE PEACE OF ALL MANKI | For The Peace Of All Mankind | Albert Hammond | truncated |
+| 2466 | ALL THAT SHE WANT | All That She Wants | Ace Of Base | latin_typo |
+| 2553 | VINECNT | Vincent | Don McLean | latin_typo |
+| 2571 | ARE YOU LONE SOME NIGHT | Are You Lonesome Tonight? | Elvis Presley | latin_typo |
+| 2587 | 그녀는 새침때기 | 그녀는 새침떼기 | 이승철 | spelling |
+| 2629 | 밀려오는 파도 소리 | 밀려오는 파도 소리에 | 썰물 | spelling |
+| 2649 | 섬집 아이 | 섬 집 아기 | 동요 | spelling |
+| 2668 | ACE OF SORRW | Ace Of Sorrow | America Traditional | latin_typo |
+| 2757 | 다시 만날 때까지 | 다시 만날 날까지 | 푸른하늘 | spelling |
+| 2771 | 발병이 난데요 | 발병이 난대요 | 서주경 | spelling |
+| 2785 | HAVE YOU EVER SEEN THE RAI | Have You Ever Seen The Rain | C.C.R | truncated |
+| 2788 | I'VE BEEN LOVING YOU TOO LO | I've Been Loving You Too Long | OTIS REDDING | truncated |
+| 2817 | I LOVE MUCH TOO MUCH | I Love You Much Too Much | Santana | latin_typo |
+| 2828 | 카스바의 연인 | 카스바의 여인 | 윤희상 | spelling |
+| 2863 | 먼지 낀 세상에 | 먼지 낀 세상엔 | 공일오비 | spelling |
+| 2888 | 아마다미아 | 아마다미야 | 문주란 | spelling |
+| 2901 | 하늘의 용사 스카이서피 | 하늘의 용사 스카이 서퍼 | 만화영화주제가 | spelling |
+| 2974 | 오랜지 나라의 엘리스 | 오렌지 나라의 엘리스 | 푸른하늘 | spelling |
+| 2978 | 어제와는 다르게 | 어제와 다르게 | 이상우 | spelling |
+| 2979 | 이 세상 살아다가 보면 | 이 세상 살아가다 보면 | 이문세 | spelling |
+| 3044 | 우리들의세상 | 우리 둘의 세상 | 오석준 | spelling |
+| 3073 | 미켈란제로를꿈꾸는너에게 | 미켈란젤로를 꿈꾸는 너에게 | NEON | spelling |
+| 3144 | 별이빛나는밤의부루스 | 별이 빛나는 밤의 블루스 | 문주란 | spelling |
+| 3156 | 너에게떠나는여행 | 나에게 떠나는 여행 | 김원준 | spelling |
+| 3169 | 사진속의그대 | 사진 속의 그대는 | 전유나 | spelling |
+| 3226 | 그래그래가러라 | 그래 그래 가거라 | 장계현 | spelling |
+| 3270 | 이젠자야하나봐 | 이제 자야 하나 봐 | 전영록 | spelling |
+| 3375 | 일그려져가는널보며 | 일그러져가는 널 보며 | 윤종신 | spelling |
+| 3386 | 다시꿈을꾸기시작하란... | 다시 꿈을 꾸기 시작하란 의미일까 | 동물원 | spelling |
+| 3395 | 나를불려줘 | 나를 불러 줘 | 이은미 | spelling |
+| 3400 | 돈아돈아돈아 | 돈아 돈아 돈돈 | 신신애 | spelling |
+| 3428 | 어디선가나의노랠듣고있는너에 | 어디선가 나의 노랠 듣고 있을 너에게 | 공일오비 | spelling |
+| 3504 | 못잊은건정 | 못 잊을 건 정 | 김보민 | spelling |
+| 3590 | I JUST CALLED TO SAY I LOVE | I Just Called To Say I Love You | 김건모 | truncated |
+| 3599 | 그녀의딸을세살이예요 | 그녀의 딸은 세 살이에요 | 공일오비 | spelling |
+| 3605 | 프러포즈 | 프로포즈 | 송성훈 | spelling |
+| 3626 | 내영혼의희로인 | 내 영혼의 히로인 | 남진 | spelling |
+| 3683 | 나는열아홉이어요 | 나는 열아홉 살이에요 | 윤시내 | spelling |
+| 3716 | 사랑은멀어지고이별을가까이 | 사랑은 멀어지고 이별은 가까이 | 패티김 | spelling |
+| 3717 | 길이끝난곳에 | 길이 끝난 곳에서 | 이정재 | spelling |
+| 3734 | 선녀와 나무꾼 | 선녀와 나뭇꾼 | 김창남 | spelling |
+| 3738 | 프로와아마추어 | 프로와 아마츄어 | 룰라 | spelling |
+| 3802 | 이제더이상슬픔은없어 | 이젠 더 이상 슬픔은 없어 | 임형순 | spelling |
+| 3899 | 나에게얘인이있다면 | 나에게 애인이 있다면 | 남진 | spelling |
+| 3919 | 플라스틱신드름 | 플라스틱 신드롬 | 김종서 | spelling |
+| 3991 | 우리가세상에길들이기시작한후 | 우리가 세상에 길들기 시작한 후부터 | 동물원 | spelling |
+| 4039 | 사랄랄라 | 샤랄랄라 | 최진경 | spelling |
+| 4132 | 퇴색되어 버린사랑앞에 | 퇴색 되 버린 사랑 앞에 | 이윤선 | spelling |
+| 4180 | 큐피트의시험 | 큐피드의 시험 | 젤리 | spelling |
+| 4229 | 그거리그벤취 | 그 거리 그 벤치 | 김현식 | spelling |
+| 4296 | 너를위한사랑방드 | 너를 위한 사라방드 | 김성수 | spelling |
+| 4483 | 아주옛날에는사람이안살었다는 | 아주 옛날에는 사람이 안 살았다는데 | 꾸러기들 | spelling |
+| 4497 | 애야시집가거라 | 얘야 시집 가거라 | 정애리 | spelling |
+| 4584 | 민방위노래(군가) | 민방위의 노래 | 군가 | spelling |
+| 4702 | 너의애기를 | 너의 얘기를 | 성진우 | spelling |
+| 4780 | 널잊지는못할꺼야 | 널 잊지 못할 꺼야 | 할리퀸 | spelling |
+| 4781 | 들을수없는독백 (GOOD BYE MY | 들을 수 없는 고백 (Good Bye My Love) | 윤현석 | spelling |
+| 4901 | 너를보내면 | 너를 보내며 | 신승훈 | spelling |
+| 4943 | 마지막여인 | 마지막 연인 | 손지창 | spelling |
+| 5059 | LOVE DISIGNER(러브 디자이너) | LOVE DESIGNER | 영턱스클럽 | spelling |
+| 5068 | 폭풍속의여인 | 폭풍 속의 연인 | R.O.K.A | spelling |
+| 5113 | 그대나를부를 때(드라마그대나를 | 그대 나를 부를 때 드라마(그대나를부를때) | 김창완 | spelling |
+| 5121 | 사랑해그리고사랑해 | 사랑해 그리고 생각해 | 김진표 | spelling |
+| 5129 | 굳바이예스터데이(GOOD BYE Y | 굿바이 예스터데이 (GOOD BYE YESTERDAY) | 터보 | spelling |
+| 5189 | 네버네버네버(NEVER NEVER NE | 네버 네버 네버 (NEVER NEVER NEVER) | 김건모 | truncated |
+| 5241 | 친구가될께 | 친구가 될게 | 영턱스클럽 | spelling |
+| 5273 | 백만송이의장미 | 백만 송이 장미 | 심수봉 | spelling |
+| 5291 | 등대불이왜켜있는지그대는아시 | 등대불이 왜 켜있는지 그대는 아시나요 | 홍수철 | spelling |
+| 5367 | 아름다운세상을위해 | 아름다운 사랑을 위해 | 마로니에 | spelling |
+| 5378 | 너와함께있으면 | 너와 함께 있으면II | 마루 | spelling |
+| 5425 | 영희네담벽락에누가써놓은이야 | 영희네 담벼락에 누가 써놓은 이야기 | 이홍렬 | spelling |
+| 5504 | 방황후에 | 방황후애 | 변진섭 | spelling |
+| 5537 | HEY!HEY!꺼이! | HEY! BYE! 꺼이! | VOGUE | spelling |
+| 5559 | 아이러브유포에버(I LOVE U 4EV | 아이 러브 유 포 에버 (I LOVE U 4EVER) | 사라 | truncated |
+| 5586 | 그래도그대는나의영원한사랑이 | 그래도 그대는 나의 영원한 사랑이야 | 김민종 | spelling |
+| 5703 | 프러포즈 | 프로포즈 | CIRCLE | spelling |
+| 5719 | ONCE AGAIN | ONE'S AGAIN | 비쥬 | latin_typo |
+| 5735 | BLUE BRITHDAY | BLUE BIRTHDAY | 태사자 | latin_typo |
+| 5782 | 우리들의명세 | 우리들의 맹세 | H.O.T. | spelling |
+| 5969 | 어설픈엘비스와살찐마돈나의사 | 어설픈 엘비스와 살찐 마돈나의 사랑 | 컬트 트리플 | spelling |
+| 6161 | WHITE CHRISTMAS(DANCE VER | White Christmas 밀레니엄 캐롤 | 신승훈외 다수 | spelling |
+| 6219 | ANGLE EYES | Angel Eyes | 조관우 | latin_typo |
+| 6248 | 미소를띄우며너를보낸그모습처 | 미소를 띄우며 너를 보낸 그 모습처럼 | 조성모 | spelling |
+| 6334 | 어느여배우에게(영화"초우"를 기 | 어느 여배우에게 영화 | 최백호 | spelling |
+| 6352 | 슬픈인연 | 슬픈 연인 | 영턱스클럽 | spelling |
+| 6545 | OUTSIDE CASTLE(THE CASTLE | Outside Castle (The Castle Outsiders) | H.O.T. | truncated |
+| 6741 | BE-LIE-BE | be-LIE-ve | A-T.O.M | latin_typo |
+| 6949 | Jumbo Mambo | Jumpo Mambo | 쿨 | latin_typo |
+| 7014 | 기타치는마도르스 | 기타 치는 마도로스 | 오은주 | spelling |
+| 7072 | 잰내꺼야 | 쟨 내 꺼야 | VOLK(볼크) | spelling |
+| 7504 | 사랑이란이름의용기(In Name Of | 사랑이라는 이름의 용기 (In The Name Of Love) | S.E.S. | spelling |
+| 7526 | 이젠모두잊고싶어요(2001Fany's | 이젠 모두 잊고 싶어요 (2001 Fany's R&B ver) | Fany | truncated |
+| 8006 | AFRCIA | AFRICA | Toto | latin_typo |
+| 8008 | ALL I WANT FOR CHRISTMAS IS | All I Want For Christmas Is You | Mariah Carey | truncated |
+| 8013 | YOU'VE GOT ANOTHER THINK C | You've Got Another Think Comin' | Judas Priest | truncated |
+| 8043 | CAN YOU FEEL THE LOVE TONI | Can You Feel The Love Tonight | Elton John | truncated |
+| 8046 | CUM ON FEEL THD NOIZE | Cum On Feel The Noize | Quiet Riot | latin_typo |
+| 8051 | DO YOU REALLY WANT TO HURT | Do You Really Want To Hurt Me | CULTURE CLUB | truncated |
+| 8053 | DON'T LET ME BE MISUNDERST | Don't Let Me Be Misunderstood | Animals | truncated |
+| 8064 | EVERYBODY LOVES SOMEBOD | Everybody Loves Somebody | Dean Martin | truncated |
+| 8067 | FLASH DANCE....WHAT A FEELI | Flash Dance.... What A Feeling | Irene Cara | truncated |
+| 8068 | FLY ME TO TNE MOON | Fly Me To The Moon | JOB HARNELL | latin_typo |
+| 8078 | HAPPY BIRTHDAY SWEET SIXTE | HAPPY BIRTHDAY SWEET SIXTEEN | Neil Sedaka | truncated |
+| 8106 | IF YOU LOVE SOMEBODY SET T | If You Love Somebody Set Them Free | Sting | truncated |
+| 8121 | KILLING ME SOFTLY WITH HIS S | Killing Me Softly With His Song | Roberta Flack | truncated |
+| 8127 | LIKE ROLLING STONE | Like A Rolling Stone | Bob Dylan | latin_typo |
+| 8176 | RAINDROPS KEEP FALLING ON | Raindrops Keep Falling On My Head | B.J. Thomas | truncated |
+| 8193 | SITTIN'ON(THE DOCK OF THE B | Sittin' On (The Dock Of The Bay) | OTIS REDDING | truncated |
+| 8218 | THEME FRON NEW YORK NEW Y | Theme From New York New York | Frank Sinatra | latin_typo |
+| 8230 | WAKE ME UP BEFORE YOU GO | Wake Me Up Before You Go Go | Wham | truncated |
+| 8238 | WHERE HAVE ALL THE FLOWER | Where Have All The Flowers Gone | Brothers Four | truncated |
+| 8253 | YOU MAKE ME FEEL BRAND NE | You Make Me Feel Brand New | Stylistics | truncated |
+| 8304 | AIN'T NO MOUNTAIN HIGH ENOU | Ain't No Mountain High Enough | DIANA ROSE | truncated |
+| 8358 | BY TNE TIME I GET TO PHOENIX | By The Time I Get To Phoenix | GLEN CAMBELL | latin_typo |
+| 8473 | I DON'T WANNA TALABOUT IT | I Don't Wanna Talk About It | Rod Stewart | latin_typo |
+| 8535 | LA COPA DE LA VIDA(THE CUP | La Copa De La Vida (The Cup Of Life) | Ricky Martin | truncated |
+| 8618 | POLY(NEW WAVE) | Polly (New Wave) | Nirvana | latin_typo |
+| 8659 | SILENT LUCIDTY | Silent Lucidity | Queensryche | latin_typo |
+| 8788 | YOU COULD ME MINE | You Could Be Mine | Guns N' Roses | latin_typo |
+| 8811 | EBONY EYE | Ebony Eyes | Bob Welch | latin_typo |
+| 8942 | CELEBIRTY | Celebrity | N Sync | latin_typo |
+
+### F. Case 2 follow-up: songs with two matching TJ rows (owner: one row, not two)
+
+The ambiguous KY songs were first added as KY-only rows. Owner asked for one row: each KY number now sits on one of the matching TJ rows (75 songs). Pairing rule: exact title first, else lower KY number goes to the lower TJ number (both numberings run roughly oldest to newest). The pick is a judgement; if a code is on the wrong twin, move it by hand. **17 KY numbers stayed as KY-only rows** because their TJ rows already hold another KY number (one KY number per row):
+
+| KY | Title | Artist |
+|---|---|---|
+| 80073 | 백마강 | 허민 |
+| 89039 | 제비 | 김건모 |
+| 89036 | 10 Minutes | 이효리 |
+| 89038 | Let Me Dance | 렉시 |
+| 89034 | 바래 | Som2 |
+| 59972 | I Miss You | 마마무 |
+| 45000 | 꽃피는 봄이 오면 | 김범수 |
+| 75800 | I LOVE YOU | 尾崎豊 |
+| 44535 | ヒプノシスマイク -Division Battle Anthem-+ | Division All Stars |
+| 44497 | ヒプノシスマイク -Division Rap Battle-+ | Division All Stars |
+| 64148 | 베르사이유의 장미 | 네미시스 |
+| 80962 | 내 꿈을 향해서 | 박서진 |
+| 62827 | 긴 세월 | 나훈아 |
+| 85019 | 기다리겠어요 | 남인수 |
+| 89033 | 애송이 | 렉시 |
+| 80128 | 파 도 (Disco ver.) | 배호 |
+| 97514 | 비껴간 사랑 | 노사연 |
+
+| Song | Artist | TJ row now has KY |
+|---|---|---|
+| 백마강 | 허민 | TJ 304 = KY 401 |
+| Walk away | Matt Monro | TJ 7130 = KY 1096 |
+| 제비 | 김건모 | TJ 10933 = KY 9319 |
+| 소주한잔 | 임창정 | TJ 11491 = KY 9431 |
+| 10 Minutes | 이효리 | TJ 11833 = KY 9504 |
+| Let Me Dance | 렉시 | TJ 12110 = KY 9561 |
+| 바래 | Som2 | TJ 12224 = KY 9595 |
+| 그날에 나는 맘이 편했을까 | 이예준 | TJ 76057 = KY 22381 |
+| Butter | 방탄소년단 | TJ 62922 = KY 22906 |
+| strawberry moon | 아이유 | TJ 62979 = KY 23306 |
+| RE : WIND | 이세계아이돌 | TJ 80912 = KY 23501 |
+| 잊을수있을까 | 노을 | TJ 81190 = KY 23667 |
+| 봄여름가을겨울(Still Life) | 빅뱅 | TJ 81446 = KY 23800 |
+| I Miss You | 마마무 | TJ 46014 = KY 27191 |
+| 사실 나는 (남자 Ver.) | 전건호 | TJ 76004 = KY 28275 |
+| 꽃피는봄이오면 | 김범수 | TJ 64277 = KY 29492 |
+| In Bloom | ZEROBASEONE | TJ 64290 = KY 29651 |
+| I love you | 尾崎豊 | TJ 25049 = KY 40101 |
+| ヒプノシスマイク-DIVISION BATTLE ANTHEM- + | Division All Stars | TJ 68196 = KY 44288 |
+| ヒプノシスマイク -Division Rap Battle- ＋ | Division All Stars | TJ 68160 = KY 44292 |
+| 너에게간다 | 윤종신 | TJ 14787 = KY 45186 |
+| 베르사이유의장미 | 네미시스 | TJ 12503 = KY 45663 |
+| 거짓말 | 빅뱅 | TJ 18553 = KY 46034 |
+| Nobody | 원더걸스 | TJ 30191 = KY 46428 |
+| BAD GIRL | 비스트 | TJ 27206 = KY 46817 |
+| SHOCK | 비스트 | TJ 27175 = KY 46953 |
+| LUCIFER | 샤이니 | TJ 27233 = KY 47088 |
+| 되돌리다 | 이승기 | TJ 36121 = KY 47938 |
+| 스물다섯, 스물하나 | 자우림 | TJ 93733 = KY 48246 |
+| 뱅뱅뱅(Bang Bang Bang) | 빅뱅 | TJ 59015 = KY 48841 |
+| If You | 빅뱅 | TJ 29456 = KY 48873 |
+| 취향저격 | iKON | TJ 59054 = KY 48948 |
+| 가을 아침 | 아이유 | TJ 62480 = KY 49673 |
+| 잠 못 드는 밤 비는 내리고 | 아이유 | TJ 62481 = KY 49682 |
+| 사랑을했다(LOVE SCENARIO) | iKON | TJ 59072 = KY 49801 |
+| 뚜두뚜두(DDU-DU DDU-DU) | BLACKPINK | TJ 59080 = KY 49935 |
+| IDOL | 방탄소년단 | TJ 62592 = KY 49999 |
+| I GOT YOU | Twice | TJ 85916 = KY 53261 |
+| 내꿈을향해서 | 박서진 | TJ 95738 = KY 55772 |
+| 그랬으면좋겠어 | 신승훈 | TJ 32098 = KY 57833 |
+| Bae Bae | 빅뱅 | TJ 59037 = KY 59688 |
+| Loser | 빅뱅 | TJ 29214 = KY 59689 |
+| 너에게 | 김광석 | TJ 3521 = KY 59848 |
+| 긴세월 | 나훈아 | TJ 8630 = KY 62116 |
+| BK Love | MC Sniper | TJ 9968 = KY 62192 |
+| 기다리겠어요 | 남인수 | TJ 3729 = KY 63988 |
+| 애송이 | 렉시 | TJ 12059 = KY 65779 |
+| 삭제 | 이승기 | TJ 13588 = KY 68473 |
+| 내가 저지른 사랑 | 임창정 | TJ 46920 = KY 76003 |
+| U & I | 에일리 | TJ 37110 = KY 77698 |
+| How to Love | 비스트 | TJ 37148 = KY 77719 |
+| 공일공 (010) | 이우 | TJ 91427 = KY 79843 |
+| 파도(Disco Ver.) | 배호 | TJ 10736 = KY 80064 |
+| 그때가좋았어... | 홍경민 | TJ 16470 = KY 81212 |
+| 지랄 | 허밍어반스테레오 | TJ 16566 = KY 81275 |
+| 하루하루 | 빅뱅 | TJ 19974 = KY 83751 |
+| 내일할일 | 윤종신 | TJ 30463 = KY 86015 |
+| 짝사랑 | 10cm | TJ 39452 = KY 88196 |
+| Way Back Home | 숀 | TJ 62586 = KY 89692 |
+| 이런 엔딩 | 아이유 | TJ 62475 = KY 90132 |
+| 이름에게 | 아이유 | TJ 49496 = KY 90133 |
+| 행복한 나를 | 에코 | TJ 4108 = KY 90500 |
+| 비밀의 화원 | 아이유 | TJ 62482 = KY 90566 |
+| 뜨거운 여름밤은 가고 남은 건 볼품없지만 | 잔나비 | TJ 46859 = KY 90763 |
+| Slow Starter | 윤종신 | TJ 80609 = KY 90994 |
+| 죽겠다 (KILLING ME) | iKON | TJ 98248 = KY 92047 |
+| 바람(FREEDOM) | iKON | TJ 59074 = KY 92145 |
+| 꼴좋다(PERFECT) | iKON | TJ 59075 = KY 92353 |
+| 이별길(GOODBYE ROAD) | iKON | TJ 62609 = KY 92355 |
+| 삐삐 | 아이유 | TJ 62608 = KY 92373 |
+| Shivers | Ed Sheeran | TJ 23798 = KY 94990 |
+| 비껴간사랑 | 노사연 | TJ 84229 = KY 97233 |
+| 사랑이 식었다고 말해도 돼 | 먼데이키즈 | TJ 91458 = KY 98092 |
+| 다시 만날까 봐 | V.O.S | TJ 91998 = KY 98922 |
+| 다시만날수있을까 | 임영웅 | TJ 81587 = KY 99835 |
+
+### G. Artist names merged (63 artists, owner request: keep only the best name, find the others by alias)
+
+Rule used: the name with more songs is the main name (tie: the spelling we already had); a clear typo never wins; the other name moves to `aliases.csv` unless it is only a typo of the main name. Artists with the same KY song under two names were merged; generic one-word names and solo-vs-group pairs were **not** merged and are listed below. `artists.csv` kept the main name's country.
+
+| Main name | Renamed from |
+|---|---|
+| O-24 | 0-24 |
+| 1TYM | 원타임, ITYM |
+| B612 | B162 |
+| 베이비복스 | BABY VOX |
+| 베이시스 | BASIS |
+| Bobby Vinton | BABBY VINTON |
+| Boyz II Men | BOYS 2 MEN, Boyz 2 Men |
+| CHAKRA(샤크라) | CHAKRA(사크라) |
+| 체리필터 | CHERRY FILTER |
+| D.BACE | 디베이스 |
+| FUNNY POWDER | FUNNY FOWDER |
+| Gloria Estefan | 글로리아 에스테판 |
+| Daryl Hall & John Oates | Hall&Oates |
+| Hanson | MANSON |
+| Harry Belafonte | HERRY BELAFONTE |
+| Harry Nilsson | HARRY NILSON |
+| 미스터투 | MR.2 |
+| 미스터걸 | Mr.Girl |
+| NRG | 엔알지 |
+| Nat King Cole | NET KING COLE |
+| Stratovarius | STRATOVARUS |
+| 더붐 | THE BOOM |
+| Sharp | THE S#ARP |
+| VIBE | 바이브 |
+| Y2K | Y II K |
+| 김용만 | 김요만 |
+| 김창열 | 김창렬 |
+| 노댄스 | 노땐스 |
+| 도시의아이들 | 도시아이들 |
+| 디바 | DIVA |
+| 뚜아에무아 | 뚜이에무아 |
+| 량현량하 | 량현향하 |
+| 로얄제리 | 로얄젤리 |
+| 멍키헤드 | 몽키헤드 |
+| 명국환 | 명국호스 |
+| MUTANT | 뮤턴트 |
+| 박재란 | 박지란 |
+| 소리새 | 솔개트리오 |
+| 신촌블루스 | 신촌블르스 |
+| 안전벨트 | 안전밸트 |
+| 어니언스 | 어니온스 |
+| 웬즈데이 | WEDNESDAY |
+| 이미키,김승기 | 김승기.이미키 |
+| 김현철,이소라 | 이소라.김현철 |
+| 이시스터즈 | 이씨스터즈 |
+| 이필월 | 이필원 |
+| 인공위성 | 잉공위성 |
+| 젝스키스 | 젝키 |
+| GENTY | 젠티 |
+| 컨츄리꼬꼬 | 컨츄리코코 |
+| 코리아나 | KOREANA |
+| 코요태 | 고요태 |
+| 탁이준이 | 탁2준2 |
+| 투코리안즈 | 투코리언즈 |
+| 트리퍼즈 | 트리퍼스 |
+| 패티김 | 패티킴 |
+| 펄시스터즈 | 펄씨스터즈 |
+| 한스밴드 | 한스뺀드 |
+| 현경과영애 | 현경과영예 |
+| FLY TO THE SKY | FLY TO TNE SKY |
+| Portrait | Portait |
+| 컬트트리플 | 컬트틀리플 |
+| 세샘트리오 | 세셈트리오 |
+
+Country differed (main kept): [['Gloria Estefan', 'US', '글로리아 에스테판', 'KR'], ['디바', 'KR', 'DIVA', 'JP']].
+
+**Second pass (owner: "you decide"):** the pairs above were judged by the songs under each name (a shared title, on top of the same KY number) and merged with the same rule. Merged: 윤미래 ← T, 티; 천사 ← 1004; 오월 ← 5월; 루키 ← ST.ROOKIE; 레드 ← RED; 화이트 ← WHITE; 플라워 ← FLOWER; 세븐 ← SEVEN; 리치 ← RICH; J ← 제이; S ← 에스; CAN ← 캔; ART ← 에이알티; 에코 ← ECO; 다나 ← DANA; 티니 ← TINY; 레이지본 ← Lazybone; 해바라기 ← 해오라기; 만화영화주제가 ← 만화영화주제곡, 만화주제곡; 경음악 ← 경음, Light Music; 이태리가곡 ← Italian Folk Song; 하와이민요 ← Hawaiian Folk Song.
+
+**Still not merged** (not enough evidence, or two artists mixed in one name): 김창완 / 산울림 (solo vs his band), 사랑과 평화 / 김태화 (band vs member), Kiss / 키스 (`Kiss` already mixes the American band and a Korean act, so it needs a split first), 칼라 / 컬러 and TERRA / 테라 (no shared song), 한국 / 대한민국, 아일랜드 민요 / 외국곡, 게임 / GAME (generic labels).

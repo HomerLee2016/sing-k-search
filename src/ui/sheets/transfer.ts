@@ -91,7 +91,7 @@ export function createTransfer(deps: TransferDeps): { handle(target: Element): b
       segments('tm-mode', exporting ? 'Export as' : 'Import from', [{ id: 'file', label: 'File' }, { id: 'list', label: exporting ? 'Numbers' : 'Paste' }], state.mode),
     ].join('');
     sheet.innerHTML = `
-      ${sheetHead(`<h2 id="transfer-title">${exporting ? 'Export Saved' : 'Import to Saved'}</h2><span></span>`)}
+      ${sheetHead(`<h2 id="transfer-title">${exporting ? 'Export Saved' : 'Import to Saved'}</h2>`)}
       <div class="sheet-body">
         <div class="picks">${picks}</div>
         ${exporting ? exportBody() : importBody()}

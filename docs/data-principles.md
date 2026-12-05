@@ -160,6 +160,17 @@ same table in `docs/ky-outstanding.md`. Homer picks per line: put the code on a 
 - **Be honest about guesses.** Say "unverified" for anything from memory (countries, aliases) and ask Homer to skim.
 - Never invent song numbers. A bad row must fail `data/songs.csv has no mistakes` with its line number.
 
+## 7. The karaoke-codes cross-check (December 2026)
+
+Source: [benjiminii/karaoke-codes](https://github.com/benjiminii/karaoke-codes) `data/songs.csv` (MIT; 63,973 KY-only rows, mostly from kysing.kr, 313 from Namu Wiki). Homer uploaded it; credit is in Settings, the README and `data/karaoke-codes.LICENSE.txt`. Method: the same code first, then normalised title + artist set (section 4). Results and the lists left for Homer are in `docs/ky-outstanding.md` ("kysing cross-check").
+
+- **Filled:** 23,664 `ky` numbers on rows that matched one existing row with no KY (23,589, plus 75 where several TJ rows matched: owner said one row, not two, so the KY number went to one twin, lower KY paired with lower TJ). **Appended:** 31,287 KY-only rows (31,270 with no match; 17 whose matching TJ rows already held another KY). Artists on new rows use our spelling when the name matches an existing artist (case, spacing, reorder, `aliases.csv`). `(Feat. X)` leaves the title and artist and goes to `aliases`.
+- **Source titles are cut at 25 characters** (often mid-bracket, e.g. `나(드라마`; artists end in `..`). For new rows a dangling open bracket is cut off. A truncated artist keeps its `..` (not invented); a truncated credit list drops the cut name. Never adopt a source title with an open bracket or `..` over a longer one of ours.
+- **Our Namu Wiki KY-only titles are the weak side:** cut at 25 characters, no spaces, and typos copied from the old book (`ALL BY MYSEIF`). Title update rule used: only KY-only rows (a TJ title wins), same artist, closed brackets, same digits, 75% alike. Anything else keeps our title and adds the source spelling to `aliases` so both are searchable.
+- **Artists: do not trust either source.** 322 of 461 artist clashes were the same artist in another spelling. Only 4 were changed, where ours was plainly wrong (`THRILLER` credited to Otis Redding). Web search finds almost nothing for old Korean songs, so most "verdicts" are background knowledge; the rest stay listed. Prefer a named artist over generic labels (`경음악`, `군가`, `동요`) only with evidence.
+- **Best artist name (owner, 5 Dec):** when one artist has two names, keep only the best one in `songs.csv` and put the other in `aliases.csv` so both find the songs. Best = the correct, full spelling (never a typo, an initial or a cut-off name), else the name with more songs, else the one we already had. A typo of the main name needs no alias (search tolerates it). Names with a comma or a dot between artists never go in `aliases.csv` (the comma splits the line); search already links reordered credits. Not merged: solo vs their group. A one-word generic name (`RED` / `레드`) is merged only when the two names share at least one song title (the same song under both is the evidence). A name that already mixes two artists (`Kiss`) needs a split first. 81 artists were merged this way in two passes; the list is in `docs/ky-outstanding.md`, section G. This refines section 3 ("more songs wins") so a typo can no longer win by count.
+- **Same title + artist with a different KY** (111 rows) is kept as is (owner decision): the source code is not added.
+
 ## Known gaps
 
 Where these rules and the code or scripts differ today (nothing was changed to fix them):

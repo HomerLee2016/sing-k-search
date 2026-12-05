@@ -27,7 +27,7 @@ export function createSongSheet(app: App, sheet: HTMLDialogElement): SongSheet {
     const saved = prefs.saved.includes(song.id);
     sheet.dataset.song = app.placeOf(song);
     sheet.innerHTML = `
-      ${sheetHead('<span></span><span></span>')}
+      ${sheetHead('')}
       <div class="sheet-body">
         <p class="song-title" id="song-sheet-title">${escape(song.title)}</p>
         <p class="song-artist">${escape(song.artist)}</p>

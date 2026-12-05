@@ -3,11 +3,16 @@
 
 import { icon } from '../icons';
 
-/** The sheet head: Close on the left, then `rest` (a title, and an empty span to keep the title centred). */
-export function sheetHead(rest: string): string {
-  return `<div class="sheet-head">
-        <button type="button" class="icon-button" data-close aria-label="Close">${icon('close')}</button>
-        ${rest}
+/** The sheet head: an empty left slot (or a Back button, hidden until a sub-page opens), the title in the middle,
+ * and Close at the top-right on every sheet. `title` is an `<h2>` or nothing. */
+export function sheetHead(title: string, options: { back?: boolean } = {}): string {
+  const left = options.back
+    ? `<button type="button" class="text-button head-back" data-back hidden>${icon('prev')}<span>Back</span></button>`
+    : '<span></span>';
+  return `<div class="sheet-head${options.back ? ' has-back' : ''}">
+        ${left}
+        ${title || '<span></span>'}
+        <button type="button" class="icon-button head-close" data-close aria-label="Close">${icon('close')}</button>
       </div>`;
 }
 
