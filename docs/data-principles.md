@@ -134,6 +134,7 @@ same table in `docs/ky-outstanding.md`. Homer picks per line: put the code on a 
 | Placeholder rows (`-` title and artist) | Skip. Count them in the batch summary. |
 | `Medley Intro` slots | Skip. Count them in the batch summary. |
 | Unknown country | Leave blank. |
+| Source song has no artist | A blank artist is rejected by `src/core/songs.ts`, so a label is required. Use `동요` for children's songs, `미상` for an unknown artist (with a per-song `country`: `KR`, or `ZZ` for Western). Only use `미상` when the source really shows no artist; if the source names an artist (even a songwriter credit), keep that name or ask the owner. |
 
 ## 6. Process principles
 
