@@ -2,19 +2,29 @@
 
     python scripts/extract_songs.py [RUN_FOLDER ...] [--out namu-html/extracted-DATE.csv]
 
-RUN_FOLDER: a run folder made by download_pages.py (namu-html/run-.../). Give several (for example a TJ run and a KY
-run) to get one CSV. With none, the newest run folder under namu-html/ is used.
+RUN_FOLDER: a run folder made by download_pages.py (namu-html/run-.../). Give several (for example a TJ run, a KY run and
+an artist-pages run) to get one CSV. With none, the newest run folder under namu-html/ is used.
+
+Three kinds of page, told apart by the page's folder name and shown in the `source` column:
+  tj, ky   the number lists ("TJ미디어/노래방 수록 목록/1000~1999", "금영엔터테인먼트/..."): rows start with the song number,
+           then title, artist, sheet and note.
+  artist   one artist's page ("<artist>/노래방 수록 목록", e.g. back number or BEAST): a table whose header row has
+           "곡 제목", "TJ" and "금영" (and sometimes "앨범"). The artist is the page name. Both numbers sit on one row. Cells
+           that span rows or columns (the album, or an "X" over both numbers) are expanded, so every song gets its album and
+           its numbers. Songs with no number on either machine are counted in the report, not written.
 
 Output (nothing under data/ is touched; Claude or you merge it into data/songs.csv by the rules in
 docs/data-principles.md):
-  <out>             CSV: source (tj / ky), page (the range, e.g. 1001~2000), number, title, artist, sheet, note
+  <out>             CSV: source, page, artist, title, tj, ky, album, sheet, note
   <out minus .csv>.report.txt   per-page counts and anything odd: missing numbers, duplicates, numbers outside the page's
                     range, rows with an unexpected shape.
 
-Columns, as on the Namu Wiki tables: number, title, artist, then a 4th column (`악보` = sheet music, or empty) and a 5th
-(a release date, a note such as `60시리즈 이상 모델 적용`, or a footnote like `[1]`). Rows where the title and artist are
-"-" are empty number slots: they are not written, only counted in the report. Text is kept exactly as on the page (TJ
-titles have no spaces); nothing is cleaned up or guessed here. Standard library only.
+For tj / ky pages only one of `tj` / `ky` is filled (the other column is empty). `page` is the range (1001~2000) or the
+artist page name. For tj / ky pages the 4th column goes to `sheet` (`악보` = sheet music, or empty) and the 5th to `note` (a
+release date, a note, or a footnote like `[1]`). On artist pages `note` holds the machine markers (`tj:ⓗ` = only on newer
+TJ machines, `ky:ⓢ` = only on LiVEN / KMS-Q500R) and any extra column. A number written `X`, `XXX` or `-` means "not on that
+machine" and is left empty. Rows where the title and artist are "-" are empty number slots: counted, not written. Text is
+kept exactly as on the page (TJ titles have no spaces); nothing is cleaned up or guessed here. Standard library only.
 """
 
 import argparse
@@ -74,6 +84,141 @@ def parse_rows(html: str) -> list:
     return parser.rows
 
 
+class GridParser(HTMLParser):
+    """Collects every table as a grid of cell texts, with rowspan / colspan cells expanded into each slot they cover."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables = []  # finished tables: list of rows, each a list of strings
+        self._stack = []  # open tables: dicts with rows, row (cells so far), cell, pending
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self._skip += 1
+        elif tag == "table":
+            self._stack.append({"rows": [], "row": None, "cell": None, "pending": {}, "attrs": None})
+        elif self._stack:
+            t = self._stack[-1]
+            if tag == "tr":
+                t["row"] = []
+            elif tag in ("td", "th") and t["row"] is not None:
+                a = dict(attrs)
+                t["cell"] = []
+                t["attrs"] = (_span(a.get("colspan")), _span(a.get("rowspan")))
+            elif tag == "br" and t["cell"] is not None:
+                t["cell"].append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self._skip = max(0, self._skip - 1)
+        elif tag == "table" and self._stack:
+            self.tables.append(self._stack.pop()["rows"])
+        elif self._stack:
+            t = self._stack[-1]
+            if tag in ("td", "th") and t["cell"] is not None and t["row"] is not None:
+                t["row"].append((" ".join("".join(t["cell"]).split()),) + t["attrs"])
+                t["cell"] = None
+            elif tag == "tr" and t["row"] is not None:
+                t["rows"].append(_expand_row(t["row"], t["pending"]))
+                t["row"] = None
+
+    def handle_data(self, data):
+        if self._stack and not self._skip and self._stack[-1]["cell"] is not None:
+            self._stack[-1]["cell"].append(data)
+
+
+def _span(value) -> int:
+    try:
+        return max(1, int(value))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _expand_row(cells: list, pending: dict) -> list:
+    """Place cells (text, colspan, rowspan) in columns, skipping columns still covered by a cell from a row above."""
+    out = []
+    col = 0
+
+    def fill_pending():
+        nonlocal col
+        while col in pending:
+            text, left = pending[col]
+            out.append(text)
+            if left <= 1:
+                del pending[col]
+            else:
+                pending[col] = (text, left - 1)
+            col += 1
+
+    for text, colspan, rowspan in cells:
+        fill_pending()
+        for k in range(colspan):
+            out.append(text)
+            if rowspan > 1:
+                pending[col + k] = (text, rowspan - 1)
+        col += colspan
+    fill_pending()
+    return out
+
+
+def parse_grids(html: str) -> list:
+    parser = GridParser()
+    parser.feed(html)
+    return parser.tables
+
+
+MARKS = "ⓗⓢ"
+NONE_WORDS = {"", "X", "XXX", "-"}
+
+
+def clean_number(raw: str):
+    """-> (digits or "", marker text, problem or ""). `95203ⓗ` -> ("95203", "ⓗ", "")."""
+    text = raw.strip()
+    marks = "".join(ch for ch in text if ch in MARKS)
+    text = "".join(ch for ch in text if ch not in MARKS).strip()
+    if text.upper() in NONE_WORDS:
+        return "", marks, ""
+    if re.fullmatch(r"\d{1,6}", text):
+        return text, marks, ""
+    return "", marks, f"unexpected number text {raw!r}"
+
+
+def artist_page_rows(html: str):
+    """Songs of one artist page: (list of dicts with title, tj, ky, album, note), (list of report notes), count without numbers."""
+    songs, notes, nonum = [], [], 0
+    found_header = False
+    for grid in parse_grids(html):
+        header = next((i for i, r in enumerate(grid) if "곡 제목" in r and "TJ" in r and ("금영" in r or "KY" in r)), None)
+        if header is None:
+            continue
+        found_header = True
+        h = grid[header]
+        ky_label = "금영" if "금영" in h else "KY"
+        c_title, c_tj, c_ky = h.index("곡 제목"), h.index("TJ"), h.index(ky_label)
+        c_album = h.index("앨범") if "앨범" in h else None
+        extra = [i for i in range(len(h)) if h[i] not in ("곡 제목", "TJ", ky_label, "앨범") and h[i] != ""]
+        for r in grid[header + 1:]:
+            r = r + [""] * (len(h) - len(r))
+            title = r[c_title].strip()
+            if not title or title.startswith("총 "):
+                continue
+            tj, tjm, tjp = clean_number(r[c_tj])
+            ky, kym, kyp = clean_number(r[c_ky])
+            for problem in (tjp, kyp):
+                if problem:
+                    notes.append(f"  {title}: {problem}")
+            if not tj and not ky:
+                nonum += 1
+                continue
+            note = " | ".join(x for x in (f"tj:{tjm}" if tjm else "", f"ky:{kym}" if kym else "",
+                                         *[f"{h[i]}: {r[i]}" for i in extra if r[i].strip()]) if x)
+            songs.append({"title": title, "tj": tj, "ky": ky, "album": r[c_album].strip() if c_album is not None else "", "note": note})
+    if not found_header:
+        notes.append("  no song table found (no header row with 곡 제목 / TJ / 금영)")
+    return songs, notes, nonum
+
+
 def song_rows(rows: list) -> list:
     """Rows that start with a song number."""
     return [r for r in rows if r and re.fullmatch(r"\d{1,6}", r[0])]
@@ -84,7 +229,12 @@ def source_of(folder_name: str) -> str:
         return "tj"
     if folder_name.startswith("금영"):
         return "ky"
-    return "unknown"
+    return "artist"
+
+
+def artist_name(folder_name: str) -> str:
+    """'back number_노래방 수록 목록' -> 'back number'."""
+    return re.sub(r"_노래방 수록 목록$", "", folder_name)
 
 
 def page_range(folder_name: str):
@@ -126,16 +276,26 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["source", "page", "number", "title", "artist", "sheet", "note"])
+        w.writerow(["source", "page", "artist", "title", "tj", "ky", "album", "sheet", "note"])
         for page in pages:
             name = page.parent.name
             source, rng = source_of(name), page_range(name)
-            short = f"{rng[0]}~{rng[1]}" if rng else name
-            rows = song_rows(parse_rows(page.read_text(encoding="utf-8", errors="replace")))
+            html = page.read_text(encoding="utf-8", errors="replace")
             kept = empty = 0
             numbers = []
             notes = []
-            for r in rows:
+            if source == "artist":
+                artist = artist_name(name)
+                songs, notes, empty = artist_page_rows(html)
+                for sg in songs:
+                    w.writerow(["artist", artist, artist, sg["title"], sg["tj"], sg["ky"], sg["album"], "", sg["note"]])
+                    kept += 1
+                total += kept
+                report.append(f"{name}: {kept} songs with a number, {empty} songs with no number on either machine")
+                report.extend(notes)
+                continue
+            short = f"{rng[0]}~{rng[1]}" if rng else name
+            for r in song_rows(parse_rows(html)):
                 num = int(r[0])
                 numbers.append(num)
                 cells = (r + [""] * 5)[:5]
@@ -151,7 +311,8 @@ def main() -> int:
                     where = "again on this page" if seen[key] == name else f"also on {seen[key]}"
                     notes.append(f"  number {num} has two songs, {where} (both rows are kept)")
                 seen.setdefault(key, name)
-                w.writerow([source, short, num, cells[1], cells[2], "" if cells[3] == "-" else cells[3], cells[4]])
+                w.writerow([source, short, cells[2], cells[1], num if source == "tj" else "", num if source == "ky" else "",
+                            "", "" if cells[3] == "-" else cells[3], cells[4]])
                 kept += 1
             total += kept
             missing = []

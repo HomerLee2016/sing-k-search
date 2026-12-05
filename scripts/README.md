@@ -80,8 +80,7 @@ URL in `progress.csv`.
 
 `scripts/urls/namu-artist-pages.txt`: 247 per-artist pages (`<artist>/노래방 수록 목록`, from 2NE1 to 경기민요: Korean, J-pop,
 Western and others), taken from the links on the saved page "한국 음악/노래방 수록 목록". The index pages "노래방 수록 목록" and
-"노래방 수록 목록/미국" list more artists and are not in the list yet. Run it the same way. These pages have a different layout from the TJ / KY
-number pages, so `extract_songs.py` does not read them yet; send one saved page and I will add it.
+"노래방 수록 목록/미국" list more artists and are not in the list yet. Run it the same way. `extract_songs.py` reads them too (`source` = `artist`).
 
 ## `extract_songs.py`: boil the saved pages down to one small CSV
 
@@ -93,14 +92,32 @@ It needs only Python, no extra packages.
 python scripts/extract_songs.py namu-html/run-20261204-230808 namu-html/run-20261204-232546
 ```
 
-Give one or more run folders (for example a TJ run and a KY run). With none, it uses the newest run folder. Output goes
-to `namu-html/extracted-<time>.csv` (change with `--out`), with a `.report.txt` beside it:
+Give one or more run folders (for example a TJ run, a KY run and an artist-pages run). With none, it uses the newest run
+folder. Output goes to `namu-html/extracted-<time>.csv` (change with `--out`), with a `.report.txt` beside it.
 
-- CSV columns: `source` (tj or ky), `page` (for example `1001~2000`), `number`, `title`, `artist`, `sheet` (`악보` or empty),
-  `note` (a date, a note such as `60시리즈 이상 모델 적용`, or a footnote like `[1]`). Text is kept as on the page.
-- Rows whose title and artist are `-` are empty number slots. They are not written, only counted in the report.
+Three kinds of page, told apart by the page's folder name and shown in the `source` column:
+
+| `source` | Pages | How the rows are read |
+| --- | --- | --- |
+| `tj`, `ky` | The number lists (`TJ미디어_...`, `금영엔터테인먼트_...`) | Rows start with the song number, then title, artist, sheet and note. `tj` or `ky` is filled, the other is empty. |
+| `artist` | One artist's page (`back number_노래방 수록 목록`) | A table with the header `곡 제목`, `TJ`, `금영` (and sometimes `앨범`). Both numbers are on one row. The artist is the page name. |
+
+CSV columns: `source`, `page` (the range such as `1001~2000`, or the artist page name), `artist`, `title`, `tj`, `ky`,
+`album`, `sheet`, `note`.
+
+- **Number lists:** the 4th column goes to `sheet` (`악보` or empty), the 5th to `note` (a date, a note, or a footnote like `[1]`).
+- **Artist pages:** cells that span several rows or columns (the album, or an `X` over both numbers) are expanded, so each
+  song gets its album and numbers. `X`, `XXX` and `-` mean "not on that machine" and are left empty. `note` holds the
+  machine markers (`tj:ⓗ` = only on newer TJ machines, `ky:ⓢ` = only on LiVEN / KMS-Q500R) and any extra column. A song with no
+  number on either machine is counted in the report, not written. The artist is the page name as it is on Namu Wiki, for
+  example `비스트(아이돌)`, so it must be mapped to the artist spelling in `songs.csv` before importing.
+- Rows whose title and artist are `-` are empty number slots. They are counted in the report, not written. Text is kept as on
+  the page.
 - The report lists, per page: songs found, empty slots, numbers missing from the page, rows with an unexpected number of
   columns, numbers outside the page's range, and a number that has two songs.
+
+Checked on your saved pages: the 18 TJ / KY pages give the same 17,366 rows as before. On BEAST the script finds 48 TJ and
+43 KY numbers, which are the totals the page itself shows (`총 수록곡 수`). back number gives 26 TJ and 15 KY.
 
 It does not touch `data/songs.csv`. Merging into it follows `docs/data-principles.md`.
 
