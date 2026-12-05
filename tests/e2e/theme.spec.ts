@@ -43,6 +43,7 @@ test('Settings shows the disclaimer and the data credit', async ({ page }) => {
   await expect(about).toContainText('TJ Media');
   await expect(about).toContainText('Keumyoung');
   await expect(about).toContainText('Namu Wiki');
+  await expect(about).toContainText('karaoke-codes by benjiminii');
   await expect(about).toContainText('do not scrape');
   await expect(about).toContainText('github.com/HomerLee2016/sing-k-search/issues');
   await expect(settingsSheet(page).locator('a')).toHaveCount(0);

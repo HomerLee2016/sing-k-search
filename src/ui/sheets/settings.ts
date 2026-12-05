@@ -36,7 +36,7 @@ export function createSettingsSheet(app: App, sheet: HTMLDialogElement): { open(
         <div class="about" data-about>
           <p data-data-updated>Song list updated ${__DATA_UPDATED__}</p>
           <p>Unofficial, non-commercial fan tool. Not affiliated with TJ Media or Keumyoung (KY).</p>
-          <p>Numbers come from community sources such as Namu Wiki (CC BY-NC-SA 2.0 KR) and may be wrong or out of date. Check on the machine or in the official TJ / KY app.</p>
+          <p>Numbers come from community sources: Namu Wiki (CC BY-NC-SA 2.0 KR) and karaoke-codes by benjiminii (MIT). They may be wrong or out of date. Check on the machine or in the official TJ / KY app.</p>
           <p>Please do not scrape or bulk-copy the song list. Reuse of the Namu Wiki data must follow its licence: credit, non-commercial, share alike.</p>
           <p>Song titles, artist names and trademarks belong to their owners.</p>
           <p>Takedown or corrections: open an issue at github.com/HomerLee2016/sing-k-search/issues</p>

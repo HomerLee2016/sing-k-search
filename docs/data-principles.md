@@ -159,6 +159,16 @@ same table in `docs/ky-outstanding.md`. Homer picks per line: put the code on a 
 - **Be honest about guesses.** Say "unverified" for anything from memory (countries, aliases) and ask Homer to skim.
 - Never invent song numbers. A bad row must fail `data/songs.csv has no mistakes` with its line number.
 
+## 7. The karaoke-codes cross-check (December 2026)
+
+Source: [benjiminii/karaoke-codes](https://github.com/benjiminii/karaoke-codes) `data/songs.csv` (MIT; 63,973 KY-only rows, mostly from kysing.kr, 313 from Namu Wiki). Homer uploaded it; credit is in Settings, the README and `data/karaoke-codes.LICENSE.txt`. Method: the same code first, then normalised title + artist set (section 4). Results and the lists left for Homer are in `docs/ky-outstanding.md` ("kysing cross-check").
+
+- **Filled:** 23,589 `ky` numbers on rows that matched one existing row with no KY. **Appended:** 31,362 KY-only rows (31,270 with no match, 92 where several rows matched, since one KY number cannot go on two rows). Artists on new rows use our spelling when the name matches an existing artist (case, spacing, reorder, `aliases.csv`). `(Feat. X)` leaves the title and artist and goes to `aliases`.
+- **Source titles are cut at 25 characters** (often mid-bracket, e.g. `나(드라마`; artists end in `..`). For new rows a dangling open bracket is cut off. A truncated artist keeps its `..` (not invented); a truncated credit list drops the cut name. Never adopt a source title with an open bracket or `..` over a longer one of ours.
+- **Our Namu Wiki KY-only titles are the weak side:** cut at 25 characters, no spaces, and typos copied from the old book (`ALL BY MYSEIF`). Title update rule used: only KY-only rows (a TJ title wins), same artist, closed brackets, same digits, 75% alike. Anything else keeps our title and adds the source spelling to `aliases` so both are searchable.
+- **Artists: do not trust either source.** 322 of 461 artist clashes were the same artist in another spelling. Only 4 were changed, where ours was plainly wrong (`THRILLER` credited to Otis Redding). Web search finds almost nothing for old Korean songs, so most "verdicts" are background knowledge; the rest stay listed. Prefer a named artist over generic labels (`경음악`, `군가`, `동요`) only with evidence.
+- **Same title + artist with a different KY** (111 rows) is kept as is (owner decision): the source code is not added.
+
 ## Known gaps
 
 Where these rules and the code or scripts differ today (nothing was changed to fix them):
