@@ -18,6 +18,11 @@ dialog.artist-sheet[open] { display: flex; flex-direction: column; }
 .artist-sheet .sorts-row { margin-top: 8px; }
 html:has(dialog[open]) { overflow: hidden; }
 .sheet-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 8px 8px 0; }
+.sheet-head .head-close { grid-column: 3; justify-self: end; }
+.sheet-head.has-back { grid-template-columns: 76px 1fr 76px; }
+.head-back { display: inline-flex; align-items: center; gap: 2px; justify-self: start; padding: 0 6px 0 2px; }
+.head-back[hidden] { display: none; }
+.head-back .icon { width: 20px; height: 20px; }
 .sheet-head h2 { font-size: var(--text-m); font-weight: 600; text-align: center; color: var(--muted); }
 .sheet-body { padding: 6px 16px calc(20px + env(safe-area-inset-bottom)); }
 .song-title { font-size: var(--text-xl); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; text-align: center; }
