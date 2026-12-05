@@ -6,3 +6,5 @@ test-results/
 .DS_Store
 *.png.tmp
 dist-e2e/
+namu-html/
+__pycache__/

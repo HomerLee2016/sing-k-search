@@ -11,7 +11,10 @@ allowed and kept).
 ## 1. Sources and ownership
 
 - Song numbers come from Namu Wiki pages (CC BY-NC-SA 2.0 KR) that Homer saves as HTML and uploads. Cloud tools are
-  blocked by the site's bot check, so do not try to fetch them. Which TJ and KY ranges are in is listed in `README.md`
+  blocked by the site's bot check, so do not try to fetch them from the cloud (tried 2026-12-03: plain HTTP gets 403 and
+  headless Chromium stalls on the check; the check is not bypassed). `scripts/download_pages.py` (Python) reads a URL list
+  (`scripts/urls/namu-tj.txt`, `namu-ky.txt` for KY, or `namu-artist-pages.txt` for the per-artist pages; same script) and saves each page to `namu-html/` (git-ignored, never commit). Run it (`python scripts/download_pages.py scripts/urls/namu-tj.txt --mode browser --headed`, after `pip install playwright` and `playwright install chromium`, or add `--chrome-path` to use your Edge/Chrome) on Homer's own
+  computer so a person can pass the check once; it stops when blocked. Each run saves into `namu-html/run-YYYYMMDD-HHMMSS/` with a `progress.csv`; if a run from the last 24 hours exists it asks whether to continue it (`--resume` / `--new` answer for you), and pages already saved are skipped; `--limit 10` saves 10 new pages per run (batches), `--start N` begins at URL N. The page names in the lists come from the links on the saved pages (not guessed). Page ranges are uneven (TJ 1~999, 1000~1999 ... 11000~12000, 12001~13000), so never build the URLs from a pattern. Gotcha: real Namu Wiki pages contain Cloudflare's `challenge-platform` script link, so that text must not be used to detect a bot check (it made the script wait for a check that was not there). `scripts/extract_songs.py` turns the saved pages (TJ / KY number lists and per-artist pages; any .html, the format is found from the page's own address) into one small CSV (source, page, artist, title, tj, ky, album, sheet, note) plus a report of anything odd; artist-page rows carry the Namu Wiki page name as the artist, to be mapped to `songs.csv` spelling; send that CSV instead of the 1 to 2 MB pages. The browser profile (`namu-html/.profile`) is private: never zip or upload it. Which TJ and KY ranges are in is listed in `README.md`
   ("Song list sources"); Homer says which pages are still to come.
 - `data/songs.csv` is Homer's file. Do not add required columns without asking.
 - TJ and KY are different catalogues. A TJ page gives TJ-numbered rows; a KY page only *fills* the `ky` of a row that
@@ -116,6 +119,16 @@ did not match and got appended as a KY-only row. Seven such pairs are now in `so
 Fix: compare the **set** of artists (split on `,` `&` `/` `;`, sort, then compare), and normalise spaces inside names too.
 The same trap shows up inside TJ pages: `李玟` vs `李 玟`, `JK김동욱` vs `JK 김동욱`, `Groovy Room` vs `GroovyRoom`. Check these
 before appending anything from a new page (20001~30000 included). Homer merges the seven pairs above by hand, unless he asks otherwise.
+
+**Lessons from building the Namu Wiki scripts (5 Dec).**
+- Never guess page URLs or table layouts. URL ranges are uneven, so the lists come from the links on saved pages; table layouts differ
+  per page (BADVILLAIN has only a `TJ` column, so a reader that demanded `금영` too found "no song table"). Open the real saved page
+  before saying a layout is unsupported, and make columns optional instead of required.
+- Find the page type from the page's own address, not the file name. Every reader change is checked by re-running the TJ and KY
+  pages and comparing the row count (17,366 must stay the same).
+- Each `총 수록곡 수` total row is a built-in check; a mismatch (`CHECK`) is a finding to report, never to hide.
+- Test a bot-check detector against a normal page too: `challenge-platform` appears on every Namu page.
+- Keep the browser profile outside run folders (a zip once carried 45 MB of it).
 
 ## 5. Conflicts and data issues
 

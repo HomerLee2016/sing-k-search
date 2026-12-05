@@ -12,6 +12,8 @@ For every thread and PR, check the work against the docs so lessons are kept.
 - Before calling a PR ready, ask: is there a new rule, bug cause, data gotcha, owner decision or mistake to avoid? Update the doc in the SAME PR.
 - Say in the PR description which doc was updated, or that there is nothing to add.
 - If the work contradicts a doc, follow the doc, or update the doc and tell Homer.
+- Check a claim against the real file or the app's own code before saying it (a layout "can't be read", a count of songs). If it was wrong, say so and fix the doc.
+- On a cloud branch that is behind `main` or has a stale remote commit, merge instead of replaying a long history; keep the current files.
 
 # Project at a glance
 
