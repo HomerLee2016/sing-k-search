@@ -6,7 +6,7 @@ After:  artists.csv is `artist,country,id` (one row per artist, ids A000001.., c
 
 Usage:  python scripts/migrate_artist_ids.py [report-dir]
 Reads data/songs.csv and data/artists.csv in the OLD format, rewrites both, writes reports to report-dir.
-Never run twice (the second run would not find the old headers and stops).
+Never run twice: the second run finds the new headers and stops without changing anything.
 """
 import csv, io, re, sys, unicodedata
 from pathlib import Path
