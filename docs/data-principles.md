@@ -120,6 +120,26 @@ Fix: compare the **set** of artists (split on `,` `&` `/` `;`, sort, then compar
 The same trap shows up inside TJ pages: `李玟` vs `李 玟`, `JK김동욱` vs `JK 김동욱`, `Groovy Room` vs `GroovyRoom`. Check these
 before appending anything from a new page (20001~30000 included). Homer merges the seven pairs above by hand, unless he asks otherwise.
 
+**Songs with no artist on the source page (5 Dec).** `songs.csv` rejects an empty artist, so such a song cannot be added as is,
+and it would not be searchable. Rule: first look for the same title in the list (one match with the other number empty: fill that
+number, as in step 4); a children's song gets the artist `동요`; anything else gets the artist `미상` (unknown) and is listed for Homer.
+`미상` is KR in `artists.csv`, so a song that is clearly not Korean gets its own `country` value in `songs.csv` (`ZZ` = other).
+Not added: sound effects (`효과음`), ceremony, award and fanfare tracks (`의식곡`, `시상곡`, `팡파레`, `행사곡`), which are not songs
+people look up (62 KY rows, listed in the PR). Lesson: my first count of songs without a country (5,345) was wrong because it
+matched artist names by exact text; use the app's own `assignCountries` logic to count (1,384 songs, 1,058 artists on 5 Dec).
+
+**Lessons from building the Namu Wiki scripts (5 Dec).**
+- Never guess page URLs or table layouts. URL ranges are uneven, so the lists come from the links on saved pages; table layouts differ
+  per page (BADVILLAIN has only a `TJ` column, so a reader that demanded `금영` too found "no song table"). Open the real saved page
+  before saying a layout is unsupported, and make columns optional instead of required.
+- Find the page type from the page's own address, not the file name. Every reader change is checked by re-running the TJ and KY
+  pages and comparing the row count (17,366 must stay the same).
+- Each `총 수록곡 수` total row is a built-in check; a mismatch (`CHECK`) is a finding to report, never to hide.
+- Test a bot-check detector against a normal page too: `challenge-platform` appears on every Namu page.
+- Keep the browser profile outside run folders (a zip once carried 45 MB of it).
+- Before counting "songs without X", use the app's own code path (`assignCountries`, `parseSongs`) and not a quick script: a crude
+  count gave 5,345 instead of 1,384.
+
 ## 5. Conflicts and data issues
 
 Default for all of these: **do not auto-fill, list it, let Homer decide.** List them in a GitHub issue like
