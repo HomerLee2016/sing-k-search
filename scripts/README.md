@@ -37,6 +37,12 @@ For example, the artist pages, 5 at a time as a test:
 python scripts/download_pages.py scripts/urls/namu-artist-pages.txt --mode browser --headed --limit 5 --chrome-path "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
 
+A single page (or a few): give the URL instead of a file. Use quotes:
+
+```sh
+python scripts/download_pages.py "https://namu.wiki/w/back%20number/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D" --mode browser --headed --chrome-path "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+```
+
 Then read what you saved with `python scripts/extract_songs.py` (see below).
 
 A browser window opens. If a "verify you're human" box shows, click it yourself; the script carries on within a second of the check clearing. It waits at most 30 seconds (`--check-wait 60` for

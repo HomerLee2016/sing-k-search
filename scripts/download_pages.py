@@ -3,7 +3,9 @@
     python scripts/download_pages.py scripts/urls/namu-tj.txt [--root namu-html] [--mode auto|http|browser]
                                      [--delay 4] [--retries 3] [--headed] [--limit 10] [--start 1]
 
-urls file: one URL per line; blank lines and lines starting with # are ignored.
+urls file: one URL per line; blank lines and lines starting with # are ignored. Instead of a file you can give one or more
+URLs directly: python scripts/download_pages.py "https://namu.wiki/w/back%20number/..." (the arguments that start with
+http:// or https:// are the pages to save).
 Output: each run has its own timestamped folder, `namu-html/run-YYYYMMDD-HHMMSS/`, holding <name from the URL>/page.html
 (one folder per URL) and progress.csv. `namu-html/` is in .gitignore: never commit downloaded pages.
 
@@ -153,7 +155,7 @@ def choose_out(args, urls: list) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Save the HTML of each URL in a list.")
-    ap.add_argument("urls_file")
+    ap.add_argument("urls_file", nargs="+", help="a text file of URLs, or one or more URLs")
     ap.add_argument("--root", default="namu-html", help="folder that holds the timestamped run folders")
     ap.add_argument("--out", help="use exactly this folder (no run folders, no question)")
     ap.add_argument("--resume", action="store_true", help="continue the run from the last 24 hours without asking")
@@ -168,8 +170,13 @@ def main() -> int:
     ap.add_argument("--headed", action="store_true", help="show the browser window (browser mode)")
     args = ap.parse_args()
 
-    urls = [l.strip() for l in Path(args.urls_file).read_text(encoding="utf-8").splitlines()
-            if l.strip() and not l.strip().startswith("#")]
+    urls = []
+    for item in args.urls_file:
+        if re.match(r"https?://", item):
+            urls.append(item)
+        else:
+            urls += [l.strip() for l in Path(item).read_text(encoding="utf-8").splitlines()
+                     if l.strip() and not l.strip().startswith("#")]
     out = choose_out(args, urls)
     progress = out / "progress.csv"
     # The browser profile (cookies, so a passed check is remembered) lives once under --root, NOT inside a run folder:
