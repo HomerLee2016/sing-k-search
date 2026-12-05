@@ -78,6 +78,10 @@ The page sizes are not even: TJ runs `1~999`, `1000~1999` ... `10000~10999`, the
 `99001~99999`; KY runs `101~1000`, `1001~2000` ... `99001~99985`. If Namu Wiki renames a page, it shows up as a failed
 URL in `progress.csv`.
 
+`scripts/urls/namu-korean-artists.txt`: 247 per-artist pages (`<artist>/노래방 수록 목록`, from 2NE1 to 경기민요), taken from the
+links on the saved page "한국 음악/노래방 수록 목록". Run it the same way. These pages have a different layout from the TJ / KY
+number pages, so `extract_songs.py` does not read them yet; send one saved page and I will add it.
+
 ## `extract_songs.py`: boil the saved pages down to one small CSV
 
 A saved page is 1 to 2 MB, but only about 35 KB of it is song text (the rest is page code). This script reads the saved
