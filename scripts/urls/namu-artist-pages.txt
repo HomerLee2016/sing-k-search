@@ -1,4 +1,4 @@
-# Namu Wiki per-artist karaoke lists: one page per Korean artist ("<artist>/노래방 수록 목록"). Taken from the links on the saved page "한국 음악/노래방 수록 목록" (2026-12-05). Not downloaded yet from the cloud; the page layout of these artist pages is not checked.
+# Namu Wiki per-artist karaoke lists ("<artist>/노래방 수록 목록"): Korean, Japanese, Western and other artists, plus some themes (games, anime, musicals). Taken from the links on the saved page "한국 음악/노래방 수록 목록" (2026-12-05). The index page "노래방 수록 목록" and "노래방 수록 목록/미국" list more artists and are NOT included yet. The layout of these pages differs from the TJ / KY number pages.
 https://namu.wiki/w/2NE1/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D
 https://namu.wiki/w/2PM/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D
 https://namu.wiki/w/4minute/%EB%85%B8%EB%9E%98%EB%B0%A9%20%EC%88%98%EB%A1%9D%20%EB%AA%A9%EB%A1%9D
