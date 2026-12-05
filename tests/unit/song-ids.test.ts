@@ -72,28 +72,37 @@ describe('createIdResolver', () => {
 describe('moveToCurrentIds', () => {
   it('gives saved songs and open counts their new ids, keeping the order', () => {
     const moved = moveToCurrentIds(
-      { saved: [legacySongId('Warning', 'Green day'), 'KY004321', legacySongId('Midnight blue', 'E.L.O')], opens: { [legacySongId('Warning', 'Green day')]: 2 } },
+      { saved: [legacySongId('Warning', 'Green day'), 'KY004321', legacySongId('Midnight blue', 'E.L.O')], opens: { [legacySongId('Warning', 'Green day')]: 2 }, viewed: [] },
       resolve,
     );
-    expect(moved).toEqual({ saved: ['TJ007597', 'KY004321', 'TJ007158'], opens: { TJ007597: 2 }, changed: true });
+    expect(moved).toEqual({ saved: ['TJ007597', 'KY004321', 'TJ007158'], opens: { TJ007597: 2 }, viewed: [], changed: true });
   });
 
   it('makes two ids of one song a single saved song and adds their open counts', () => {
     const moved = moveToCurrentIds(
-      { saved: ['TJ007158', legacySongId('Midnight blue', 'E.L.O')], opens: { TJ007158: 1, [legacySongId('Midnight blue', 'ELO')]: 2 } },
+      { saved: ['TJ007158', legacySongId('Midnight blue', 'E.L.O')], opens: { TJ007158: 1, [legacySongId('Midnight blue', 'ELO')]: 2 }, viewed: [] },
       resolve,
     );
-    expect(moved).toEqual({ saved: ['TJ007158'], opens: { TJ007158: 3 }, changed: true });
+    expect(moved).toEqual({ saved: ['TJ007158'], opens: { TJ007158: 3 }, viewed: [], changed: true });
   });
 
   it('keeps an id that matches no song, so it can match after a later song list update', () => {
-    const moved = moveToCurrentIds({ saved: ['gone\u0000nobody', 'TJ007158'], opens: { 'gone\u0000nobody': 4 } }, resolve);
-    expect(moved).toEqual({ saved: ['gone\u0000nobody', 'TJ007158'], opens: { 'gone\u0000nobody': 4 }, changed: false });
+    const moved = moveToCurrentIds({ saved: ['gone\u0000nobody', 'TJ007158'], opens: { 'gone\u0000nobody': 4 }, viewed: [] }, resolve);
+    expect(moved).toEqual({ saved: ['gone\u0000nobody', 'TJ007158'], opens: { 'gone\u0000nobody': 4 }, viewed: [], changed: false });
   });
 
   it('reports no change for ids that are already current, and for nothing at all', () => {
-    expect(moveToCurrentIds({ saved: ['TJ007158'], opens: { TJ007158: 1 } }, resolve).changed).toBe(false);
-    expect(moveToCurrentIds({ saved: [], opens: {} }, resolve)).toEqual({ saved: [], opens: {}, changed: false });
+    expect(moveToCurrentIds({ saved: ['TJ007158'], opens: { TJ007158: 1 }, viewed: [] }, resolve).changed).toBe(false);
+    expect(moveToCurrentIds({ saved: [], opens: {}, viewed: [] }, resolve)).toEqual({ saved: [], opens: {}, viewed: [], changed: false });
+  });
+});
+
+describe('moving the Recent list', () => {
+  it('gives opened songs their current ids, without repeats and in order', () => {
+    const old = legacySongId('Warning', 'Green day');
+    const moved = moveToCurrentIds({ saved: [], opens: {}, viewed: [old, 'KY004321', 'TJ007597', 'gone\u0000nobody'] }, resolve);
+    expect(moved.viewed).toEqual(['TJ007597', 'KY004321', 'gone\u0000nobody']);
+    expect(moved.changed).toBe(true);
   });
 });
 
@@ -112,7 +121,21 @@ describe('songs with the same title and artist', () => {
   });
 
   it('saves and counts each twin on its own', () => {
-    const moved = moveToCurrentIds({ saved: ['TJ000100', 'KY000300'], opens: { TJ000200: 2 } }, again);
-    expect(moved).toEqual({ saved: ['TJ000100', 'KY000300'], opens: { TJ000200: 2 }, changed: false });
+    const moved = moveToCurrentIds({ saved: ['TJ000100', 'KY000300'], opens: { TJ000200: 2 }, viewed: [] }, again);
+    expect(moved).toEqual({ saved: ['TJ000100', 'KY000300'], opens: { TJ000200: 2 }, viewed: [], changed: false });
+  });
+});
+
+describe('old saves after the KY numbers were added as twin rows (5 Dec bug: saved songs vanished)', () => {
+  // A TJ row and a KY-only row of one song, the artist spelled differently from the old save.
+  const rows = loadNamed('title,artist,tj,ky,aliases\nLovefool,The Cardigans,7757,,\nLOVEFOOL,The Cardigans,,8295,\nOther,Someone,1,,\nOther,Another,2,,\n').songs;
+  const read = createIdResolver(rows);
+
+  it('gives an old title + artist save to the first twin instead of dropping it', () => {
+    expect(read(legacySongId('Lovefool', 'Cardigans'))).toBe('TJ007757');
+  });
+
+  it('still matches nothing when several different songs share the title and the artist is unknown', () => {
+    expect(read(legacySongId('Other', 'Nobody'))).toBeUndefined();
   });
 });

@@ -63,6 +63,7 @@ export function createApp(root: HTMLElement, list: SongList, rowsPerPage: () => 
   if (moved.changed) {
     prefs.saved = moved.saved;
     prefs.opens = moved.opens;
+    prefs.viewed = moved.viewed;
     savePrefs(storage(), prefs);
   }
   return {
