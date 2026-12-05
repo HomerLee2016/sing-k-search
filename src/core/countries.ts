@@ -74,10 +74,14 @@ export function parseArtists(text: string): ArtistCountries {
 /** A featured artist written in brackets, `A(Feat. B)`, `A(With B)`, `A(Duet With B)`: the artist inside counts as a member of the credit. */
 const FEATURED_IN_BRACKETS = /\(\s*(?:duet\s+with|feat\.?|ft\.?|with)\s*([^)]*)\)/gi;
 
-/** Splits a credit such as "A,B", "A & B", "A feat. B", "A(Feat. B)" or "A / B" into its artists. A name with no separator gives itself. */
+/** A dot between Chinese-script names, `林俊杰.蔡卓妍`, joins two artists. Dots inside Latin names (`S.E.S`, `Dr.Dre`) stay. */
+const HAN_DOT = /(?<=\p{Script=Han})\.|\.(?=\p{Script=Han})/gu;
+
+/** Splits a credit such as "A,B", "A & B", "A feat. B", "A(Feat. B)", "A / B" or "林俊杰.蔡卓妍" into its artists. A name with no separator gives itself. */
 export function artistMembers(artist: string): string[] {
   return artist
     .replace(FEATURED_IN_BRACKETS, ',$1')
+    .replace(HAN_DOT, ',')
     .split(/\s*(?:[,，、;/&]|\s(?:feat\.?|ft\.?|with|x)\s)\s*/i)
     .map((name) => name.trim())
     .filter(Boolean);
@@ -91,23 +95,32 @@ const rankOf = (country: string): number => {
   return at < 0 ? COUNTRY_RANK.length : at;
 };
 
-/** The country of a credit: the artist's own entry, else, for a credit of several artists, the country they share; when they
- * differ the best ranked wins (`COUNTRY_RANK`), and among global countries the first artist listed. Unknown artists are skipped. */
-export function creditCountry(artist: string, countries: Map<string, string>): string {
+/** The countries of a credit, best ranked first (`COUNTRY_RANK`; among global countries the first artist listed). The artist's own entry
+ * counts alone; for a credit of several artists it is every country of its members, each once. Unknown artists are skipped. */
+export function creditCountries(artist: string, countries: Map<string, string>): string[] {
   const own = countries.get(artistKey(artist));
-  if (own) return own;
-  let best = '';
+  if (own) return [own];
+  const found: string[] = [];
   for (const member of artistMembers(artist)) {
     const country = countries.get(artistKey(member));
-    if (country && (best === '' || rankOf(country) < rankOf(best))) best = country;
+    if (country && !found.includes(country)) found.push(country);
   }
-  return best;
+  return found.sort((a, b) => rankOf(a) - rankOf(b));
 }
 
-/** Sets each song's country: its own value if the song has one, else its artist's (or its artists' shared one), else empty. Changes the songs in place. */
+/** The main country of a credit: the first of `creditCountries`, or empty when none is known. */
+export function creditCountry(artist: string, countries: Map<string, string>): string {
+  return creditCountries(artist, countries)[0] ?? '';
+}
+
+/** Sets each song's country: its own value if the song has one, else its artist's (or its artists': the best ranked is `country`,
+ * the rest go to `otherCountries` so the song shows under each of their flags), else empty. Changes the songs in place. */
 export function assignCountries(songs: Song[], countries: Map<string, string>): void {
   for (const song of songs) {
-    if (!song.country) song.country = creditCountry(song.artist, countries);
+    if (song.country) continue;
+    const [main = '', ...others] = creditCountries(song.artist, countries);
+    song.country = main;
+    if (others.length) song.otherCountries = others;
   }
 }
 
@@ -119,7 +132,7 @@ export function choiceOf(country: string): CountryChoice | '' {
 
 /** True when the song belongs under the choice. `all` keeps everything, including songs with no known country. */
 export function inCountry(song: Song, choice: CountryChoice): boolean {
-  return choice === 'all' || choiceOf(song.country) === choice;
+  return choice === 'all' || choiceOf(song.country) === choice || (song.otherCountries?.some((country) => choiceOf(country) === choice) ?? false);
 }
 
 export function onlyCountry(songs: Song[], choice: CountryChoice): Song[] {
