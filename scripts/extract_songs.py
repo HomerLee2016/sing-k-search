@@ -10,9 +10,10 @@ Three kinds of page, told apart by the page's own address (the Namu Wiki page na
   tj, ky   the number lists ("TJ미디어/노래방 수록 목록/1000~1999", "금영엔터테인먼트/..."): rows start with the song number,
            then title, artist, sheet and note.
   artist   one artist's page ("<artist>/노래방 수록 목록", e.g. back number or BEAST): a table whose header row has
-           "곡 제목", "TJ" and "금영" (and sometimes "앨범"). The artist is the page name. Both numbers sit on one row. Cells
+           "곡 제목", "TJ" and "금영" (and sometimes "앨범"). The artist is the page name, or the table's own `가수` column when it has one. Both numbers sit on one row. Cells
            that span rows or columns (the album, or an "X" over both numbers) are expanded, so every song gets its album and
-           its numbers. Songs with no number on either machine are counted in the report, not written.
+           its numbers. A heading row (one cell across the whole table, such as an album name) is not a song: it becomes the `album`
+           of the songs below it. Each table's own total row (`총 수록곡 수`) is checked against what was read (rows, or different titles, since a song can appear twice with different numbers), and a difference is flagged `CHECK`. Songs with no number on either machine are counted in the report, not written.
 
 Output (nothing under data/ is touched; Claude or you merge it into data/songs.csv by the rules in
 docs/data-principles.md):
@@ -170,52 +171,108 @@ def parse_grids(html: str) -> list:
     return parser.tables
 
 
-MARKS = "ⓗⓢ"
 NONE_WORDS = {"", "X", "XXX", "-"}
 
 
 def clean_number(raw: str):
-    """-> (digits or "", marker text, problem or ""). `95203ⓗ` -> ("95203", "ⓗ", "")."""
-    text = raw.strip()
-    marks = "".join(ch for ch in text if ch in MARKS)
-    text = "".join(ch for ch in text if ch not in MARKS).strip()
-    if text.upper() in NONE_WORDS:
-        return "", marks, ""
-    if re.fullmatch(r"\d{1,6}", text):
-        return text, marks, ""
-    return "", marks, f"unexpected number text {raw!r}"
+    """-> (list of (digits, what was written next to it), problem or "").
+
+    `95203ⓗ` -> [("95203", "ⓗ")]; `48183 여자키` -> [("48183", "여자키")]; `59015[LIVE]` -> [("59015", "[LIVE]")].
+    Two versions in one cell, `37076🎬/62310♪`, give two numbers. `X`, `XXX`, `-` and a run of dashes mean "not on that
+    machine" -> []. Anything else is reported."""
+    markup = " ".join(re.findall(r"<[^<>]*>", raw))  # Namu Wiki table markup that leaked into the cell, e.g. <colbgcolor=#ffcccc>
+    text = re.sub(r"<[^<>]*>", " ", raw).strip()
+    if text.upper() in NONE_WORDS or re.fullmatch(r"[\-\u2010-\u2015\u2212\u30fc]+", text):
+        return [], ""
+    out = []
+    for part in text.split("/"):
+        m = re.match(r"(\d{1,6})(?!\d)\s*(.*)$", part.strip())
+        if not m:
+            out = []
+            break
+        out.append((m.group(1), m.group(2).strip()))
+    if not out:
+        m = re.match(r"(\d{1,6})(?!\d)\s*(.*)$", text)  # a slash that belongs to a note, e.g. `12345 (남/여)`
+        if not m:
+            return [], f"unexpected number text {raw!r}"
+        out = [(m.group(1), m.group(2).strip())]
+    if markup:
+        out[0] = (out[0][0], " ".join(x for x in (out[0][1], markup) if x))
+    return out, ""
+
+
+TITLE_LABELS = ("곡 제목", "곡명")
+ARTIST_LABELS = ("가수", "아티스트")
+
+
+def _find_columns(row: list):
+    """Column numbers (title, tj, ky) of a header row, or None if it is not one. Names vary: `곡 제목` / `곡명`,
+    `TJ` / `TJ(태진)`, `금영` / `KY`."""
+    title = next((i for i, c in enumerate(row) if c.strip() in TITLE_LABELS), None)
+    tj = next((i for i, c in enumerate(row) if c.strip().upper().startswith("TJ")), None)
+    ky = next((i for i, c in enumerate(row) if c.strip().startswith("금영") or c.strip().upper() == "KY"), None)
+    return (title, tj, ky) if None not in (title, tj, ky) else None
 
 
 def artist_page_rows(html: str):
-    """Songs of one artist page: (list of dicts with title, tj, ky, album, note), (list of report notes), count without numbers."""
+    """Songs of one artist page: (list of dicts with title, artist, tj, ky, album, note), (report notes), count without numbers.
+    `artist` is empty unless the table has its own artist column (`가수`)."""
     songs, notes, nonum = [], [], 0
+    checked = 0  # songs before this index were already checked against a total row
     found_header = False
     for grid in parse_grids(html):
-        header = next((i for i, r in enumerate(grid) if "곡 제목" in r and "TJ" in r and ("금영" in r or "KY" in r)), None)
+        header = next((i for i, r in enumerate(grid) if _find_columns(r)), None)
         if header is None:
             continue
         found_header = True
         h = grid[header]
-        ky_label = "금영" if "금영" in h else "KY"
-        c_title, c_tj, c_ky = h.index("곡 제목"), h.index("TJ"), h.index(ky_label)
-        c_album = h.index("앨범") if "앨범" in h else None
-        extra = [i for i in range(len(h)) if h[i] not in ("곡 제목", "TJ", ky_label, "앨범") and h[i] != ""]
+        c_title, c_tj, c_ky = _find_columns(h)
+        c_album = next((i for i, c in enumerate(h) if c.strip() == "앨범"), None)
+        c_artist = next((i for i, c in enumerate(h) if c.strip() in ARTIST_LABELS), None)
+        used = {c_title, c_tj, c_ky, c_album, c_artist}
+        extra = [i for i in range(len(h)) if i not in used and h[i].strip() and i != c_title and h[i] != h[c_title]]
+        title_sub = [i for i in range(len(h)) if i != c_title and h[i] == h[c_title]]  # 2nd half of a title header spanning 2 columns
+        album_now = ""  # a heading row (one cell across the whole table) names the album of the songs below it
         for r in grid[header + 1:]:
             r = r + [""] * (len(h) - len(r))
             title = r[c_title].strip()
-            if not title or title.startswith("총 "):
+            if title.startswith("총 "):  # a total row: `총 수록곡 수 | 48 | 43`. It covers the songs since the last total row.
+                mine = songs[checked:]
+                checked = len(songs)
+                for k, col in (("tj", c_tj), ("ky", c_ky)):
+                    if re.fullmatch(r"\d+", r[col].strip()):
+                        rows_n = sum(1 for sg in mine if sg[k])
+                        titles_n = len({sg["title"] for sg in mine if sg[k]})
+                        if int(r[col]) not in (rows_n, titles_n):
+                            notes.append(f"  CHECK: a total row says {int(r[col])} {k.upper()} songs; {rows_n} rows with a "
+                                         f"{k.upper()} number were read ({titles_n} different titles)")
                 continue
-            tj, tjm, tjp = clean_number(r[c_tj])
-            ky, kym, kyp = clean_number(r[c_ky])
+            if not title:
+                continue
+            if len({x.strip() for x in r}) == 1:
+                album_now = title
+                continue
+            tjs, tjp = clean_number(r[c_tj])
+            kys, kyp = clean_number(r[c_ky])
             for problem in (tjp, kyp):
                 if problem:
                     notes.append(f"  {title}: {problem}")
-            if not tj and not ky:
+            if not tjs and not kys:
                 nonum += 1
                 continue
-            note = " | ".join(x for x in (f"tj:{tjm}" if tjm else "", f"ky:{kym}" if kym else "",
-                                         *[f"{h[i]}: {r[i]}" for i in extra if r[i].strip()]) if x)
-            songs.append({"title": title, "tj": tj, "ky": ky, "album": r[c_album].strip() if c_album is not None else "", "note": note})
+            other = [x for x in (*[f"{h[i]}: {r[i]}" for i in extra if r[i].strip()],
+                                 *[f"{h[i]}(2): {r[i]}" for i in title_sub if r[i].strip() and r[i].strip() != title]) if x]
+            artist = r[c_artist].strip() if c_artist is not None else ""
+            album = r[c_album].strip() if c_album is not None else album_now
+            first_tj, first_ky = (tjs[0] if tjs else ("", "")), (kys[0] if kys else ("", ""))
+            note = " | ".join(x for x in (f"tj:{first_tj[1]}" if first_tj[1] else "", f"ky:{first_ky[1]}" if first_ky[1] else "", *other) if x)
+            songs.append({"title": title, "tj": first_tj[0], "ky": first_ky[0], "note": note, "artist": artist, "album": album})
+            # a second number on the same machine is another version of the song: its own row, marked in the note
+            for k, extras in (("tj", tjs[1:]), ("ky", kys[1:])):
+                for digits, annotation in extras:
+                    note2 = " | ".join(x for x in (f"{k}:{annotation}" if annotation else "", f"another {k.upper()} number for the row above", *other) if x)
+                    songs.append({"title": title, "tj": digits if k == "tj" else "", "ky": digits if k == "ky" else "",
+                                  "note": note2, "artist": artist, "album": album})
     if not found_header:
         notes.append("  no song table found (no header row with 곡 제목 / TJ / 금영)")
     return songs, notes, nonum
@@ -321,7 +378,7 @@ def main() -> int:
                 artist = artist_name(name)
                 songs, notes, empty = artist_page_rows(html)
                 for sg in songs:
-                    w.writerow(["artist", artist, artist, sg["title"], sg["tj"], sg["ky"], sg["album"], "", sg["note"]])
+                    w.writerow(["artist", artist, sg["artist"] or artist, sg["title"], sg["tj"], sg["ky"], sg["album"], "", sg["note"]])
                     kept += 1
                 total += kept
                 report.append(f"{name}: {kept} songs with a number, {empty} songs with no number on either machine")

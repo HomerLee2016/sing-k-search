@@ -133,6 +133,17 @@ CSV columns: `source`, `page` (the range such as `1001~2000`, or the artist page
   machine markers (`tj:ⓗ` = only on newer TJ machines, `ky:ⓢ` = only on LiVEN / KMS-Q500R) and any extra column. A song with no
   number on either machine is counted in the report, not written. The artist is the page name as it is on Namu Wiki, for
   example `비스트(아이돌)`, so it must be mapped to the artist spelling in `songs.csv` before importing.
+  The reader copes with what the first 21 artist pages showed: header names `곡 제목` / `곡명`, `TJ` / `TJ(태진)`, `금영`;
+  an album column, or heading rows (one cell across the table) that name the album of the songs below; a `가수` column
+  (then it is the row's artist); a title cell that spans two columns, whose second half is kept in `note`; extra notes
+  next to a number (`48183 여자키`, `59015[LIVE]`, `19974 (-1)`, `ⓗ`, `♪`, `🎬`, leaked markup like `<colbgcolor=#ffcccc>`).
+  Two numbers in one cell (`37076🎬/62310♪`) become two rows, the second marked `another TJ number for the row above`.
+- **Total check:** each `총 수록곡 수` row is compared with the songs read since the previous total row. A difference is
+  flagged `CHECK` in the report. A song listed twice with different numbers is counted either way. Known cases: B1A4 has a row
+  with no number cells on the page itself, so the page's total is 1 higher than what can be read; Apink's page total is 1 lower than
+  the titles read.
+- **Pages with no readable table** are listed as "no song table found" and write no rows. A2O is an index of sub-pages. BADVILLAIN
+  uses a different layout (one small box per song with `곡 번호`), which is not read yet.
 - Rows whose title and artist are `-` are empty number slots. They are counted in the report, not written. Text is kept as on
   the page.
 - The report lists, per page: songs found, empty slots, numbers missing from the page, rows with an unexpected number of
