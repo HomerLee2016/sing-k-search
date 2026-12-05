@@ -147,6 +147,7 @@ same table in `docs/ky-outstanding.md`. Homer picks per line: put the code on a 
 | Placeholder rows (`-` title and artist) | Skip. Count them in the batch summary. |
 | `Medley Intro` slots | Skip. Count them in the batch summary. |
 | Unknown country | Leave blank. |
+| Source song has no artist | A blank artist is rejected by `src/core/songs.ts`, so a label is required. Use `동요` for children's songs, `미상` for an unknown artist (with a per-song `country`: `KR`, or `ZZ` for Western). Only use `미상` when the source really shows no artist; if the source names an artist (even a songwriter credit), keep that name or ask the owner. |
 
 ## 6. Process principles
 
@@ -178,3 +179,9 @@ Where these rules and the code or scripts differ today (nothing was changed to f
    once with KY). There is no list of likely pairs apart from the "Same title in list" column of `ky-outstanding.md`.
 7. **Remaining TJ pages** are not yet in; the README source list says which ranges are done.
 8. **`data/artists.csv` mixes hand-checked and inferred rows**, with no column saying which is which.
+
+## Looking up artist countries online (lesson, 5 Dec)
+
+- Fill a country only when a source is about that exact artist (check a song title matches). A source for a similar name (陈淑桦 vs 陈淑华, 林依轮 vs 林依伦) is not enough; leave blank and list it.
+- Web look-ups by helpers fill only about 10% of obscure Chinese-name artists; most stay blank because nothing is found. Keep the source of every filled row (outside the repo) so the owner can check it.
+- Helpers tend to skip artists silently: ask for one search per artist and a row per artist saying "not found" or "not searched".
