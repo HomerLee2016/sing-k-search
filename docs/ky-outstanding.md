@@ -3826,3 +3826,179 @@ Only KY-only rows (no TJ number), same artist, closed brackets, same digits. Rea
 | 8788 | YOU COULD ME MINE | You Could Be Mine | Guns N' Roses | latin_typo |
 | 8811 | EBONY EYE | Ebony Eyes | Bob Welch | latin_typo |
 | 8942 | CELEBIRTY | Celebrity | N Sync | latin_typo |
+
+### F. Case 2 follow-up: songs with two matching TJ rows (owner: one row, not two)
+
+The ambiguous KY songs were first added as KY-only rows. Owner asked for one row: each KY number now sits on one of the matching TJ rows (75 songs). Pairing rule: exact title first, else lower KY number goes to the lower TJ number (both numberings run roughly oldest to newest). The pick is a judgement; if a code is on the wrong twin, move it by hand. **17 KY numbers stayed as KY-only rows** because their TJ rows already hold another KY number (one KY number per row):
+
+| KY | Title | Artist |
+|---|---|---|
+| 80073 | 백마강 | 허민 |
+| 89039 | 제비 | 김건모 |
+| 89036 | 10 Minutes | 이효리 |
+| 89038 | Let Me Dance | 렉시 |
+| 89034 | 바래 | Som2 |
+| 59972 | I Miss You | 마마무 |
+| 45000 | 꽃피는 봄이 오면 | 김범수 |
+| 75800 | I LOVE YOU | 尾崎豊 |
+| 44535 | ヒプノシスマイク -Division Battle Anthem-+ | Division All Stars |
+| 44497 | ヒプノシスマイク -Division Rap Battle-+ | Division All Stars |
+| 64148 | 베르사이유의 장미 | 네미시스 |
+| 80962 | 내 꿈을 향해서 | 박서진 |
+| 62827 | 긴 세월 | 나훈아 |
+| 85019 | 기다리겠어요 | 남인수 |
+| 89033 | 애송이 | 렉시 |
+| 80128 | 파 도 (Disco ver.) | 배호 |
+| 97514 | 비껴간 사랑 | 노사연 |
+
+| Song | Artist | TJ row now has KY |
+|---|---|---|
+| 백마강 | 허민 | TJ 304 = KY 401 |
+| Walk away | Matt Monro | TJ 7130 = KY 1096 |
+| 제비 | 김건모 | TJ 10933 = KY 9319 |
+| 소주한잔 | 임창정 | TJ 11491 = KY 9431 |
+| 10 Minutes | 이효리 | TJ 11833 = KY 9504 |
+| Let Me Dance | 렉시 | TJ 12110 = KY 9561 |
+| 바래 | Som2 | TJ 12224 = KY 9595 |
+| 그날에 나는 맘이 편했을까 | 이예준 | TJ 76057 = KY 22381 |
+| Butter | 방탄소년단 | TJ 62922 = KY 22906 |
+| strawberry moon | 아이유 | TJ 62979 = KY 23306 |
+| RE : WIND | 이세계아이돌 | TJ 80912 = KY 23501 |
+| 잊을수있을까 | 노을 | TJ 81190 = KY 23667 |
+| 봄여름가을겨울(Still Life) | 빅뱅 | TJ 81446 = KY 23800 |
+| I Miss You | 마마무 | TJ 46014 = KY 27191 |
+| 사실 나는 (남자 Ver.) | 전건호 | TJ 76004 = KY 28275 |
+| 꽃피는봄이오면 | 김범수 | TJ 64277 = KY 29492 |
+| In Bloom | ZEROBASEONE | TJ 64290 = KY 29651 |
+| I love you | 尾崎豊 | TJ 25049 = KY 40101 |
+| ヒプノシスマイク-DIVISION BATTLE ANTHEM- + | Division All Stars | TJ 68196 = KY 44288 |
+| ヒプノシスマイク -Division Rap Battle- ＋ | Division All Stars | TJ 68160 = KY 44292 |
+| 너에게간다 | 윤종신 | TJ 14787 = KY 45186 |
+| 베르사이유의장미 | 네미시스 | TJ 12503 = KY 45663 |
+| 거짓말 | 빅뱅 | TJ 18553 = KY 46034 |
+| Nobody | 원더걸스 | TJ 30191 = KY 46428 |
+| BAD GIRL | 비스트 | TJ 27206 = KY 46817 |
+| SHOCK | 비스트 | TJ 27175 = KY 46953 |
+| LUCIFER | 샤이니 | TJ 27233 = KY 47088 |
+| 되돌리다 | 이승기 | TJ 36121 = KY 47938 |
+| 스물다섯, 스물하나 | 자우림 | TJ 93733 = KY 48246 |
+| 뱅뱅뱅(Bang Bang Bang) | 빅뱅 | TJ 59015 = KY 48841 |
+| If You | 빅뱅 | TJ 29456 = KY 48873 |
+| 취향저격 | iKON | TJ 59054 = KY 48948 |
+| 가을 아침 | 아이유 | TJ 62480 = KY 49673 |
+| 잠 못 드는 밤 비는 내리고 | 아이유 | TJ 62481 = KY 49682 |
+| 사랑을했다(LOVE SCENARIO) | iKON | TJ 59072 = KY 49801 |
+| 뚜두뚜두(DDU-DU DDU-DU) | BLACKPINK | TJ 59080 = KY 49935 |
+| IDOL | 방탄소년단 | TJ 62592 = KY 49999 |
+| I GOT YOU | Twice | TJ 85916 = KY 53261 |
+| 내꿈을향해서 | 박서진 | TJ 95738 = KY 55772 |
+| 그랬으면좋겠어 | 신승훈 | TJ 32098 = KY 57833 |
+| Bae Bae | 빅뱅 | TJ 59037 = KY 59688 |
+| Loser | 빅뱅 | TJ 29214 = KY 59689 |
+| 너에게 | 김광석 | TJ 3521 = KY 59848 |
+| 긴세월 | 나훈아 | TJ 8630 = KY 62116 |
+| BK Love | MC Sniper | TJ 9968 = KY 62192 |
+| 기다리겠어요 | 남인수 | TJ 3729 = KY 63988 |
+| 애송이 | 렉시 | TJ 12059 = KY 65779 |
+| 삭제 | 이승기 | TJ 13588 = KY 68473 |
+| 내가 저지른 사랑 | 임창정 | TJ 46920 = KY 76003 |
+| U & I | 에일리 | TJ 37110 = KY 77698 |
+| How to Love | 비스트 | TJ 37148 = KY 77719 |
+| 공일공 (010) | 이우 | TJ 91427 = KY 79843 |
+| 파도(Disco Ver.) | 배호 | TJ 10736 = KY 80064 |
+| 그때가좋았어... | 홍경민 | TJ 16470 = KY 81212 |
+| 지랄 | 허밍어반스테레오 | TJ 16566 = KY 81275 |
+| 하루하루 | 빅뱅 | TJ 19974 = KY 83751 |
+| 내일할일 | 윤종신 | TJ 30463 = KY 86015 |
+| 짝사랑 | 10cm | TJ 39452 = KY 88196 |
+| Way Back Home | 숀 | TJ 62586 = KY 89692 |
+| 이런 엔딩 | 아이유 | TJ 62475 = KY 90132 |
+| 이름에게 | 아이유 | TJ 49496 = KY 90133 |
+| 행복한 나를 | 에코 | TJ 4108 = KY 90500 |
+| 비밀의 화원 | 아이유 | TJ 62482 = KY 90566 |
+| 뜨거운 여름밤은 가고 남은 건 볼품없지만 | 잔나비 | TJ 46859 = KY 90763 |
+| Slow Starter | 윤종신 | TJ 80609 = KY 90994 |
+| 죽겠다 (KILLING ME) | iKON | TJ 98248 = KY 92047 |
+| 바람(FREEDOM) | iKON | TJ 59074 = KY 92145 |
+| 꼴좋다(PERFECT) | iKON | TJ 59075 = KY 92353 |
+| 이별길(GOODBYE ROAD) | iKON | TJ 62609 = KY 92355 |
+| 삐삐 | 아이유 | TJ 62608 = KY 92373 |
+| Shivers | Ed Sheeran | TJ 23798 = KY 94990 |
+| 비껴간사랑 | 노사연 | TJ 84229 = KY 97233 |
+| 사랑이 식었다고 말해도 돼 | 먼데이키즈 | TJ 91458 = KY 98092 |
+| 다시 만날까 봐 | V.O.S | TJ 91998 = KY 98922 |
+| 다시만날수있을까 | 임영웅 | TJ 81587 = KY 99835 |
+
+### G. Artist names merged (63 artists, owner request: keep only the best name, find the others by alias)
+
+Rule used: the name with more songs is the main name (tie: the spelling we already had); a clear typo never wins; the other name moves to `aliases.csv` unless it is only a typo of the main name. Artists with the same KY song under two names were merged; generic one-word names and solo-vs-group pairs were **not** merged and are listed below. `artists.csv` kept the main name's country.
+
+| Main name | Renamed from |
+|---|---|
+| O-24 | 0-24 |
+| 1TYM | 원타임, ITYM |
+| B612 | B162 |
+| 베이비복스 | BABY VOX |
+| 베이시스 | BASIS |
+| Bobby Vinton | BABBY VINTON |
+| Boyz II Men | BOYS 2 MEN, Boyz 2 Men |
+| CHAKRA(샤크라) | CHAKRA(사크라) |
+| 체리필터 | CHERRY FILTER |
+| D.BACE | 디베이스 |
+| FUNNY POWDER | FUNNY FOWDER |
+| Gloria Estefan | 글로리아 에스테판 |
+| Daryl Hall & John Oates | Hall&Oates |
+| Hanson | MANSON |
+| Harry Belafonte | HERRY BELAFONTE |
+| Harry Nilsson | HARRY NILSON |
+| 미스터투 | MR.2 |
+| 미스터걸 | Mr.Girl |
+| NRG | 엔알지 |
+| Nat King Cole | NET KING COLE |
+| Stratovarius | STRATOVARUS |
+| 더붐 | THE BOOM |
+| Sharp | THE S#ARP |
+| VIBE | 바이브 |
+| Y2K | Y II K |
+| 김용만 | 김요만 |
+| 김창열 | 김창렬 |
+| 노댄스 | 노땐스 |
+| 도시의아이들 | 도시아이들 |
+| 디바 | DIVA |
+| 뚜아에무아 | 뚜이에무아 |
+| 량현량하 | 량현향하 |
+| 로얄제리 | 로얄젤리 |
+| 멍키헤드 | 몽키헤드 |
+| 명국환 | 명국호스 |
+| MUTANT | 뮤턴트 |
+| 박재란 | 박지란 |
+| 소리새 | 솔개트리오 |
+| 신촌블루스 | 신촌블르스 |
+| 안전벨트 | 안전밸트 |
+| 어니언스 | 어니온스 |
+| 웬즈데이 | WEDNESDAY |
+| 이미키,김승기 | 김승기.이미키 |
+| 김현철,이소라 | 이소라.김현철 |
+| 이시스터즈 | 이씨스터즈 |
+| 이필월 | 이필원 |
+| 인공위성 | 잉공위성 |
+| 젝스키스 | 젝키 |
+| GENTY | 젠티 |
+| 컨츄리꼬꼬 | 컨츄리코코 |
+| 코리아나 | KOREANA |
+| 코요태 | 고요태 |
+| 탁이준이 | 탁2준2 |
+| 투코리안즈 | 투코리언즈 |
+| 트리퍼즈 | 트리퍼스 |
+| 패티김 | 패티킴 |
+| 펄시스터즈 | 펄씨스터즈 |
+| 한스밴드 | 한스뺀드 |
+| 현경과영애 | 현경과영예 |
+| FLY TO THE SKY | FLY TO TNE SKY |
+| Portrait | Portait |
+| 컬트트리플 | 컬트틀리플 |
+| 세샘트리오 | 세셈트리오 |
+
+Country differed (main kept): [['Gloria Estefan', 'US', '글로리아 에스테판', 'KR'], ['디바', 'KR', 'DIVA', 'JP']].
+
+Not merged, for Homer to decide (the two sources use these names for what may be the same artist): 김창완 / 산울림, 해오라기 / 해바라기, 윤미래 / T / 티, 천사 / 1004, 오월 / 5월, 사랑과 평화 / 김태화, 루키 / ST.ROOKIE, Kiss / 키스, 칼라 / 컬러, and single-word names such as RED / 레드, WHITE / 화이트, FLOWER / 플라워, SEVEN / 세븐, RICH / 리치, J / 제이, S / 에스, CAN / 캔, ART / 에이알티, ECO / 에코, DANA / 다나, TINY / 티니, TERRA / 테라.
