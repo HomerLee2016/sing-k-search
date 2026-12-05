@@ -74,5 +74,6 @@ data/*.csv ─► src/main.ts ─► src/ui/app.ts ─► tabs/ · sheets/ ─�
 
 - Lists that every feature adds to (icons in `icons.ts`, fields in `Prefs`, rows in `tests/fixtures/*.csv`): add
   new entries in their own line, not at the very end, where every other branch adds too.
+- Unit tests never read `data/*.csv`; checks on the real data files are in `tests/data/data.test.ts` (same `npm test`). Static test data lives in `tests/fixtures/` or inline in the test.
 - Browser tests read counts from the fixture (`FIXTURE_SONGS` in `tests/e2e/helpers.ts`), never as a fixed number.
 - Shared locators and `seed()` (start with remembered settings) live in `tests/e2e/helpers.ts`.

@@ -26,7 +26,7 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/data/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       // The search and data logic must stay fully tested. The UI is covered by the Playwright tests.
