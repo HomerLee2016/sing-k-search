@@ -40,6 +40,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .other-code span { color: var(--muted); font-size: var(--text-s); font-weight: 600; }
 .other-code strong { font-size: var(--text-l); }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+/* A song with several artists: Save takes its own row, then one button per artist. */
+.sheet-actions > .span-row { grid-column: 1 / -1; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 600; min-width: 0; }
 .button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .button.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }

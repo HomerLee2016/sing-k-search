@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { expandQuery, loadAliases, parseAliases } from '../../src/core/aliases';
+import { parseArtists } from '../../src/core/artists';
 import { parseSongs } from '../../src/core/songs';
 import { normalize } from '../../src/core/songlist';
 
@@ -99,7 +100,7 @@ describe('data/aliases.csv', () => {
   });
 
   it('only lists artists that have songs', () => {
-    const songs = parseSongs(readFileSync('data/songs.csv', 'utf8')).songs;
+    const songs = parseSongs(readFileSync('data/songs.csv', 'utf8'), parseArtists(readFileSync('data/artists.csv', 'utf8')).artists).songs;
     const artists = songs.map((song) => normalize(song.artist)).join('\n');
     const unused = new Set<string>();
     for (const group of new Set([...parseAliases(readFileSync('data/aliases.csv', 'utf8')).aliases.values()].flat())) {

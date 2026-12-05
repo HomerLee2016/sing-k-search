@@ -1,30 +1,35 @@
 // Other ways to find a song than typing: group by artist, and list the songs opened last.
 
-import { compareSongs, normalize } from './songlist';
+import { compareSongs } from './songlist';
 import type { Machine, Song } from './songs';
 
 /** How many songs the Top tab shows. */
 export const TOP_SIZE = 20;
 
 export interface ArtistGroup {
+  /** The artist's id (see artists.ts). */
+  id: string;
   artist: string;
+  /** How many of the given songs the artist is on (a song with two artists counts for both). */
   count: number;
-  /** The artist's country code, or empty when none of their songs has one. */
+  /** The artist's country code, else the country of one of their songs they are the only artist of, else empty. */
   country: string;
 }
 
 const collator = new Intl.Collator(['ko', 'en'], { sensitivity: 'base', numeric: true });
 
-/** Every artist once, A-Z (Hangul first), with how many songs they have. */
+/** Every artist once, A-Z (Hangul first), with how many songs they have. A song with several artists counts for each of them. */
 export function artistGroups(songs: Song[]): ArtistGroup[] {
   const groups = new Map<string, ArtistGroup>();
   for (const song of songs) {
-    const key = normalize(song.artist);
-    const group = groups.get(key);
-    if (group) {
-      group.count += 1;
-      group.country ||= song.country;
-    } else groups.set(key, { artist: song.artist, count: 1, country: song.country });
+    for (const artist of song.artists) {
+      const alone = song.artists.length === 1 ? song.country : '';
+      const group = groups.get(artist.id);
+      if (group) {
+        group.count += 1;
+        group.country ||= alone;
+      } else groups.set(artist.id, { id: artist.id, artist: artist.name, count: 1, country: artist.country || alone });
+    }
   }
   return [...groups.values()].sort((a, b) => collator.compare(a.artist, b.artist));
 }
@@ -45,7 +50,7 @@ export function recentSongs(songs: Song[], opens: Record<string, number>, viewed
  * what the song box finds: Hangul half-typed, 초성, romanized and sound-alike spellings, first letters, kana and Chinese
  * readings, aliases and members, and one wrong letter. A hit's place is its place in `groups`. */
 export function artistEntries(groups: ArtistGroup[]): Song[] {
-  return groups.map((group) => ({ id: group.artist, title: '', artist: group.artist, tj: '', ky: '', aliases: [], country: '' }));
+  return groups.map((group) => ({ id: group.id, title: '', artists: [], artist: group.artist, tj: '', ky: '', aliases: [], country: '' }));
 }
 
 // Sort orders for lists, as comparators for `SortOption` (see paging.ts).

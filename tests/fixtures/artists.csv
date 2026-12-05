@@ -1,4 +1,8 @@
 # Test artists
-artist,country
-아이유 (IU),KR
-BTS,KR
+artist,country,id
+아이유 (IU),KR,A000001
+BTS,KR,A000002
+陳奕迅,,A000003
+森山直太朗,,A000004
+Unknown Band,,A000005
+Duo Star,TW,A000006

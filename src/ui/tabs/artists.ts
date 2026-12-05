@@ -2,9 +2,8 @@
 // its search box in the header, and the shared sort switch. A tap opens that artist's songs in the artist modal.
 
 import { artistGroups, byArtistName, byArtistSongs, type ArtistGroup } from '../../core/browse';
-import { filterSongs } from '../../core/filters';
+import { artistsInCountry } from '../../core/filters';
 import type { SortOption } from '../../core/paging';
-import { normalize } from '../../core/songlist';
 import { empty } from '../components/empty';
 import { rowFlag } from '../components/row-flag';
 import { mountQueryBox, type FilterSet } from '../components/filter-set';
@@ -26,7 +25,7 @@ export function createArtistsTab(app: App, content: HTMLElement, searcher: Searc
   const pager = createPager(app.rowsPerPage);
   let artistQuery = '';
   // Artists are found by the same search engine as songs (initials, sound-alike spellings, readings, aliases), asked
-  // for one entry per artist. The answer is the set of matching artist names; it arrives a moment after typing.
+  // for one entry per artist. The answer is the set of matching artist ids; it arrives a moment after typing.
   const entries = artistGroups(songs);
   let matching: Set<string> | undefined; // undefined: no query
   let asked = 0;
@@ -45,7 +44,7 @@ export function createArtistsTab(app: App, content: HTMLElement, searcher: Searc
     }
     void searcher.search(text, entries.length, 'artists').then((answer) => {
       if (mine !== asked) return; // a newer question was asked meanwhile
-      matching = new Set(answer.positions.map((at) => normalize(entries[at].artist)));
+      matching = new Set(answer.positions.map((at) => entries[at].id));
       pager.reset();
       redraw();
     });
@@ -55,17 +54,17 @@ export function createArtistsTab(app: App, content: HTMLElement, searcher: Searc
   const allArtists = (): ArtistGroup[] => {
     const key = prefs.country;
     let groups = made.get(key);
-    if (!groups) made.set(key, (groups = artistGroups(filterSongs(songs, { machine: prefs.machine, country: prefs.country, onlyNumbered: false }))));
+    if (!groups) made.set(key, (groups = artistsInCountry(artistGroups(songs), prefs.country)));
     return groups;
   };
 
   function artistList(): string {
-    const groups = matching ? allArtists().filter((group) => matching!.has(normalize(group.artist))) : allArtists();
+    const groups = matching ? allArtists().filter((group) => matching!.has(group.id)) : allArtists();
     const page = pager.show(`artists:${prefs.country}:${artistQuery}`, groups, ARTIST_SORTS);
     if (groups.length === 0) return empty({ attr: 'data-no-artists', title: 'No artist', text: 'Try fewer letters, or 초성 like ㅇㅇㅇ.' });
     return `<ul class="list" data-artists aria-label="Artists (${groups.length})">${page.items
       .map(
-        (group) => `<li class="row"><button type="button" class="row-open" data-artist="${escape(group.artist)}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
+        (group) => `<li class="row"><button type="button" class="row-open" data-artist="${group.id}" aria-label="${escape(group.artist)}, ${group.count} ${group.count === 1 ? 'song' : 'songs'}">
           <span class="row-main"><span class="row-title">${rowFlag(group.country)}${escape(group.artist)}</span></span><span class="count big">${group.count}</span></button></li>`,
       )
       .join('')}</ul>${pager.bar(page)}`;

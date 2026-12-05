@@ -2,7 +2,7 @@ import aliasesUrl from '../data/aliases.csv?url';
 import artistsUrl from '../data/artists.csv?url';
 import songsUrl from '../data/songs.csv?url';
 import { loadAliases, type Aliases } from './core/aliases';
-import { assignCountries, parseArtists } from './core/countries';
+import { loadArtists } from './core/artists';
 import { loadSongs } from './core/songs';
 import './styles/index.css';
 import { startApp } from './ui/app';
@@ -19,17 +19,13 @@ function keepOffline(url: string, response: Response): void {
   }
 }
 
-// The song list is its own file, so the app code stays small and the list is fetched while the page starts.
-// The artist countries are loaded beside the song list. If they cannot be read the app still works, without countries.
-async function loadCountries(): Promise<Map<string, string>> {
-  try {
-    const response = await fetch(artistsUrl);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    keepOffline(artistsUrl, response.clone());
-    return parseArtists(await response.text()).countries;
-  } catch {
-    return new Map();
-  }
+// The song list and the artist list are their own files, so the app code stays small and both are fetched while the page starts.
+// Songs point at artists by id, so the page cannot start without the artist list (a failed fetch shows the retry screen).
+async function loadText(url: string): Promise<string> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  keepOffline(url, response.clone());
+  return response.text();
 }
 
 // The artist aliases (B2ST = BEAST = 비스트) are loaded the same way. Without them search still works, just without aliases.
@@ -46,17 +42,12 @@ async function loadAliasText(): Promise<string> {
 
 async function start(): Promise<void> {
   try {
-    const countries = loadCountries();
     const aliasText = loadAliasText();
-    const response = await fetch(songsUrl);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    keepOffline(songsUrl, response.clone());
-    const text = await response.text();
-    const list = loadSongs(text);
-    assignCountries(list.songs, await countries);
+    const [text, artistText] = await Promise.all([loadText(songsUrl), loadText(artistsUrl)]);
+    const list = loadSongs(text, loadArtists(artistText));
     const aliasFile = await aliasText;
     const aliases: Aliases = loadAliases(aliasFile);
-    startApp(root, list, createSearchClient(text, list.songs, aliasFile, aliases), aliases);
+    startApp(root, list, createSearchClient(text, artistText, list.songs, aliasFile, aliases), aliases);
   } catch {
     showLoadError(root, () => void start());
   }

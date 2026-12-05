@@ -32,6 +32,6 @@ test('two songs with the same title and artist both show and save on their own',
 
 test('the artist modal lists both twins', async ({ page }) => {
   await page.goto('./#/artists');
-  await press(page.locator('[data-artist="Unknown Band"]'));
+  await press(page.locator('[data-artist]', { hasText: 'Unknown Band' }));
   await expect(artistSheet(page).locator('.row-title', { hasText: 'Twin Echo' })).toHaveCount(2);
 });

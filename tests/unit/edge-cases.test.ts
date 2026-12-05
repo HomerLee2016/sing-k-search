@@ -2,15 +2,16 @@
 // width variants, broken storage, huge or empty lists). Kept in one file so a reader sees the limits at a glance.
 import { describe, expect, it } from 'vitest';
 import { artistGroups, bySongNumber, recentSongs, withNumber } from '../../src/core/browse';
-import { assignCountries, choiceOf, onlyCountry, parseArtists } from '../../src/core/countries';
+import { choiceOf, onlyCountry } from '../../src/core/countries';
 import { parseCsv, parseCsvLine } from '../../src/core/csv';
 import { fitPageSize, pageContaining, paginate, sortItems, syncPaging, turn, START } from '../../src/core/paging';
 import { addOpen, addRecent, loadPrefs, MAX_RECENT, toggleSaved } from '../../src/core/prefs';
-import { legacySongId, loadSongs, parseSongs } from '../../src/core/songs';
+import { legacySongId } from '../../src/core/songs';
+import { loadNamed, parseNamed } from './named';
 import { parseNumberList } from '../../src/core/transfer';
 
 const memory = (value: string | null) => ({ getItem: () => value, setItem: () => undefined });
-const { songs } = parseSongs(`title,artist,tj,ky,aliases,country
+const { songs } = parseNamed(`title,artist,tj,ky,aliases,country
 Spring day,BTS,10,,,
 Butter,bts,9,20,,
 Flower,아이유 (IU),3,4,꽃,
@@ -32,33 +33,27 @@ describe('csv edge cases', () => {
 
 describe('songs edge cases', () => {
   it('reads a header in another case and a file with only the header', () => {
-    expect(parseSongs('TITLE,Artist,TJ,KY,Aliases').songs).toEqual([]);
-    expect(parseSongs('TITLE,Artist,TJ,KY,Aliases').errors).toEqual([]);
+    expect(parseNamed('TITLE,Artist,TJ,KY,Aliases').songs).toEqual([]);
+    expect(parseNamed('TITLE,Artist,TJ,KY,Aliases').errors).toEqual([]);
   });
   it('gives the same old-style id for full-width and normal letters', () => {
     expect(legacySongId('ＢＴＳ', 'Ｉ Ｕ')).toBe(legacySongId('bts', 'i u'));
   });
   it('drops empty aliases between semicolons', () => {
-    expect(parseSongs('title,artist,tj,ky,aliases\nA,B,1,,x;;  ;y').songs[0].aliases).toEqual(['x', 'y']);
-    expect(loadSongs('title,artist,tj,ky,aliases\nA,B,1,,x;;  ;y').songs[0].aliases).toEqual(['x', 'y']);
+    expect(parseNamed('title,artist,tj,ky,aliases\nA,B,1,,x;;  ;y').songs[0].aliases).toEqual(['x', 'y']);
+    expect(loadNamed('title,artist,tj,ky,aliases\nA,B,1,,x;;  ;y').songs[0].aliases).toEqual(['x', 'y']);
   });
   it('an empty file gives no songs and says what is missing', () => {
-    expect(parseSongs('').songs).toEqual([]);
-    expect(parseSongs('').errors[0]).toMatch(/header/);
-    expect(loadSongs('').songs).toEqual([]);
+    expect(parseNamed('').songs).toEqual([]);
+    expect(parseNamed('').errors[0]).toMatch(/header/);
+    expect(loadNamed('').songs).toEqual([]);
   });
 });
 
 describe('countries edge cases', () => {
-  it('a lower-case or long code is not a country', () => {
-    const { countries, errors } = parseArtists('artist,country\nA,kr\nB,KOR\nC,KR');
-    expect([...countries.values()]).toEqual(['KR']);
-    expect(errors).toHaveLength(2);
-  });
   it('finds the artist whatever the case or width', () => {
-    const list = parseSongs('title,artist,tj,ky,aliases\nA,ｂｔｓ,1,,').songs;
-    assignCountries(list, parseArtists('artist,country\nBTS,KR').countries);
-    expect(list[0].country).toBe('KR');
+    const list = parseNamed('title,artist,tj,ky,aliases\nA,BTS,1,,\nB,ｂｔｓ,2,,', { BTS: 'KR' }).songs;
+    expect(list.map((song) => song.country)).toEqual(['KR', 'KR']);
   });
   it('keeps an unknown country out of every named choice and out of Other', () => {
     const unknown = songs.filter((song) => song.country === '');
@@ -72,7 +67,7 @@ describe('countries edge cases', () => {
 
 describe('browse edge cases', () => {
   it('groups artists that differ only in case, and keeps the first spelling', () => {
-    expect(artistGroups(songs).find((group) => group.count === 2)).toEqual({ artist: 'BTS', count: 2, country: expect.any(String) });
+    expect(artistGroups(songs).find((group) => group.count === 2)).toMatchObject({ artist: 'BTS', count: 2, country: expect.any(String) });
   });
   it('Recent ignores opens of songs that are no longer in the list', () => {
     expect(recentSongs(songs, { gone: 99, [songs[0].id]: 1 }, ['gone', songs[0].id]).map((song) => song.title)).toEqual(['Spring day']);

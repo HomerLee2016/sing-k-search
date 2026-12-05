@@ -38,8 +38,8 @@ export function createSongSheet(app: App, sheet: HTMLDialogElement): SongSheet {
         </div>
         <div class="other-code"><span>${MACHINE_LABEL[other]}</span><strong>${song[other] || '—'}</strong></div>
         <div class="sheet-actions">
-          <button type="button" class="button${saved ? '' : ' primary'}" data-sheet-star aria-pressed="${saved}">${icon('star')}<span>${saved ? 'Saved' : 'Save'}</span></button>
-          <button type="button" class="button" data-by-artist>${icon('user')}<span>Same artist</span></button>
+          <button type="button" class="button${saved ? '' : ' primary'}${song.artists.length > 1 ? ' span-row' : ''}" data-sheet-star aria-pressed="${saved}">${icon('star')}<span>${saved ? 'Saved' : 'Save'}</span></button>
+          ${song.artists.map((artist) => `<button type="button" class="button" data-by-artist="${artist.id}">${icon('user')}<span>${song.artists.length > 1 ? escape(artist.name) : 'Same artist'}</span></button>`).join('')}
         </div>
       </div>`;
   }
@@ -53,9 +53,9 @@ export function createSongSheet(app: App, sheet: HTMLDialogElement): SongSheet {
       app.toggleStar(song);
       fill(song);
       app.render();
-    } else if (target.closest('[data-by-artist]')) {
+    } else if (target.closest<HTMLElement>('[data-by-artist]')) {
       sheet.close();
-      app.showArtist(song.artist);
+      app.showArtist(target.closest<HTMLElement>('[data-by-artist]')!.dataset.byArtist!);
     }
   });
 

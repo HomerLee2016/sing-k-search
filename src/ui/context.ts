@@ -36,10 +36,10 @@ export interface App {
   toast(text: string): void;
   toggleStar(song: Song): void;
   openSong(song: Song): void;
-  /** Open the artist modal where you are. */
-  openArtist(name: string): void;
+  /** Open the artist modal where you are (by artist id). */
+  openArtist(id: string): void;
   /** Go to the Artists tab and open that artist's modal (from "Same artist"). */
-  showArtist(name: string): void;
+  showArtist(id: string): void;
 }
 
 function storage(): Storage | undefined {

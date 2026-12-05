@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { filterSongs, isFiltering, rememberedFilter, type SongFilter } from '../../src/core/filters';
-import { parseSongs } from '../../src/core/songs';
+import { artistsInCountry, filterSongs, isFiltering, rememberedFilter, type SongFilter } from '../../src/core/filters';
+import { parseNamed } from './named';
 
-const { songs } = parseSongs(`title,artist,tj,ky,aliases,country
+const { songs } = parseNamed(`title,artist,tj,ky,aliases,country
 A,X,1,,,KR
 B,X,2,3,,JP
 C,X,,4,,JP
@@ -43,5 +43,23 @@ describe('rememberedFilter', () => {
   });
   it('passes the list through when nothing is filtered', () => {
     expect(rememberedFilter()(songs, none)).toBe(songs);
+  });
+});
+
+describe('artistsInCountry', () => {
+  const groups = [
+    { id: 'A1', artist: 'a', count: 1, country: 'TW' },
+    { id: 'A2', artist: 'b', count: 1, country: 'HK' },
+    { id: 'A3', artist: 'c', count: 1, country: 'US' },
+    { id: 'A4', artist: 'd', count: 1, country: '' },
+  ];
+  it('keeps every artist for all, including those with no country', () => {
+    expect(artistsInCountry(groups, 'all')).toBe(groups);
+  });
+  it('puts an artist under their own country only, and other countries under other', () => {
+    expect(artistsInCountry(groups, 'TW').map((group) => group.artist)).toEqual(['a']);
+    expect(artistsInCountry(groups, 'HK').map((group) => group.artist)).toEqual(['b']);
+    expect(artistsInCountry(groups, 'other').map((group) => group.artist)).toEqual(['c']);
+    expect(artistsInCountry(groups, 'KR')).toEqual([]);
   });
 });

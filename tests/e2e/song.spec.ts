@@ -32,6 +32,17 @@ for (const [how, close] of [
   });
 }
 
+test('a song with two artists shows both names and has one button per artist', async ({ page }) => {
+  await typeSearch(page, 'Z Duet');
+  await expect(row(page, 'Z Duet').locator('.row-sub')).toContainText('BTS, Duo Star');
+  await press(row(page, 'Z Duet').locator('[data-open]'));
+  await expect(songSheet(page).locator('.song-artist')).toHaveText('BTS, Duo Star');
+  await expect(songSheet(page).getByRole('button', { name: 'Same artist' })).toHaveCount(0);
+  await press(songSheet(page).getByRole('button', { name: 'Duo Star' }));
+  await expect(artistSheet(page).locator('#artist-sheet-title')).toHaveText('Duo Star');
+  await expect(artistSheet(page).locator('[data-sheet-results] .row-title')).toHaveText(['Z Duet']);
+});
+
 test('"Same artist" opens that artist\'s modal on the Artists tab', async ({ page }) => {
   await press(row(page, 'Flower').locator('[data-open]'));
   await press(songSheet(page).getByRole('button', { name: 'Same artist' }));
