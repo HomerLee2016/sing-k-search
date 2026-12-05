@@ -14,7 +14,7 @@ describe('parseArtists', () => {
   });
 
   it('needs the header first', () => {
-    expect(parseArtists('').errors).toEqual(['The first row must be the header: artist,country']);
+    expect(parseArtists('').errors).toEqual(['The first row must be the header: artist,country,id']);
     expect(parseArtists('name,country\nIU,KR').errors).toHaveLength(1);
   });
 
@@ -142,5 +142,18 @@ describe('songs with artists from several countries', () => {
     expect(onlyCountry(songs, 'HK').map((item) => item.artist)).toEqual(['林俊杰.蔡卓妍']);
     expect(onlyCountry(songs, 'TW').length).toBe(3);
     expect(inCountry(songs[0], 'JP')).toBe(false);
+  });
+});
+
+describe('artist ids', () => {
+  it('reads files with an id column and rejects a bad or repeated id', () => {
+    expect(parseArtists('artist,country,id\nIU,KR,A000001\n周杰伦,TW,A000002').errors).toEqual([]);
+    const bad = parseArtists('artist,country,id\nIU,KR,A000001\nBTS,KR,A000001\nJay,TW,7\nX,JP');
+    expect(bad.errors).toEqual([
+      'Line 3: id A000001 is already on line 2.',
+      'Line 4: id "7" must be A and six digits, like A000001.',
+      'Line 5: has 2 fields, expected 3. Put an artist with a comma in "double quotes".',
+    ]);
+    expect([...bad.countries.keys()]).toEqual(['iu']);
   });
 });

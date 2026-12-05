@@ -23,7 +23,10 @@ export const COUNTRY_NAME: Record<CountryChoice, string> = {
 /** A country code is two capital letters (ISO 3166), such as KR, JP, US. */
 export const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 
-export const ARTIST_COLUMNS = ['artist', 'country'] as const;
+export const ARTIST_COLUMNS = ['artist', 'country', 'id'] as const;
+
+/** An artist id is `A` and six digits, never reused or reassigned. The `id` column may be left out of the header (older files). */
+export const ARTIST_ID_PATTERN = /^A\d{6}$/;
 
 /** Artist names match ignoring case and width, like song ids. */
 export function artistKey(artist: string): string {
@@ -47,25 +50,34 @@ export function parseArtists(text: string): ArtistCountries {
     return { countries, errors: [(error as CsvError).message] };
   }
   const [header, ...rows] = file.rows;
-  const expected = ARTIST_COLUMNS.join(',');
-  if (!header || header.fields.join(',').toLowerCase() !== expected) {
-    return { countries, errors: [`The first row must be the header: ${expected}`] };
+  const columns = header?.fields.join(',').toLowerCase();
+  const withId = columns === ARTIST_COLUMNS.join(',');
+  if (!withId && columns !== 'artist,country') {
+    return { countries, errors: [`The first row must be the header: ${ARTIST_COLUMNS.join(',')}`] };
   }
+  const width = withId ? 3 : 2;
   const seen = new Map<string, number>();
+  const seenIds = new Map<string, number>();
   for (const { line, fields } of rows) {
-    if (fields.length !== ARTIST_COLUMNS.length) {
-      errors.push(`Line ${line}: has ${fields.length} fields, expected ${ARTIST_COLUMNS.length}. Put an artist with a comma in "double quotes".`);
+    if (fields.length !== width) {
+      errors.push(`Line ${line}: has ${fields.length} fields, expected ${width}. Put an artist with a comma in "double quotes".`);
       continue;
     }
-    const [artist, country] = fields;
+    const [artist, country, id = ''] = fields;
     const key = artistKey(artist);
     const before = errors.length;
     if (!artist) errors.push(`Line ${line}: artist is empty.`);
     if (!COUNTRY_PATTERN.test(country)) errors.push(`Line ${line}: country "${country}" must be two capital letters, like KR or JP.`);
     const twin = seen.get(key);
     if (artist && twin) errors.push(`Line ${line}: ${artist} is already on line ${twin}.`);
+    if (withId) {
+      if (!ARTIST_ID_PATTERN.test(id)) errors.push(`Line ${line}: id "${id}" must be A and six digits, like A000001.`);
+      const same = seenIds.get(id);
+      if (same) errors.push(`Line ${line}: id ${id} is already on line ${same}.`);
+    }
     if (errors.length > before) continue;
     seen.set(key, line);
+    if (withId) seenIds.set(id, line);
     countries.set(key, country);
   }
   return { countries, errors };
